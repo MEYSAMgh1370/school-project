@@ -232,6 +232,7 @@ document.addEventListener('alpine:init', () => {
                 }
                 if (!response.ok) {
                     const classified = await this.classifyError(response);
+                    if (seq !== this.listSeq || schoolId !== this.schoolId) return;
                     this.error = classified.message;
                     this.blocked = classified.blocking;
                     if (!append) {
@@ -311,13 +312,14 @@ document.addEventListener('alpine:init', () => {
             try {
                 const response = await fetch(`${this.financeBase()}/students/${studentId}/invoices`,
                     { headers: { 'X-School-ID': schoolId } });
+                const body = response.ok ? await response.json() : await this.classifyError(response);
                 if (seq !== this.invoicesSeq || schoolId !== this.schoolId) {
                     return;
                 }
                 if (response.ok) {
-                    this.studentInvoices = await response.json();
+                    this.studentInvoices = body;
                 } else {
-                    this.invoicesError = (await this.classifyError(response)).message;
+                    this.invoicesError = body.message;
                 }
             } catch (e) {
                 if (seq === this.invoicesSeq) {
@@ -447,13 +449,14 @@ document.addEventListener('alpine:init', () => {
             this.discountsLoading = true;
             try {
                 const response = await fetch(this.invoiceUrl(invoice, 'discounts'), { headers: { 'X-School-ID': this.schoolId } });
+                const body = response.ok ? await response.json() : await this.classifyError(response);
                 if (seq !== this.discountsSeq || this.expandedInvoiceId !== invoice.id) {
                     return;
                 }
                 if (response.ok) {
-                    this.discounts = await response.json();
+                    this.discounts = body;
                 } else {
-                    this.panelError = (await this.classifyError(response)).message;
+                    this.panelError = body.message;
                 }
             } catch (e) {
                 if (seq === this.discountsSeq) {
@@ -471,13 +474,14 @@ document.addEventListener('alpine:init', () => {
             this.installmentsLoading = true;
             try {
                 const response = await fetch(this.invoiceUrl(invoice, 'installments'), { headers: { 'X-School-ID': this.schoolId } });
+                const body = response.ok ? await response.json() : await this.classifyError(response);
                 if (seq !== this.installmentsSeq || this.expandedInvoiceId !== invoice.id) {
                     return;
                 }
                 if (response.ok) {
-                    this.installments = await response.json();
+                    this.installments = body;
                 } else {
-                    this.panelError = (await this.classifyError(response)).message;
+                    this.panelError = body.message;
                 }
             } catch (e) {
                 if (seq === this.installmentsSeq) {
@@ -493,18 +497,8 @@ document.addEventListener('alpine:init', () => {
         // بعد از پرداخت/تخفیف/اقساط: فاکتورهای دانش‌آموزِ بازشده (مبلغ قابل‌پرداخت، وضعیت و سررسید عوض می‌شود) و
         // مجموع‌های ردیف‌های فهرست تازه می‌شوند؛ پنل باز می‌ماند
         async refreshInvoices() {
-            const schoolId = this.schoolId;
-            const studentId = this.expandedStudentId;
-            try {
-                if (studentId !== null) {
-                    const response = await fetch(`${this.financeBase()}/students/${studentId}/invoices`,
-                        { headers: { 'X-School-ID': schoolId } });
-                    if (response.ok && schoolId === this.schoolId && studentId === this.expandedStudentId) {
-                        this.studentInvoices = await response.json();
-                    }
-                }
-            } catch (e) {
-                // پنل در بازشدنِ بعدی به‌روز می‌شود
+            if (this.expandedStudentId !== null) {
+                await this.loadStudentInvoices(this.expandedStudentId);
             }
             await this.refreshStudents();
         },
@@ -777,13 +771,14 @@ document.addEventListener('alpine:init', () => {
                 const response = await fetch(`${this.invoicesBase()}/${invoice.id}/payments`,
                     { headers: { 'X-School-ID': this.schoolId } });
                 // پاسخِ پنلِ فاکتورِ دیگری که کاربر بعداً باز کرده، یا پنلِ بسته‌شده، دور ریخته می‌شود
+                const body = response.ok ? await response.json() : await this.classifyError(response);
                 if (seq !== this.paymentsSeq || this.expandedInvoiceId !== invoice.id) {
                     return;
                 }
                 if (response.ok) {
-                    this.payments = await response.json();
+                    this.payments = body;
                 } else {
-                    this.panelError = (await this.classifyError(response)).message;
+                    this.panelError = body.message;
                 }
             } catch (e) {
                 if (seq === this.paymentsSeq) {

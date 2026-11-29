@@ -12,6 +12,13 @@ class PseudonymizerTest {
             new Pseudonymizer.NamedLabel("علیرضا رضایی", "[فرزند_۲]"));
 
     @Test
+    void redactsPhoneNumbersWithUnicodeDashes() {
+        for (String phone : List.of("۰۹۱۲–۳۴۵–۶۷۸۹", "0912‑345‑6789")) {
+            assertThat(Pseudonymizer.pseudonymize(phone, KIDS)).isEqualTo("[عدد]");
+        }
+    }
+
+    @Test
     void replacesFullNameAndFirstName() {
         assertThat(Pseudonymizer.pseudonymize("نمره‌های علی رضایی و علیرضا", KIDS))
                 .isEqualTo("نمره های [فرزند_۱] و [فرزند_۲]");

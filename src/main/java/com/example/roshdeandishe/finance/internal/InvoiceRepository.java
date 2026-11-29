@@ -15,6 +15,41 @@ import java.util.Optional;
 
 interface InvoiceRepository extends JpaRepository<InvoiceEntity, Long> {
 
+    interface StudentBalance {
+        Long getStudentId();
+        BigDecimal getCurrentRemaining();
+        BigDecimal getPreviousDebt();
+        Integer getCurrentRank();
+        boolean getPreviousOverdue();
+    }
+
+    @Query(value = """
+            with balances as (
+                select i.student_id, i.amount_paid, i.due_date, i.id, i.school_id,
+                       (cast(:year as text) is null or coalesce(i.academic_year = :year, false)) as current_year,
+                       greatest(0, i.amount - i.amount_paid - greatest(0, i.discount_total - coalesce((
+                           select sum(d.amount) from finance.invoice_discounts d
+                           where d.school_id = i.school_id and d.invoice_id = i.id
+                             and d.status = 'PENDING' and d.deadline < :today), 0))) as remaining
+                from finance.invoices i where i.school_id = :schoolId
+            ), ranked as (
+                select b.*, case when remaining = 0 then 0
+                    when coalesce((select bool_or(coalesce(p.due_date < :today, false) and p.amount_paid < p.amount)
+                                   from finance.installments p where p.school_id = b.school_id and p.invoice_id = b.id),
+                                  b.due_date < :now) then 3
+                    when amount_paid > 0 then 1 else 2 end as severity
+                from balances b
+            )
+            select student_id as "studentId",
+                   coalesce(sum(remaining) filter (where current_year), 0) as "currentRemaining",
+                   coalesce(sum(remaining) filter (where not current_year), 0) as "previousDebt",
+                   max(severity) filter (where current_year) as "currentRank",
+                   coalesce(bool_or(severity = 3) filter (where not current_year), false) as "previousOverdue"
+            from ranked group by student_id
+            """, nativeQuery = true)
+    List<StudentBalance> studentBalances(@Param("schoolId") Long schoolId, @Param("year") String year,
+                                        @Param("today") java.time.LocalDate today, @Param("now") Instant now);
+
     List<InvoiceEntity> findBySchoolIdOrderByIssuedAtDesc(Long schoolId);
 
     List<InvoiceEntity> findBySchoolIdAndStudentIdInOrderByIssuedAtDesc(Long schoolId, Collection<Long> studentIds);
