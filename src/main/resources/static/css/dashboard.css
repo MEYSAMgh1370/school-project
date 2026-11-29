@@ -139,3 +139,25 @@
 .app-setup-step-label {
   font-weight: 600;
 }
+
+@media screen {
+  .app-dashboard-welcome {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    margin-block-end: var(--space-5);
+    border-radius: 1rem;
+    color: white;
+    background: linear-gradient(105deg, #0f766e, #115e59);
+    box-shadow: var(--shadow-sm);
+    overflow-wrap: anywhere;
+  }
+  .app-dashboard-welcome .title { color: white; margin-block-end: .5rem; }
+  .app-dashboard-welcome .subtitle {
+    color: #ccfbf1;
+    margin-block: .25rem 0;
+    text-align: match-parent;
+    font-size: .875rem;
+  }
+}
+@media screen and (prefers-color-scheme: light) {
+  .app-shortcut .app-tile { background: #ccfbf1; color: #115e59; }
+}

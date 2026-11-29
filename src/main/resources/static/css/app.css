@@ -1060,3 +1060,51 @@ html[dir="ltr"] .app-dir-glyph {
 .app-year-tag {
     margin-inline-start: 0.5rem;
 }
+
+/* School workspace: shared surfaces and navigation from the edu prototype. */
+@media screen {
+  body:has(> .app-shell-nav) {
+    --app-sidebar-width: 16rem;
+    --radius-lg: 1rem;
+    --radius-md: .75rem;
+    min-block-size: 100vh;
+    background: var(--workspace-canvas, var(--bulma-scheme-main-bis));
+  }
+  .app-sidebar { padding-inline: .75rem; }
+  .app-sidebar-header { padding: .5rem .75rem 1rem; border-block-end: 1px solid var(--bulma-border-weak); }
+  .app-sidebar-brand { font-size: 1.125rem; }
+  .app-sidebar-toggle { font-size: .8rem; }
+  .app-sidebar .menu-list a { gap: .65rem; border-radius: .75rem; font-size: .9rem; font-weight: 500; }
+  .app-sidebar .menu-list a[aria-current="page"] { background: #0f766e; color: white; font-weight: 700; }
+  .app-sidebar .menu-list a .app-icon { flex: none; }
+  .app-page-heading { margin-block-end: 1.5rem; padding-block-end: 1rem; border-block-end: 1px solid var(--bulma-border-weak); }
+  .app-page-heading .title { margin-block-end: .35rem; }
+  .app-page-heading .title + .subtitle { margin-block-start: 0; }
+  body:has(> .app-shell-nav) .box {
+    border: 1px solid var(--bulma-border-weak);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+}
+@media screen and (prefers-color-scheme: light) {
+  body:has(> .app-shell-nav) {
+    --workspace-canvas: #f8fafc;
+    --bulma-scheme-main: #fff;
+    --bulma-scheme-main-bis: #f8fafc;
+    --bulma-scheme-main-ter: #f1f5f9;
+    --bulma-border: #cbd5e1;
+    --bulma-border-weak: #e2e8f0;
+    --bulma-text: #334155;
+    --bulma-text-strong: #0f172a;
+    --bulma-text-weak: #475569;
+    --bulma-primary-h: 175deg;
+    --bulma-primary-s: 76%;
+    --bulma-primary-l: 26%;
+    --bulma-link-h: var(--bulma-primary-h);
+    --bulma-link-s: var(--bulma-primary-s);
+    --bulma-link-l: var(--bulma-primary-l);
+    color: var(--bulma-text);
+  }
+  .app-sidebar-brand { color: #115e59; }
+  .app-topbar, .app-sidebar, body:has(> .app-shell-nav) .box { background-color: #fff; }
+}
