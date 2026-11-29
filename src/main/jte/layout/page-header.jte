@@ -4,7 +4,9 @@
 @param String title
 @param String subtitle = null
 
+<header class="app-page-heading">
 <h1 class="title is-4">${title}</h1>
 @if(subtitle != null)
     <p class="subtitle is-6">${subtitle}</p>
 @endif
+</header>

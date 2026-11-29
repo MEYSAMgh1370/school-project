@@ -11,11 +11,13 @@
 
 <section class="section" id="main-content" role="main" tabindex="-1">
     <div class="container">
-        <h1 class="title is-4">سلام، ${model.fullName()}</h1>
-        @if(!model.rolesSummary().isEmpty())
-            <p class="mb-1">${model.rolesSummary()}</p>
-        @endif
-        <p class="subtitle is-6" dir="ltr">${model.email()}</p>
+        <header class="app-dashboard-welcome">
+            <h1 class="title is-4">سلام، ${model.fullName()}</h1>
+            @if(!model.rolesSummary().isEmpty())
+                <p class="mb-1">${model.rolesSummary()}</p>
+            @endif
+            <p class="subtitle is-6" dir="ltr">${model.email()}</p>
+        </header>
 
         <%-- «کلاس‌های من»: فقط برای معلمِ فعالِ یک مدرسه (چکِ literal TEACHER در کنترلر)؛ کلاس‌ها و وضعیتِ
              حضور و غیابِ امروز از TeacherClassesAssembler می‌آیند. مدرسه‌ی بدونِ کلاس پیامِ روشن می‌گیرد. --%>

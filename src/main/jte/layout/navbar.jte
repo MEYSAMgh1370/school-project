@@ -81,7 +81,7 @@
             <button type="button" class="delete app-sidebar-close" aria-label="بستن منو" @click="menuOpen = false"></button>
         </div>
         <ul class="menu-list">
-            <li><a href="/dashboard">پیشخوان</a></li>
+            <li><a href="/dashboard">@template.layout.icon(name = "class", size = 16)<span>پیشخوان</span></a></li>
             @if(navbar.platformAdmin())
                 <%-- فقط برای مدیر پلتفرم (iam.platform_admins)؛ فقط نمایش - مجوز را API پلتفرم می‌سنجد --%>
                 <li><a href="/platform/holidays" data-platform-link>تعطیلی‌های سراسری</a></li>
@@ -98,7 +98,7 @@
                     </button>
                     <ul class="menu-list" id="sidebar-group-${group.id()}-list" x-show="isGroupOpen('${group.id()}')">
                         @for(var link : group.links())
-                            <li><a href="${link.href()}" x-show="${link.visibleWhen("selectedRole", "permissions")}">${link.label()}</a></li>
+                            <li><a href="${link.href()}" x-show="${link.visibleWhen("selectedRole", "permissions")}">@template.layout.icon(name = link.icon(), size = 16)<span>${link.label()}</span></a></li>
                         @endfor
                     </ul>
                 </div>
