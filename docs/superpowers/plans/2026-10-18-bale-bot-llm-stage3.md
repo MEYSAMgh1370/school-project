@@ -1,6 +1,6 @@
 # Bale Bot LLM Layer (Stage 3) Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Historical implementation plan.** Check the [OpenSpec change](../../../openspec/changes/bale-smart-bot.md) and current code before using these steps for follow-up work.
 
 **Goal:** Let a linked user type a free Persian question («نمره‌های علی چی شد؟») and get the same answer as the matching menu button. A model chooses only the intent and the child, from closed lists, and never sees any data.
 
@@ -128,7 +128,7 @@ class PseudonymizerTest {
 }
 ```
 
-- [ ] **Step 2: Run, expect a compile failure.** `./mvnw -s <settings> test -Dtest=PseudonymizerTest`. Here and in every later task, `<settings>` is the path to the Maven settings file in your environment.
+- [ ] **Step 2: Run, expect a compile failure.** `./mvnw test -Dtest=PseudonymizerTest`.
 - [ ] **Step 3: Implement `Pseudonymizer`** per the rules above, with a Javadoc that cites the spec section "Pseudonymizer". Word boundary means `Character.isLetter` on the neighbouring code points.
 - [ ] **Step 4: Run, expect PASS.**
 - [ ] **Step 5: Commit** `feat(notification): pseudonymize bot free text before classification`.
@@ -391,7 +391,7 @@ The test `IntentHintsTest.everyIntentHasAHintAndNoneIsLast` asserts that `LlmPro
   - `BotRouterTest.resolveWithStudentIdAnswersThatTarget`, `resolveWithoutIdAndTwoTargetsAsksToChoose`, `resolveWithForeignIdIsNotAvailable`.
 - [ ] **Step 2: Run, expect failures.**
 - [ ] **Step 3: Implement.** `BaleWebhookService` keeps its existing exception swallowing around both calls, so the webhook still always answers 200.
-- [ ] **Step 4: Run the fast suite, expect PASS:** `./mvnw -s <settings> test -Dtest='!*IntegrationTest,!*BootTest,!Demo5ApplicationTests,!CurriculumVisibleQuestionsTest,!PhoneNumberCanonicalizationMigrationTest' -Dsurefire.failIfNoSpecifiedTests=false`. This includes `ModularityTests`, `ArchitectureTests` and the existing `BaleUpdateHandlerTest`/`BaleWebhookServiceTest`, which must still pass after the signature change.
+- [ ] **Step 4: Run the fast suite, expect PASS:** `./mvnw test -Dtest='!*IntegrationTest,!*BootTest,!Demo5ApplicationTests,!CurriculumVisibleQuestionsTest,!PhoneNumberCanonicalizationMigrationTest' -Dsurefire.failIfNoSpecifiedTests=false`. This includes `ModularityTests`, `ArchitectureTests` and the existing `BaleUpdateHandlerTest`/`BaleWebhookServiceTest`, which must still pass after the signature change.
 - [ ] **Step 5: Commit** `feat(notification): route Bale free text through the LLM classifier`.
 
 ### Task 6: Evaluation script, decision record and docs

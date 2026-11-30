@@ -1,6 +1,6 @@
 # Bale Smart Bot — Stage 1 (Groundwork) Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Historical implementation plan.** Check the [OpenSpec change](../../../openspec/changes/bale-smart-bot.md) and current code before using these steps for follow-up work.
 
 **Goal:** Prepare the Bale bot for the phase-1 intents with no user-visible change: shared student read logic, callback-query plumbing, a server-built `BotContext`, and asynchronous, de-duplicated webhook processing.
 
@@ -280,7 +280,7 @@ Classes stay package-private in `notification/internal` for now. The spec's `bot
 - [ ] **Step 6: Run the integration test** (requires Docker, used by Testcontainers)
 
   Run: `./mvnw -q test -Dtest='BaleFlowIntegrationTest'`
-  Expected: all PASS. Without Docker (this cloud container has none), record "not run locally: no Docker" in the PR, and CI must run it.
+  Expected: all PASS. If Docker is unavailable, record which integration tests remain unrun.
 - [ ] **Step 7: Commit**
 
   ```bash

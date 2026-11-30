@@ -21,10 +21,7 @@ accent color, a Toast that doesn't exist, `margin-left` in an RTL app.
 This skill exists so every page is designed task-first and lands looking
 like a sibling of the existing pages.
 
-**Precedence:** OpenSpec current-behavior docs + implementation/tests >
-`UX_ROADMAP.md` §2 > `DESIGN.md` > legacy `CLAUDE_LEGACY.md` context > this
-skill's convenience summaries. If anything below contradicts current code or
-OpenSpec, report the conflict and fix the stale documentation.
+**Evidence:** Start with `openspec/project.md` and confirm current behavior in source and tests. Use the relevant OpenSpec change, `UX_ROADMAP.md` §2, and `DESIGN.md` for design decisions. Report conflicts you find.
 
 **If the page belongs to a module that doesn't exist yet, STOP and apply
 `.agents/skills/new-module/SKILL.md` first.** Come back here for the page
@@ -54,9 +51,7 @@ after the module pass resolves codes and boundaries.
   `@RequiresModule` / `@RequiresPermission` codes its API calls need (both,
   in order — never one). If no existing permission code fits, that's a
   domain decision to raise, not a code to invent here.
-- **Owning surface:** cross-module product page controllers live in the `web`
-  module; pure auth/identity pages may live in `iam.shared`. The data API
-  lives at the owning domain module's root controller. Name both.
+- **Owning surface:** cross-module product page controllers live in `web/controller/`. Auth and identity page controllers live in `iam/controller/`. The data API lives in the owning domain module’s `controller/` package. Name both.
 - **Navigation:** which `web.model.NavCatalog` group the page's link joins,
   for which *selected* (display-only) roles it's visible, and for which of
   them it also gets a dashboard «دسترسی سریع» card — every management page
@@ -126,13 +121,8 @@ after the module pass resolves codes and boundaries.
 
 ## Step 6 — RTL and mobile
 
-- The layout already sets `dir="rtl"`; Latin data (emails, IDs, tokens,
-  phone numbers) gets `dir="ltr"` on its own element.
-- **Dates and numbers per DESIGN.md §8:** Jalali + Persian digits for
-  display (via `jalali.js` / `toPersianDigits()` at render time), ISO
-  Gregorian + ASCII on the wire and in state; every input normalizes
-  Persian/Arabic-Indic digits to ASCII before validation. Weeks start
-  Saturday.
+- The layout sets `lang` and `dir` from the request locale. Verify the default Persian RTL view and give Latin data (emails, IDs, tokens, phone numbers) local `dir="ltr"`.
+- Use `window.Calendar` for locale-aware date and digit display and the selected school’s week start. Keep dates and digits ISO Gregorian and ASCII in API data and client state. Normalize Persian and Arabic-Indic digits before validating numeric input.
 - Any custom CSS uses logical properties only (`margin-inline-end`, not
   `margin-left`). Positional words in the spec are inline-start/inline-end.
 - Touch targets ≥44px come from `app.css` globally — don't undo them with
@@ -174,15 +164,12 @@ Design additions:
 - [ ] Exactly one accent on screen; danger only on destructive/error.
 - [ ] One primary action, inline-end of the page header.
 - [ ] No physical direction properties (`grep -n 'left\|right'` any new CSS).
-- [ ] Displayed dates are Jalali, displayed numbers Persian-digit; inputs
-      normalize digits to ASCII; nothing Jalali on the wire (DESIGN.md §8).
+- [ ] Dates and digits follow the display locale, weekly views follow the school’s week start, and serialized values use ISO Gregorian dates and ASCII digits.
 - [ ] All four states from Step 5 exist and are reachable.
 - [ ] `<head>` untouched; page assets go through the layout's `scripts`.
 - [ ] No `alert()` / `confirm()`; destructive actions confirm via modal.
 - [ ] Both access-check annotations on every protected endpoint touched.
-- [ ] The Step 1–7 answers are pasted into the PR/commit description as the
-      page's design spec (DESIGN.md §9) — that spec is the deliverable
-      alongside the code.
+- [ ] The relevant OpenSpec change captures the Step 1–7 decisions and the four moments check (DESIGN.md §9). Include the short spec in the PR or commit description when the work calls for one.
 
 ---
 

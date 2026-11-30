@@ -60,7 +60,7 @@ MUST inspect, as applicable:
 - database migrations in `src/main/resources/db/migration/`;
 - `src/main/resources/application*.yml` for Flyway, Hibernate, security, tenant, and feature configuration without copying secrets;
 - relevant OpenSpec files under `openspec/`;
-- repository-level instructions: `AGENTS.md`, `CLAUDE.md`, `openspec/conventions.md`, `README.md`, `CLAUDE_LEGACY.md` when legacy context is relevant, and relevant frontend docs when UI is involved.
+- repository-level instructions: `AGENTS.md`, `openspec/conventions.md`, `README.md`, `CLAUDE_LEGACY.md` when legacy context is relevant, and relevant frontend docs when UI is involved.
 
 MUST distinguish confirmed repository facts, assumptions, proposed changes, and documentation that may be outdated.
 
@@ -112,7 +112,7 @@ MUST validate `X-School-ID`/`TenantContext` against any `{schoolId}` path variab
 
 MUST give `@RestControllerAdvice` beans explicit unique names with `@Component("...")`; do not use `@RestControllerAdvice("...")` as a bean name.
 
-MUST keep REST controllers at the module root, next to the facade, not under `internal/`. Cross-module page controllers live in `web`; pure auth/identity page controllers may live in `iam.shared`. Do not put REST endpoints in `web`.
+MUST follow the package layout in `openspec/conventions.md`: REST controllers live in the owning module’s `controller/` package, cross-module page controllers live in `web/controller/`, and auth/identity page controllers live in `iam/controller/`. Keep `web` for page composition.
 
 MUST preserve Flyway ownership of schemas and migrations. Add a new `V<n>__description.sql` for schema changes, add a schema to `spring.flyway.schemas` only for a new module schema, keep Hibernate in `ddl-auto: validate`, and do not edit applied migrations.
 

@@ -6,10 +6,8 @@ description: Scaffold a new Spring Modulith module in Roshdeandishe (package lay
 # Adding a new module
 
 Follow this checklist when creating a new module under `com.example.roshdeandishe`.
-It codifies conventions from OpenSpec, current code, and legacy `CLAUDE_LEGACY.md`
-sections on module boundaries. Read `openspec/project.md` and neighboring
-modules first if anything here is ambiguous; this skill does not override
-current implementation evidence.
+Read `openspec/project.md`, the backend section of `openspec/conventions.md`,
+and a neighboring module before scaffolding.
 
 ## 1. Package layout
 
@@ -17,8 +15,9 @@ current implementation evidence.
 <module>/
 ├── <Module>Facade.java          ← public interface, the only thing other
 │                                   modules may depend on
-├── <Module>Controller.java      ← REST controller, lives at module root next
-│                                   to the Facade (NOT in internal/)
+├── controller/
+│   └── <Module>Controller.java  ← REST controller
+├── dto/                        ← request/ and response/ records as needed
 ├── internal/
 │   ├── <Module>Entity / <Module>Repository
 │   └── <Module>FacadeImpl
@@ -128,7 +127,6 @@ invent a new shape:
 
 Per `CLAUDE_LEGACY.md` §10/§7, do not use "adding a module" as an excuse to also:
 - Build `PlatformContext` permission checking.
-- Add a self-service password/invite flow.
 - Introduce a `Person`/`User` split, a `RoleGrant` entity, or a
   `Staff`/`Family` role category.
 - Expose `setSchoolEntitlement` or `setSchoolStatus` over REST.

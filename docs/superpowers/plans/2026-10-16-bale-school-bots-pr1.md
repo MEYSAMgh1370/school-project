@@ -1,25 +1,25 @@
 # Per-school Bale bots — PR 1 Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Historical implementation plan.** Check the [OpenSpec change](../../../openspec/changes/bale-school-bots.md) and current code before using these steps for follow-up work.
 
 **Goal:** A school admin can register the school's own Bale bot. That bot serves only that school's members, and the school's notifications go through it. Schools without a bot keep the shared bot unchanged.
 
 **Architecture:** Everything lives in the `notification` module and the `bale` schema. A `BotRef` (shared or school bot) is resolved from the webhook secret and travels with every update. Every Bale call takes the token of that bot. Memberships are filtered by the bot's scope before menus and answers are built, so the answer classes do not change. Notifications carry their school and are routed to the school's bot when it is ACTIVE.
 
-**Tech Stack:** Java 21, Spring Boot, Spring Modulith, Spring Data JPA, Flyway (PostgreSQL), JTE + Alpine.js + Bulma, JUnit 5, AssertJ, Mockito, Testcontainers (CI only), JDK `HttpServer` as the fake Bale API.
+**Tech Stack:** Java 21, Spring Boot, Spring Modulith, Spring Data JPA, Flyway (PostgreSQL), JTE + Alpine.js + Bulma, JUnit 5, AssertJ, Mockito, Testcontainers (requires Docker), JDK `HttpServer` as the fake Bale API.
 
 **Spec:** `openspec/changes/bale-school-bots.md` (PR 1 scope = "Delivery stages" item 1). Background: `openspec/changes/bale-smart-bot.md`.
 
 ## Global Constraints
 
-- **Maven:** run every `mvn` command as `./mvnw -s /tmp/claude-0/-home-user-school-project/d33e7fdc-c4d1-5a0a-8b9b-2145c3339491/scratchpad/maven-settings.xml …`. Without that settings file, Maven Central returns 429.
+- **Maven:** Use the repository wrapper with the Maven settings available in your environment.
 - **Fast suite:**
 
   ```
-  test -Dtest='!*IntegrationTest,!*BootTest,!Demo5ApplicationTests,!CurriculumVisibleQuestionsTest,!PhoneNumberCanonicalizationMigrationTest' -Dsurefire.failIfNoSpecifiedTests=false
+  ./mvnw test -Dtest='!*IntegrationTest,!*BootTest,!Demo5ApplicationTests,!CurriculumVisibleQuestionsTest,!PhoneNumberCanonicalizationMigrationTest' -Dsurefire.failIfNoSpecifiedTests=false
   ```
 
-  There is no Docker locally. `*IntegrationTest` classes must compile (`test-compile`) and run in CI only.
+  Run integration tests where Docker is available. If Docker is unavailable, compile the tests and report which tests remain unrun.
 - **Module conventions** (`openspec/conventions.md`):
   - Internals in `notification/internal` are package-private.
   - Public contracts are facades in the `notification` root.
@@ -45,12 +45,6 @@
   - `PLATFORM_BALE_BOT_MANAGE`.
 
   The column `business_enabled` is created now but not read.
-- **Push target:** the single available branch, `ccr-f1f836a8-1gyky3`. Commit trailers:
-
-  ```
-  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-  Claude-Session: https://claude.ai/code/session_01B7DjynHyKXoGV5xXaLRf6P
-  ```
 
 ## Review Focus
 
@@ -148,7 +142,7 @@ All paths are under `src/main/java/com/example/roshdeandishe/notification/` unle
   @Test void sharedHasNoIds()                  // BotRef.SHARED.isShared(); botId()==null; school(5,7).isShared()==false
   ```
 
-- [ ] **Step 2: Run them and confirm they fail.** Run `./mvnw -s … test -Dtest='TokenCipherTest,WebhookSecretsTest,BotRefTest'`. Expected: compilation failure (types missing).
+- [ ] **Step 2: Run them and confirm they fail.** Run `./mvnw test -Dtest='TokenCipherTest,WebhookSecretsTest,BotRefTest'`. Expected: compilation failure (types missing).
 
 - [ ] **Step 3: Write migration `V33__school_bale_bots.sql`.** Start with a Persian header comment, following the repo convention.
 
@@ -250,7 +244,7 @@ All paths are under `src/main/java/com/example/roshdeandishe/notification/` unle
 
   `BaleClientTokenLoggingTest` keeps its assertion that the token never appears in output. Extend it to `getMe`, `setWebhook` and `deleteWebhook`.
 
-- [ ] **Step 2: Run them and confirm they fail.** Run `./mvnw -s … test -Dtest='BaleClient*Test,BotTokensTest'`. Expected: compilation failure.
+- [ ] **Step 2: Run them and confirm they fail.** Run `./mvnw test -Dtest='BaleClient*Test,BotTokensTest'`. Expected: compilation failure.
 
 - [ ] **Step 3: Implement the new `BaleClient` signatures and methods, and `BotTokens`.**
   - Parse responses with a standalone `ObjectMapper`.
@@ -288,7 +282,7 @@ All paths are under `src/main/java/com/example/roshdeandishe/notification/` unle
 
   Use a test-local `record Key(Long bot, Long chat)`.
 
-- [ ] **Step 2: Run them and confirm they fail.** Run `./mvnw -s … test -Dtest='ChatSerialExecutorTest,RecentUpdateIdsTest'`.
+- [ ] **Step 2: Run them and confirm they fail.** Run `./mvnw test -Dtest='ChatSerialExecutorTest,RecentUpdateIdsTest'`.
 
 - [ ] **Step 3: Implement.** Keep a `Map<Object, Integer> pendingPerGroup` next to `pending`, under the same lock. Increment it on enqueue, decrement it when a task is polled and on rollback, and remove the entry at zero. Keep `BaleWebhookService` compiling by using a temporary `Long` key, `maxPendingPerGroup = 100` and `group = k -> null`. Task 4 replaces these.
 
@@ -338,7 +332,7 @@ All paths are under `src/main/java/com/example/roshdeandishe/notification/` unle
   @Test void unknownSecretIsRejectedWithoutParsing() // returns false; webhook service never called
   ```
 
-- [ ] **Step 2: Run them and confirm they fail.** Run `./mvnw -s … test -Dtest='BotResolverTest,BaleWebhookServiceTest,NotificationFacadeImplTest'`.
+- [ ] **Step 2: Run them and confirm they fail.** Run `./mvnw test -Dtest='BotResolverTest,BaleWebhookServiceTest,NotificationFacadeImplTest'`.
 
 - [ ] **Step 3: Implement** with the signatures above. Remove the temporary key and the group function left by Task 3.
 
@@ -393,7 +387,7 @@ All paths are under `src/main/java/com/example/roshdeandishe/notification/` unle
   @Test void sharedBotIsNoOp()
   ```
 
-- [ ] **Step 2: Run them and confirm they fail.** Run `./mvnw -s … test -Dtest='BotContextLoaderTest,BaleUpdateHandlerTest,SchoolBotActivityTest'`.
+- [ ] **Step 2: Run them and confirm they fail.** Run `./mvnw test -Dtest='BotContextLoaderTest,BaleUpdateHandlerTest,SchoolBotActivityTest'`.
 
 - [ ] **Step 3: Implement** with the interfaces above. The private-chat check and the contact-ownership check from PR #156 stay first and unchanged.
 
@@ -433,7 +427,7 @@ All paths are under `src/main/java/com/example/roshdeandishe/notification/` unle
   @Test void reminderCarriesTheSchool()              // verify(...).deliverMessageToUser(userId, schoolId, text)
   ```
 
-- [ ] **Step 2: Run them and confirm they fail.** Run `./mvnw -s … test -Dtest='BaleChannelTest,NotificationFacadeImplTest,AbsenceRecordedEventListenerTest,EventReminderJobTest'`.
+- [ ] **Step 2: Run them and confirm they fail.** Run `./mvnw test -Dtest='BaleChannelTest,NotificationFacadeImplTest,AbsenceRecordedEventListenerTest,EventReminderJobTest'`.
 
 - [ ] **Step 3: Implement** with the interfaces above. `NotificationFacadeImpl` keeps its channel loop and worst-result rule, now calling the school-aware `deliver`.
 
@@ -508,7 +502,7 @@ All paths are under `src/main/java/com/example/roshdeandishe/notification/` unle
   @Test void tenPerHourPerSchool()               // 10 true, 11th false, other school true, after 3601 s true again
   ```
 
-- [ ] **Step 2: Run them and confirm they fail.** Run `./mvnw -s … test -Dtest='SchoolBotServiceTest,RegistrationAttemptsTest'`.
+- [ ] **Step 2: Run them and confirm they fail.** Run `./mvnw test -Dtest='SchoolBotServiceTest,RegistrationAttemptsTest'`.
 
 - [ ] **Step 3: Implement** with the interfaces above. Replace the direct repository update in `BaleChannel` (Task 6) with `schoolBotService.markDisabled(...)`. Add the permission seed lines.
 
@@ -569,7 +563,7 @@ Before starting, apply `.agents/skills/design-page/SKILL.md` and read `DESIGN.md
   - `DELETE` → links gone; the shared bot serves A.
   - The captured log output (`OutputCaptureExtension`) never contains the school token or the secret.
 
-- [ ] **Step 2: Compile it.** Run `./mvnw -s … test-compile`. Expected: BUILD SUCCESS. The test runs in CI only (no local Docker).
+- [ ] **Step 2: Compile it.** Run `./mvnw test-compile`. Expected: BUILD SUCCESS. Run the integration test where Docker is available.
 
 - [ ] **Step 3: Update the four documents** listed above.
 
