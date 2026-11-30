@@ -22,6 +22,12 @@ These instructions apply to future Codex sessions in this repository.
 - Run the relevant tests after implementation and report what was run.
 - Keep documentation concise, evidence-based, and linked to implementation when practical.
 
+## IntelliJ MCP
+
+- When the `idea` MCP server is available and IntelliJ has the active checkout open, prefer its symbol search, call hierarchy, and inspections for Java work. Use `get_file_problems` or `lint_files` to inspect edited Java files when available. Run the relevant Maven tests as usual.
+- IntelliJ tools operate on the checkout open in the IDE. Confirm the checkout before using IDE tools that modify files.
+- If IntelliJ is unavailable or has a different checkout open, use `codegraphcontext` for targeted Java symbol and call-chain queries when the session's worktree is indexed. Scope queries to that worktree and verify important results against the current source. Use local search when the index is missing or stale, and use Maven for verification in the active worktree.
+
 ## Safety Boundaries
 
 - Do not expose secrets from configuration files.
