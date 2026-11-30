@@ -2,11 +2,16 @@
 
 These instructions apply to future Codex sessions in this repository.
 
+## Codex Workflow
+
+- Use this file and the repository skills under `.codex/skills/` and `.agents/skills/`. `CLAUDE.md` and `.claude/` govern Claude sessions.
+- Use `docs/superpowers/` for historical implementation context. Confirm status in OpenSpec and the working tree before acting on an old checklist.
+
 ## Documentation Discipline
 
 - Read [`openspec/project.md`](openspec/project.md) first, then the relevant current specification, change proposal, decision record, or legacy source document before modifying code.
 - For implementation, refactoring, bug-fixing, review, security, performance, module-boundary, database, or transaction work, apply [`disciplined-engineering`](.codex/skills/disciplined-engineering/SKILL.md).
-- For new top-level modules or substantial page work, also apply the shared skills under [`.agents/skills`](.agents/skills/).
+- Apply [`new-module`](.agents/skills/new-module/SKILL.md) for new top-level modules, [`design-page`](.agents/skills/design-page/SKILL.md) for new or substantially reworked pages, and [`ux-review`](.agents/skills/ux-review/SKILL.md) for reviews of existing pages.
 - Inspect the implementation and tests to confirm current behavior. Source code and tests are stronger evidence than existing Markdown.
 - Report conflicts between documentation and code instead of silently choosing one.
 - Never assume AI-generated Markdown is correct.

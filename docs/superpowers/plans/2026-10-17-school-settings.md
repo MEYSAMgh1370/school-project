@@ -1,6 +1,6 @@
 # School Settings Page and Finance Overview Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Historical implementation plan.** Check the [OpenSpec change](../../../openspec/changes/school-settings.md) and current code before using these steps for follow-up work.
 
 **Goal:** Add a `/settings` page backed by a `school.school_settings` model (current year, auto-promotion, instalments, reminder roles, Bale bot on/off and roles) and rework `/finance` into a per-student overview with a scope filter and name search.
 
@@ -21,7 +21,6 @@
 - Cross-module access only through facades (`ModularityTests`, `ArchitectureTests` must stay green).
 - Invalid input answers `400 invalid-setting` (existing `SchoolError.InvalidSetting`).
 - Integration tests need Docker (Testcontainers); if Docker is unavailable, report that instead of skipping silently.
-- Commit trailer on every commit: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>` and `Claude-Session: https://claude.ai/code/session_012jn2hYfz6hWH9EDLRD6hfo`.
 
 ## Review Focus
 

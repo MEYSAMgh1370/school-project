@@ -644,7 +644,8 @@ answer in the spec:
 4. **Failed submit** — what does the user see, and how do they get to each
    problem?
 
-Output is still a short spec in the PR/commit description.
+Record the short spec in the relevant OpenSpec change proposal. Include it
+in the PR or commit description when the work calls for one.
 
 ---
 

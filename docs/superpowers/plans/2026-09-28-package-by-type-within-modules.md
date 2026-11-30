@@ -1,6 +1,6 @@
 # Package Classes By Type Within Each Module — Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Historical implementation plan.** Check the [OpenSpec change](../../../openspec/changes/package-by-type-within-modules.md) and current code before using these steps for follow-up work.
 
 **Goal:** Move controllers into `<module>/controller/`, extract 90 nested request/response records into `<module>/dto/`, and move configuration classes into `iam/config/` and `platform/config/`, without changing any behavior.
 
