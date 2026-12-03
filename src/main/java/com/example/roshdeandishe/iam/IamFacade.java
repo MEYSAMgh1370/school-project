@@ -38,6 +38,8 @@ public interface IamFacade {
 
     Optional<UserProfile> findUser(UserId userId);
 
+    java.util.Map<Long, String> findUserNames(java.util.Collection<Long> ids);
+
     /**
      * ثبت یک کاربر جدید (idempotent بر اساس email) - گام اول هر فرآیند
      * "ادمین یک معلم/دانش‌آموز جدید را به مدرسه اضافه می‌کند": قبل از اینکه

@@ -34,7 +34,7 @@ final class Pseudonymizer {
      * «(» اختیاری در آغاز، مثل «(0912) 345 6789».
      */
     private static final Pattern DIGIT_RUN = Pattern.compile(
-            "\\(?[0-9\u06F0-\u06F9\u0660-\u0669](?:[ \\-./()]{0,2}[0-9\u06F0-\u06F9\u0660-\u0669]){4,}");
+            "\\(?[0-9\u06F0-\u06F9\u0660-\u0669](?:[ \\p{Pd}./()]{0,2}[0-9\u06F0-\u06F9\u0660-\u0669]){4,}");
 
     /** هر فاصله‌ی یونیکدی (NBSP، U+202F، فاصله‌ی باریک، فاصله‌ی CJK و …) و فاصله‌ی صفرعرض. */
     private static final Pattern WHITESPACE = Pattern.compile("[\\s\u200B]+", Pattern.UNICODE_CHARACTER_CLASS);

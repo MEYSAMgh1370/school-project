@@ -128,6 +128,13 @@ class IamFacadeImpl implements IamFacade {
     }
 
     @Override
+    public java.util.Map<Long, String> findUserNames(java.util.Collection<Long> ids) {
+        var names = new java.util.HashMap<Long, String>();
+        userRepository.findAllById(ids).forEach(user -> names.put(user.getId(), user.getFullName()));
+        return names;
+    }
+
+    @Override
     public Optional<UserProfile> findUserByPhoneNumber(String phoneNumber) {
         String canonicalPhoneNumber = PhoneNumberCanonicalizer.canonicalize(phoneNumber);
         if (canonicalPhoneNumber == null || canonicalPhoneNumber.isBlank()) {
