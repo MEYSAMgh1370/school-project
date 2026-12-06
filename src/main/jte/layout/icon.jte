@@ -4,7 +4,7 @@
 
      پارامترها:
        name — یکی از: chevron | calendar | clock | people | class | exam |
-              finance | check | grades | share | alert. هر آیکنِ تازه یک خط در
+              finance | check | grades | share | alert | school | dashboard | person. هر آیکنِ تازه یک خط در
               DESIGN.md §۵b می‌خواهد؛ چیزی «محض احتیاط» اضافه نمی‌شود.
        size — ۱۶، ۲۰ یا ۲۴ (px)
 
@@ -32,6 +32,16 @@
     @elseif("class".equals(name))
         <path d="M4 11 12 4l8 7v9H4z"/>
         <path d="M10 20v-5h4v5"/>
+    @elseif("school".equals(name))
+        <path d="m2 10 10-5 10 5-10 5-10-5zM6 12v5c3 3 9 3 12 0v-5M22 10v6"/>
+    @elseif("dashboard".equals(name))
+        <rect x="3" y="3" width="7" height="7" rx="1"/>
+        <rect x="14" y="3" width="7" height="7" rx="1"/>
+        <rect x="3" y="14" width="7" height="7" rx="1"/>
+        <rect x="14" y="14" width="7" height="7" rx="1"/>
+    @elseif("person".equals(name))
+        <circle cx="12" cy="8" r="3.5"/>
+        <path d="M5 20v-1a7 5 0 0 1 14 0v1"/>
     @elseif("exam".equals(name))
         <rect x="5" y="4" width="14" height="17" rx="3"/>
         <path d="M9 4h6v3H9zM9 14l2 2 4-4"/>

@@ -12,11 +12,30 @@
 <section class="section" id="main-content" role="main" tabindex="-1">
     <div class="container">
         <header class="app-dashboard-welcome">
-            <h1 class="title is-4">سلام، ${model.fullName()}</h1>
-            @if(!model.rolesSummary().isEmpty())
-                <p class="mb-1">${model.rolesSummary()}</p>
-            @endif
-            <p class="subtitle is-6" dir="ltr">${model.email()}</p>
+            <div>
+                @for(var school : navbar.schools())
+                    @if(school.currentYear() != null)
+                        <p class="app-dashboard-year is-size-7" x-data x-cloak x-show="$store.nav.selectedSchoolId === ${school.id()}">
+                            @template.layout.icon(name = "calendar", size = 16)
+                            <span>سال تحصیلی جاری: <span dir="ltr">${school.currentYearDisplay()}</span></span>
+                        </p>
+                    @endif
+                @endfor
+                <h1 class="title is-4">سلام، ${model.fullName()}</h1>
+                @if(!model.rolesSummary().isEmpty())
+                    <p class="app-dashboard-identity is-size-7">${model.rolesSummary()}</p>
+                @endif
+                <p class="app-dashboard-identity is-size-7"><bdi dir="ltr">${model.email()}</bdi></p>
+            </div>
+            @for(var link : NavCatalog.dailyShortcuts())
+                @if(link.isFeatured())
+                    <a class="button app-dashboard-welcome-action" href="${link.href()}" x-data x-cloak
+                       x-show="${link.shortcutVisibleWhen("$store.nav.selectedRole", "$store.nav.permissions")}">
+                        @template.layout.icon(name = link.icon(), size = 16)
+                        <span>${link.label()}</span>
+                    </a>
+                @endif
+            @endfor
         </header>
 
         <%-- «کلاس‌های من»: فقط برای معلمِ فعالِ یک مدرسه (چکِ literal TEACHER در کنترلر)؛ کلاس‌ها و وضعیتِ
@@ -57,15 +76,6 @@
                     </div>
                 @endif
             </section>
-        @endfor
-
-        <%-- سالِ تحصیلیِ جاریِ مدرسه‌ی انتخاب‌شده (academic-year.md فاز ۱)؛ مدرسه‌ی بدونِ سالِ جاری چیزی نشان نمی‌دهد --%>
-        @for(var school : navbar.schools())
-            @if(school.currentYear() != null)
-                <p class="is-size-7 has-text-grey mb-4" x-data x-cloak x-show="$store.nav.selectedSchoolId === ${school.id()}">
-                    سال تحصیلی جاری: <span dir="ltr">${school.currentYearDisplay()}</span>
-                </p>
-            @endif
         @endfor
 
         <%-- «فرزندان من»: فقط برای کاربری که در حداقل یک مدرسه والدِ فعال است و فقط
@@ -155,7 +165,7 @@
              گامی انجام‌نشده مانده؛ گام‌ها از SetupChecklistAssembler می‌آیند. «پنهان کردن» فقط در
              localStorageِ همین مرورگر می‌ماند (setup-checklist.js). --%>
         @for(var checklist : model.setupChecklists())
-            <section class="box mb-5" aria-labelledby="dashboard-setup-title-${checklist.schoolId()}"
+            <section class="box app-dashboard-setup mb-5" aria-labelledby="dashboard-setup-title-${checklist.schoolId()}"
                      x-data="setupChecklist" data-school-id="${checklist.schoolId()}" x-show="!hidden">
                 <div class="is-flex is-justify-content-space-between is-align-items-center mb-2">
                     <h2 class="title is-5 mb-0" id="dashboard-setup-title-${checklist.schoolId()}">راه‌اندازی ${checklist.schoolName()}</h2>
@@ -180,6 +190,99 @@
                 </ul>
             </section>
         @endfor
+
+        <div class="app-dashboard-overview">
+            <%-- «وضعیت شهریه»: فقط برای دارنده‌ی FINANCE_VIEW_ALL در این مدرسه (کنترلر) و فقط وقتی
+                 نقشِ انتخاب‌شده همین Permission را دارد و مدرسه‌ی انتخاب‌شده همین مدرسه است (نمایشی، مثل
+                 بقیه‌ی بخش‌ها). فقط درصدِ پرداخت به صورت‌حساب است، نه مبلغ (واحد پولی
+                 تصمیم‌نگرفته). --%>
+            @for(var row : model.tuition())
+              @if(row.hasInvoices() || !model.setupIncomplete(row.schoolId()))
+                <section class="app-dashboard-overview-item" aria-labelledby="dashboard-tuition-title-${row.schoolId()}" x-data
+                         x-cloak x-show="$store.nav.permissions.includes('FINANCE_VIEW_ALL') && $store.nav.selectedSchoolId === ${row.schoolId()}">
+                    <div class="box app-dashboard-stat">
+                        <div class="app-dashboard-stat-heading">
+                            <h2 class="title is-6 mb-0" id="dashboard-tuition-title-${row.schoolId()}">وضعیت شهریه</h2>
+                            <span class="app-tile">@template.layout.icon(name = "finance", size = 20)</span>
+                        </div>
+                        <p class="is-size-7 has-text-grey mb-3">${row.schoolName()}</p>
+                        @if(row.hasInvoices())
+                            <p class="mb-2">
+                                <strong><span x-text="Calendar.digits('${row.percentPaid()}')">${row.percentPaid()}</span>٪</strong>
+                                از شهریه‌ی صادرشده پرداخت شده است.
+                            </p>
+                            <progress class="progress is-primary" value="${row.percentPaid()}" max="100"
+                                      aria-label="درصد پرداخت شهریه">${row.percentPaid()}٪</progress>
+                        @else
+                            <p class="mb-0">هنوز فاکتور شهریه‌ای صادر نشده است؛ بعد از صدور، درصد پرداخت اینجا می‌آید.</p>
+                        @endif
+                        <p class="mt-3 mb-0"><a href="/finance">امور مالی</a></p>
+                    </div>
+                </section>
+              @endif
+            @endfor
+
+            <%-- «حضور و غیاب امروز»: کنارِ «وضعیت شهریه»، با همان الگو: فقط برای دارنده‌ی ATTENDANCE_VIEW_ALL
+                 (کنترلر) و فقط مدرسه‌ای که ماژول حضور و غیاب را دارد (AttendanceTodayAssembler)؛
+                 نمایشِ سمتِ کلاینت هم به نقشِ انتخاب‌شده و مدرسه‌ی انتخاب‌شده وابسته است. فقط رقم‌های خلاصه
+                 (غایب، درصدِ حضور، کلاسِ بدونِ ثبت)، نه نامِ دانش‌آموزان؛ نام‌ها در /attendance/report می‌مانند. --%>
+            @for(var attendance : model.attendanceToday())
+              @if(attendance.hasRoll() || !model.setupIncomplete(attendance.schoolId()))
+                <section class="app-dashboard-overview-item" aria-labelledby="dashboard-attendance-title-${attendance.schoolId()}" x-data
+                         x-cloak x-show="$store.nav.permissions.includes('ATTENDANCE_VIEW_ALL') && $store.nav.selectedSchoolId === ${attendance.schoolId()}">
+                    <div class="box app-dashboard-stat">
+                        <div class="app-dashboard-stat-heading">
+                            <h2 class="title is-6 mb-0" id="dashboard-attendance-title-${attendance.schoolId()}">حضور و غیاب امروز</h2>
+                            <span class="app-tile">@template.layout.icon(name = "check", size = 20)</span>
+                        </div>
+                        <p class="is-size-7 has-text-grey mb-3">${attendance.schoolName()}</p>
+                        @if(!attendance.schoolDay())
+                            <p class="mb-0">امروز روز درسیِ مدرسه نیست (آخرِ هفته یا تعطیلیِ ثبت‌شده در تقویم مدرسه).</p>
+                        @elseif(!attendance.hasRoll())
+                            <p class="mb-0">هنوز حضور و غیابی ثبت نشده است؛ بعد از ثبتِ معلم‌ها، رقم اینجا می‌آید.</p>
+                        @else
+                            <p class="mb-2">
+                                <strong><span x-text="Calendar.digits('${attendance.absent()}')">${attendance.absent()}</span> غایب</strong>
+                                ·
+                                <strong><span x-text="Calendar.digits('${attendance.percentValue()}')">${attendance.percentValue()}</span>٪ حضور</strong>
+                            </p>
+                            <progress class="progress is-primary" value="${attendance.percentValue()}" max="100"
+                                      aria-label="درصد حضور امروز">${attendance.percentValue()}٪</progress>
+                            @if(attendance.classesWithoutRoll() > 0)
+                                <p class="is-size-7 has-text-grey mb-0">
+                                    <span x-text="Calendar.digits('${attendance.classesWithoutRoll()}')">${attendance.classesWithoutRoll()}</span> کلاس بدون ثبت
+                                </p>
+                            @endif
+                        @endif
+                        <p class="mt-3 mb-0"><a href="/attendance/report">غایبین امروز</a></p>
+                    </div>
+                </section>
+              @endif
+            @endfor
+
+            <%-- «رویدادهای نزدیک»: رویدادهای برنامه‌ی سالانه‌ی مدرسه‌ی انتخاب‌شده که پنجره‌ی یادآوری‌شان شروع شده
+                 (openspec/changes/event-reminders.md). کاملاً client-side از /api/me/schools/{id}/upcoming-events؛ برای
+                 غیرگیرنده لیست خالی می‌آید. بخش تا وقتی رویدادی نباشد (بارگذاری، لیست خالی، مدرسه‌ی انتخاب‌نشده، خطا)
+                 پنهان می‌ماند. --%>
+            <section class="app-dashboard-overview-item" aria-labelledby="dashboard-upcoming-title" x-data="dashboardUpcoming()"
+                     x-cloak x-show="rows.length > 0" id="dashboardUpcoming">
+                <div class="box app-dashboard-stat">
+                    <div class="app-dashboard-stat-heading">
+                        <h2 class="title is-6 mb-0" id="dashboard-upcoming-title">رویدادهای نزدیک</h2>
+                        <span class="app-tile">@template.layout.icon(name = "calendar", size = 20)</span>
+                    </div>
+                    <ul id="dashboardUpcomingList">
+                        <template x-for="row in rows" :key="row.id">
+                            <li class="mb-2">
+                                <span class="has-text-weight-semibold" x-text="row.title"></span>
+                                <span class="is-block is-size-7 has-text-grey" x-text="row.date + '، ' + row.relative"></span>
+                            </li>
+                        </template>
+                    </ul>
+                    <p class="mt-3 mb-0"><a href="/yearly-plan">برنامه‌ی سالانه</a></p>
+                </div>
+            </section>
+        </div>
 
         <%-- «دسترسی سریع»: همان لینک‌های سایدبار، از منبع واحد NavCatalog (فقط
              نمایش - کنترل دسترسی سمت سرور می‌ماند). نقشِ انتخاب‌شده از
@@ -236,88 +339,6 @@
                     </div>
                 @endif
             @endfor
-        </section>
-
-        <%-- «وضعیت شهریه»: فقط برای دارنده‌ی FINANCE_VIEW_ALL در این مدرسه (کنترلر) و فقط وقتی
-             نقشِ انتخاب‌شده همین Permission را دارد و مدرسه‌ی انتخاب‌شده همین مدرسه است (نمایشی، مثل
-             بقیه‌ی بخش‌ها). فقط درصدِ پرداخت به صورت‌حساب است، نه مبلغ (واحد پولی
-             تصمیم‌نگرفته). --%>
-        @for(var row : model.tuition())
-          @if(row.hasInvoices() || !model.setupIncomplete(row.schoolId()))
-            <section class="mb-5" aria-labelledby="dashboard-tuition-title-${row.schoolId()}" x-data
-                     x-cloak x-show="$store.nav.permissions.includes('FINANCE_VIEW_ALL') && $store.nav.selectedSchoolId === ${row.schoolId()}">
-                <div class="box">
-                    <h2 class="title is-5 mb-1" id="dashboard-tuition-title-${row.schoolId()}">وضعیت شهریه</h2>
-                    <p class="is-size-7 has-text-grey mb-3">${row.schoolName()}</p>
-                    @if(row.hasInvoices())
-                        <p class="mb-2">
-                            <strong><span x-text="Calendar.digits('${row.percentPaid()}')">${row.percentPaid()}</span>٪</strong>
-                            از شهریه‌ی صادرشده پرداخت شده است.
-                        </p>
-                        <progress class="progress is-primary" value="${row.percentPaid()}" max="100"
-                                  aria-label="درصد پرداخت شهریه">${row.percentPaid()}٪</progress>
-                    @else
-                        <p class="mb-0">هنوز فاکتور شهریه‌ای صادر نشده است؛ بعد از صدور، درصد پرداخت اینجا می‌آید.</p>
-                    @endif
-                    <p class="mt-3 mb-0"><a href="/finance">امور مالی</a></p>
-                </div>
-            </section>
-          @endif
-        @endfor
-
-        <%-- «حضور و غیاب امروز»: کنارِ «وضعیت شهریه»، با همان الگو: فقط برای دارنده‌ی ATTENDANCE_VIEW_ALL
-             (کنترلر) و فقط مدرسه‌ای که ماژول حضور و غیاب را دارد (AttendanceTodayAssembler)؛
-             نمایشِ سمتِ کلاینت هم به نقشِ انتخاب‌شده و مدرسه‌ی انتخاب‌شده وابسته است. فقط رقم‌های خلاصه
-             (غایب، درصدِ حضور، کلاسِ بدونِ ثبت)، نه نامِ دانش‌آموزان؛ نام‌ها در /attendance/report می‌مانند. --%>
-        @for(var attendance : model.attendanceToday())
-          @if(attendance.hasRoll() || !model.setupIncomplete(attendance.schoolId()))
-            <section class="mb-5" aria-labelledby="dashboard-attendance-title-${attendance.schoolId()}" x-data
-                     x-cloak x-show="$store.nav.permissions.includes('ATTENDANCE_VIEW_ALL') && $store.nav.selectedSchoolId === ${attendance.schoolId()}">
-                <div class="box">
-                    <h2 class="title is-5 mb-1" id="dashboard-attendance-title-${attendance.schoolId()}">حضور و غیاب امروز</h2>
-                    <p class="is-size-7 has-text-grey mb-3">${attendance.schoolName()}</p>
-                    @if(!attendance.schoolDay())
-                        <p class="mb-0">امروز روز درسیِ مدرسه نیست (آخرِ هفته یا تعطیلیِ ثبت‌شده در تقویم مدرسه).</p>
-                    @elseif(!attendance.hasRoll())
-                        <p class="mb-0">هنوز حضور و غیابی ثبت نشده است؛ بعد از ثبتِ معلم‌ها، رقم اینجا می‌آید.</p>
-                    @else
-                        <p class="mb-2">
-                            <strong><span x-text="Calendar.digits('${attendance.absent()}')">${attendance.absent()}</span> غایب</strong>
-                            ·
-                            <strong><span x-text="Calendar.digits('${attendance.percentValue()}')">${attendance.percentValue()}</span>٪ حضور</strong>
-                        </p>
-                        <progress class="progress is-primary" value="${attendance.percentValue()}" max="100"
-                                  aria-label="درصد حضور امروز">${attendance.percentValue()}٪</progress>
-                        @if(attendance.classesWithoutRoll() > 0)
-                            <p class="is-size-7 has-text-grey mb-0">
-                                <span x-text="Calendar.digits('${attendance.classesWithoutRoll()}')">${attendance.classesWithoutRoll()}</span> کلاس بدون ثبت
-                            </p>
-                        @endif
-                    @endif
-                    <p class="mt-3 mb-0"><a href="/attendance/report">غایبین امروز</a></p>
-                </div>
-            </section>
-          @endif
-        @endfor
-
-        <%-- «رویدادهای نزدیک»: رویدادهای برنامه‌ی سالانه‌ی مدرسه‌ی انتخاب‌شده که پنجره‌ی یادآوری‌شان شروع شده
-             (openspec/changes/event-reminders.md). کاملاً client-side از /api/me/schools/{id}/upcoming-events؛ برای
-             غیرگیرنده لیست خالی می‌آید. بخش تا وقتی رویدادی نباشد (بارگذاری، لیست خالی، مدرسه‌ی انتخاب‌نشده، خطا)
-             پنهان می‌ماند. --%>
-        <section class="mb-5" aria-labelledby="dashboard-upcoming-title" x-data="dashboardUpcoming()"
-                 x-cloak x-show="rows.length > 0" id="dashboardUpcoming">
-            <div class="box">
-                <h2 class="title is-5 mb-3" id="dashboard-upcoming-title">رویدادهای نزدیک</h2>
-                <ul id="dashboardUpcomingList">
-                    <template x-for="row in rows" :key="row.id">
-                        <li class="mb-2">
-                            <span class="has-text-weight-semibold" x-text="row.title"></span>
-                            <span class="is-block is-size-7 has-text-grey" x-text="row.date + '، ' + row.relative"></span>
-                        </li>
-                    </template>
-                </ul>
-                <p class="mt-3 mb-0"><a href="/yearly-plan">برنامه‌ی سالانه</a></p>
-            </div>
         </section>
 
         <%-- «برنامه‌ی امروز»: برای نقشِ انتخاب‌شده‌ی «دانش‌آموز» (کلاسِ خودش) و «معلم» (درس‌هایی که

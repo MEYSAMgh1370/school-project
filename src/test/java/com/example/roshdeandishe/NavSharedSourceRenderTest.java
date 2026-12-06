@@ -165,8 +165,9 @@ class NavSharedSourceRenderTest {
 
         String html = render("layout/navbar.jte", Map.of("navbar", navbar));
 
-        // هم منوی بالا و هم حساب کاربریِ سایدبار؛ کدِ خام نباید به UI برسد
-        assertThat(html.split("معاون آموزشی", -1).length - 1).isEqualTo(2);
+        // دکمه و منوی نقش در نوار بالا، و انتخاب نقش در کشوی موبایل.
+        assertThat(html.split("معاون آموزشی", -1).length - 1).isEqualTo(3);
+        assertThat(html).contains("aria-controls=\"app-role-menu\"");
         assertThat(html).contains("مدیر مدرسه");
         assertThat(html).doesNotContainPattern(">\\s*DEPUTY\\s*<");
     }

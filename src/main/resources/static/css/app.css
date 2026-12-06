@@ -608,15 +608,18 @@
    صفحه‌های مدیریتی: لینک‌ها در سایدبارِ inline-start (راست در RTL) و نوار بالا
    فقط سوییچر مدرسه/نقش + منوی کاربر. wrapper `.app-shell-nav` با
    `display: contents` فقط برای اشتراکِ x-data است و در لایوت نقشی ندارد.
-   ≥1024px: سایدبار fixed و تمام‌قد؛ نوار بالا و هر `section`ِ فرزندِ مستقیمِ
-   body به‌اندازه‌ی عرض سایدبار margin-inline-start می‌گیرند (modalها fixed
+   ≥1024px: نوار بالا تمام‌عرض است. سایدبار fixed زیر آن می‌ماند و هر `section`ِ
+   فرزندِ مستقیمِ body به‌اندازه‌ی عرض سایدبار margin-inline-start می‌گیرد (modalها fixed
    هستند و کل viewport را می‌پوشانند). <1024px: نوار بالا
    چسبان است (دکمه‌ی همبرگر همیشه در دسترس) و سایدبار کشویی است که از
    inline-start (راست) روی backdrop باز می‌شود؛ سوییچر مدرسه/نقش و خروج
    داخل کشو می‌آیند (.app-sidebar-account) چون navbar-menu در موبایل
    نمایش داده نمی‌شود. */
 :root {
-  --app-sidebar-width: 15rem;
+  --app-sidebar-width: 16rem;
+  --app-topbar-height: var(--space-8);
+  --app-workspace-accent: #007f75;
+  --app-workspace-accent-strong: #005f5a;
 }
 
 .app-shell-nav {
@@ -630,17 +633,24 @@
   z-index: 40;
   inline-size: min(20rem, 85vw);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--bulma-border) transparent;
   padding: var(--space-4);
   background: var(--bulma-scheme-main);
   box-shadow: var(--shadow-md);
-  /* RTL-only app: کشو از راست بیرون می‌رود. visibility تا لینک‌های بستهٔ کشو
-     از ترتیب Tab خارج بمانند. */
-  transform: translateX(100%);
+  /* Keep closed navigation out of the tab order in either direction. */
+  transform: translateX(-100%);
   visibility: hidden;
   transition: transform 0.2s ease, visibility 0s linear 0.2s;
 }
 
-.app-sidebar.is-open {
+html[dir="rtl"] .app-sidebar {
+  transform: translateX(100%);
+}
+
+.app-sidebar.is-open,
+html[dir="rtl"] .app-sidebar.is-open {
   transform: none;
   visibility: visible;
   transition: transform 0.2s ease;
@@ -739,11 +749,19 @@
   border: 2px solid currentColor;
   border-inline-end: 0;
   border-block-start: 0;
-  transform: rotate(135deg);
+  transform: rotate(-135deg);
   transition: transform 0.15s ease;
 }
 
+html[dir="rtl"] .app-sidebar-chevron {
+  transform: rotate(135deg);
+}
+
 .app-sidebar-toggle[aria-expanded="true"] .app-sidebar-chevron {
+  transform: rotate(-45deg);
+}
+
+html[dir="rtl"] .app-sidebar-toggle[aria-expanded="true"] .app-sidebar-chevron {
   transform: rotate(45deg);
 }
 
@@ -754,38 +772,196 @@
 }
 
 .app-topbar {
-  border-block-end: 1px solid var(--bulma-border);
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  background: var(--bulma-scheme-main);
+  border-block-end: 1px solid var(--bulma-border-weak);
+  box-shadow: var(--shadow-sm);
+}
+
+.app-topbar-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--app-topbar-height);
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding-inline: var(--space-5);
+}
+
+.app-topbar-brand,
+.app-topbar-context,
+.app-topbar-control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.app-topbar-home,
+.app-topbar-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-sm);
+}
+
+.app-topbar-home {
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  color: white;
+  background: linear-gradient(135deg, var(--app-workspace-accent), var(--app-workspace-accent-strong));
+}
+
+.app-topbar-avatar {
+  inline-size: var(--space-6);
+  block-size: var(--space-6);
+  border-radius: 50%;
+  background: var(--bulma-scheme-main-ter);
+  color: var(--bulma-text);
+}
+
+.app-topbar-menu {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.app-topbar-account {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.app-topbar-control,
+.app-year-tag {
+  appearance: none;
+  min-block-size: 2.75rem;
+  padding-inline: var(--space-3);
+  border: 1px solid var(--bulma-border-weak);
+  border-radius: var(--radius-sm);
+  background: var(--bulma-scheme-main-bis);
+  color: var(--bulma-text);
+  font-family: inherit;
+  font-size: var(--bulma-size-7);
+  font-weight: var(--bulma-weight-semibold);
+}
+
+.app-topbar-control {
+  max-inline-size: 100%;
+  cursor: pointer;
+}
+
+.app-topbar-control > .app-icon,
+.app-year-tag > .app-icon {
+  flex: none;
+  color: var(--bulma-text-weak);
+}
+
+.app-topbar-role {
+  border-color: transparent;
+  background: var(--app-workspace-accent);
+  color: white;
+}
+
+.app-topbar-role > .app-icon {
+  color: inherit;
+}
+
+.app-topbar-person {
+  padding-inline: var(--space-2);
+  border-color: transparent;
+  background: transparent;
+}
+
+.app-topbar-control:hover {
+  border-color: var(--bulma-primary);
+}
+
+.app-topbar-role:hover {
+  background: var(--app-workspace-accent-strong);
+}
+
+.app-topbar-label {
+  max-inline-size: 13rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-topbar-chevron {
+  flex: none;
+  inline-size: 0.45em;
+  block-size: 0.45em;
+  border-block-end: 1px solid currentColor;
+  border-inline-end: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+html[dir="rtl"] .app-topbar-chevron {
+  transform: rotate(-45deg);
+}
+
+.app-topbar-dropdown {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-start: 0;
+  z-index: 1;
+  inline-size: max-content;
+  min-inline-size: 10rem;
+  max-inline-size: min(20rem, 75vw);
+  padding: var(--space-1);
+  border: 1px solid var(--bulma-border-weak);
+  border-radius: var(--radius-md);
+  background: var(--bulma-scheme-main);
+  box-shadow: var(--shadow-md);
+}
+
+.app-topbar-account .app-topbar-dropdown {
+  inset-inline: auto 0;
+}
+
+.app-topbar-dropdown .app-sidebar-account-item {
+  gap: var(--space-2);
+  overflow-wrap: anywhere;
 }
 
 @media screen and (max-width: 1023px) {
-  .app-topbar {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 30;
+  .app-topbar-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding-inline: var(--space-4);
   }
+
+  .app-topbar-account { grid-column: 2; }
+  .app-topbar-account .app-topbar-label { max-inline-size: min(30vw, 13rem); }
+  .app-topbar-context { display: none; }
+  .app-topbar-brand .navbar-burger { margin-inline-start: 0; }
 }
 
 @media screen and (min-width: 1024px) {
-  .app-sidebar {
+  .app-sidebar,
+  html[dir="rtl"] .app-sidebar {
+    inset-block-start: var(--app-topbar-height);
     z-index: 20;
     inline-size: var(--app-sidebar-width);
     transform: none;
     visibility: visible;
     box-shadow: none;
-    border-inline-end: 1px solid var(--bulma-border);
+    border-inline-end: 1px solid var(--bulma-border-weak);
   }
 
-  .app-sidebar-close,
+  .app-sidebar-header,
   .app-sidebar-account,
-  .app-sidebar-backdrop,
-  .app-navbar-brand {
+  .app-sidebar-backdrop {
     display: none !important;
   }
 
-  .app-topbar,
   body:has(> .app-shell-nav) > .section {
     margin-inline-start: var(--app-sidebar-width);
+    padding: var(--space-6);
   }
+
+  .app-sidebar .menu-list a { min-block-size: 2.5rem; }
+  .app-sidebar-toggle { min-block-size: var(--space-6); }
 }
 
 /* --- Empty state (DESIGN.md §5a) ------------------------------------------
@@ -1058,28 +1234,29 @@ html[dir="ltr"] .app-dir-glyph {
 
 /* سالِ تحصیلیِ جاری کنار نامِ مدرسه در ناوبار */
 .app-year-tag {
-    margin-inline-start: 0.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
 }
 
 /* School workspace: shared surfaces and navigation from the edu prototype. */
 @media screen {
   body:has(> .app-shell-nav) {
-    --app-sidebar-width: 16rem;
     --radius-lg: 1rem;
     --radius-md: .75rem;
     min-block-size: 100vh;
     background: var(--workspace-canvas, var(--bulma-scheme-main-bis));
   }
-  .app-sidebar { padding-inline: .75rem; }
-  .app-sidebar-header { padding: .5rem .75rem 1rem; border-block-end: 1px solid var(--bulma-border-weak); }
+  .app-sidebar { padding-inline: var(--space-3); }
+  .app-sidebar-header { padding: var(--space-2) var(--space-3) var(--space-4); border-block-end: 1px solid var(--bulma-border-weak); }
   .app-sidebar-brand { font-size: 1.125rem; }
   .app-sidebar-toggle { font-size: .8rem; }
-  .app-sidebar .menu-list a { gap: .65rem; border-radius: .75rem; font-size: .9rem; font-weight: 500; }
-  .app-sidebar .menu-list a[aria-current="page"] { background: #0f766e; color: white; font-weight: 700; }
+  .app-sidebar .menu-list a { gap: var(--space-2); border-radius: var(--radius-md); font-size: .875rem; font-weight: 500; }
+  .app-sidebar .menu-list a[aria-current="page"] { background: var(--app-workspace-accent); color: white; font-weight: 700; }
   .app-sidebar .menu-list a .app-icon { flex: none; }
-  .app-page-heading { margin-block-end: 1.5rem; padding-block-end: 1rem; border-block-end: 1px solid var(--bulma-border-weak); }
-  .app-page-heading .title { margin-block-end: .35rem; }
-  .app-page-heading .title + .subtitle { margin-block-start: 0; }
+  .app-page-heading { margin-block-end: var(--space-5); padding-block-end: var(--space-5); border-block-end: 1px solid var(--bulma-border-weak); }
+  .app-page-heading .title { margin-block-end: 0; }
+  .app-page-heading .title + .subtitle { margin-block-start: var(--space-1); }
   body:has(> .app-shell-nav) .box {
     border: 1px solid var(--bulma-border-weak);
     border-radius: var(--radius-lg);
@@ -1105,6 +1282,12 @@ html[dir="ltr"] .app-dir-glyph {
     --bulma-link-l: var(--bulma-primary-l);
     color: var(--bulma-text);
   }
-  .app-sidebar-brand { color: #115e59; }
+  .app-sidebar-brand { color: var(--app-workspace-accent-strong); }
+  .app-topbar-context .app-year-tag {
+    border-color: #99f6e4;
+    background: #f0fdfa;
+    color: var(--app-workspace-accent-strong);
+  }
+  .app-topbar-context .app-year-tag > .app-icon { color: inherit; }
   .app-topbar, .app-sidebar, body:has(> .app-shell-nav) .box { background-color: #fff; }
 }

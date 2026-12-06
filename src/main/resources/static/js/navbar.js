@@ -16,6 +16,7 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('schoolNavbar', (schoolRoles, rolePermissions) => ({
         menuOpen: false,
         schoolOpen: false,
+        roleOpen: false,
         personOpen: false,
         selectedSchoolId: null,
         selectedRole: '',
@@ -24,6 +25,7 @@ document.addEventListener('alpine:init', () => {
         // Permissionهای نقشِ انتخاب‌شده؛ سایدبار با آن لینکِ مدیریتی را به نقشِ سفارشی هم نشان می‌دهد
         permissions: [],
         openGroups: {},
+        desktop: false,
         init() {
             const ids = Object.keys(this.schoolRoles).map(Number);
             // ?school=<id> (لینک‌های فرزندانِ پیشخوان) بر مقدار ذخیره‌شده مقدم است و
@@ -55,12 +57,18 @@ document.addEventListener('alpine:init', () => {
             }
             this.syncStore();
             this.markCurrentPage();
+            const desktopMedia = window.matchMedia('(min-width: 1024px)');
+            this.desktop = desktopMedia.matches;
             // موبایل: کشوی منو صفحه را قفل می‌کند (Bulma .is-clipped) و با
             // رسیدن به عرض دسکتاپ بسته می‌شود تا قفل جا نماند.
             this.$watch('menuOpen', (open) => {
                 document.documentElement.classList.toggle('is-clipped', open);
+                if (!open && !this.desktop && this.$root.querySelector('#app-sidebar').contains(document.activeElement)) {
+                    this.$root.querySelector('.navbar-burger').focus();
+                }
             });
-            window.matchMedia('(min-width: 1024px)').addEventListener('change', (event) => {
+            desktopMedia.addEventListener('change', (event) => {
+                this.desktop = event.matches;
                 if (event.matches) {
                     this.menuOpen = false;
                 }
@@ -74,7 +82,7 @@ document.addEventListener('alpine:init', () => {
             Alpine.store('nav').permissions = this.permissions;
         },
         isGroupOpen(index) {
-            return this.openGroups[index] === true;
+            return this.openGroups[index] ?? this.desktop;
         },
         toggleGroup(index) {
             this.openGroups = { ...this.openGroups, [index]: !this.isGroupOpen(index) };
@@ -122,7 +130,7 @@ document.addEventListener('alpine:init', () => {
             this.selectedRole = role;
             localStorage.setItem('selectedRole', role);
             this.syncStore();
-            this.personOpen = false;
+            this.roleOpen = false;
         },
         csrfToken() {
             const match = document.cookie.match(/(?:^|;\s*)XSRF-TOKEN=([^;]*)/);
