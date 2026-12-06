@@ -300,11 +300,18 @@ three is unchanged: extract a shared partial on the third real duplicate,
 and count both server-side (`isEmpty()`) and client-side
 (`x-show="…length === 0"`) forms when counting.
 
-**Existing inventory (unchanged):** `layout/main.jte` (only owner of
+**Existing inventory:** `layout/main.jte` (only owner of
 `<head>`), `layout/navbar.jte` (school/role switcher, user menu, grouped
 sidebar fed by `NavCatalog`), `layout/page-header.jte`,
 `layout/school-scope.jte`, `layout/empty-state.jte` (§5c), and the page
 templates composed from Bulma primitives.
+
+Authenticated pages use the edu workspace styling. The sticky toolbar spans the
+viewport, and the grouped desktop sidebar starts below it. The slate canvas,
+white light-mode cards, and teal selection and welcome styles are scoped to
+the workspace. At mobile widths, school and role controls are in the drawer.
+The dashboard uses a compact welcome panel and a responsive overview-card grid.
+See [Edu workspace alignment](openspec/changes/edu-workspace-alignment.md).
 
 Rules carried over unchanged: modals are Bulma `modal` driven by Alpine,
 one open at a time, never `alert()`/`confirm()`; destructive actions are
