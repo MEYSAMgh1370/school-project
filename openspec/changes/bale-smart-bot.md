@@ -104,7 +104,13 @@ Teacher: `TEACHER_TODAY_SCHEDULE` (`TimetableFacade.listEntriesForTeacher`), `TE
 
 Every linked user: `UPCOMING_EVENTS` (yearly plan / calendar), `MY_SCHOOLS`, `HELP` (existing), `UNKNOWN` (menu).
 
-Out of phase 1: payments, recording attendance, submitting an excuse (first phase-2 candidate), admin and finance statistics, study plans, weekly exams.
+Out of phase 1: payments, recording attendance, submitting an excuse (first phase-2 candidate), other admin and finance statistics, study plans, weekly exams.
+
+### Admin grade query from buttons
+
+The November 16 draft added an admin menu entry with an unavailable reply in its review worktree. Ship the menu entry with its complete button path. A linked, active school admin selects an authorized school, a grade from that year's class list, and a threshold (10, 12, 15, 17 or 18). The class list follows the existing Academic facade contract and includes legacy classes with no year assigned. The query uses numeric overall grades in the current year, with the second term taking precedence over the first and a strict greater-than comparison.
+
+Each callback rechecks the user's eligible schools, and the query checks the Academic entitlement and `GRADES_EDIT` permission before reading any classes or grades. The first reply gives the total and counts by class. A Show details button appears when there are matches and shows the matching students' names and scores, grouped by class with pagination. Detail callbacks repeat the same school and permission checks and rerun the query before reading names. Missing year, missing classes, descriptive grading and no matches receive distinct replies. Free-text routing for this intent is deferred. Verify the flow with the model disabled, including the details button, forged callbacks and the term, year and overall-grade filters.
 
 ### Common rules
 

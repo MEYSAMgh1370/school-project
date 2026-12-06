@@ -161,6 +161,7 @@ class BaleUpdateHandler {
             return Optional.empty();
         }
         Set<BotIntent> allowed = botRouter.allowedIntents(ctx);
+        allowed.remove(BotIntent.ADMIN_GRADE_ABOVE);
         if (allowed.isEmpty()) {
             return Optional.empty();
         }
@@ -220,7 +221,8 @@ class BaleUpdateHandler {
         }
         BotContext ctx = context.get();
         // chat در این فاصله به کاربر دیگری لینک شده: برچسب‌های کاربرِ قبلی هیچ معنایی ندارند
-        if (resolved.isEmpty() || ctx.userId().value() != request.userId()) {
+        if (resolved.isEmpty() || ctx.userId().value() != request.userId()
+                || !request.allowed().contains(resolved.get().intent())) {
             baleClient.sendMenu(botTokens.tokenFor(bot), chatId, BotTexts.UNKNOWN_TEXT, botRouter.menu(ctx));
             return;
         }

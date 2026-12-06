@@ -16,7 +16,8 @@ enum BotIntent {
     INVOICES("i", TargetKind.WARD_TARGET, BotTexts.BTN_INVOICES),
     TEACHER_TODAY("tt", TargetKind.TEACHER_SCHOOL, BotTexts.BTN_TEACHER_TODAY),
     TEACHER_ROLL("tr", TargetKind.TEACHER_SCHOOL, BotTexts.BTN_TEACHER_ROLL),
-    EVENTS("ev", TargetKind.MEMBER_SCHOOL, BotTexts.BTN_EVENTS);
+    EVENTS("ev", TargetKind.MEMBER_SCHOOL, BotTexts.BTN_EVENTS),
+    ADMIN_GRADE_ABOVE("ag", TargetKind.ADMIN_SCHOOL, BotTexts.BTN_ADMIN_GRADE_ABOVE);
 
     /** موضوعِ پرسش از چه نوعی است و {@link SubjectResolver} آن را از کجا می‌سازد. */
     enum TargetKind {
@@ -27,7 +28,9 @@ enum BotIntent {
         /** مدرسه‌هایی که کاربر در آن‌ها معلمِ فعال است. */
         TEACHER_SCHOOL,
         /** مدرسه‌هایی که کاربر در آن‌ها هر عضویتِ فعالی دارد. */
-        MEMBER_SCHOOL
+        MEMBER_SCHOOL,
+        /** مدرسه‌هایی که کاربر در آن‌ها مدیرِ فعال است. */
+        ADMIN_SCHOOL
     }
 
     private final String code;

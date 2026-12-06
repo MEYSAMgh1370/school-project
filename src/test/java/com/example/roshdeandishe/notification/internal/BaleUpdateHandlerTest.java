@@ -1,11 +1,21 @@
 package com.example.roshdeandishe.notification.internal;
 
 import com.example.roshdeandishe.academic.AcademicFacade;
+import com.example.roshdeandishe.academic.AcademicFacade.ClassId;
+import com.example.roshdeandishe.academic.AcademicFacade.ClassInfo;
+import com.example.roshdeandishe.academic.AcademicFacade.GradeId;
+import com.example.roshdeandishe.academic.AcademicFacade.GradeInfo;
 import com.example.roshdeandishe.academic.AcademicFacade.StudentId;
 import com.example.roshdeandishe.academic.AcademicFacade.StudentInfo;
+import com.example.roshdeandishe.academic.GradingScheme;
+import com.example.roshdeandishe.academic.GradingTerm;
 import com.example.roshdeandishe.finance.FinanceFacade;
+import com.example.roshdeandishe.iam.AccessContext.SchoolContext;
+import com.example.roshdeandishe.iam.AccessDecision;
 import com.example.roshdeandishe.iam.IamFacade;
 import com.example.roshdeandishe.iam.IamFacade.MembershipInfo;
+import com.example.roshdeandishe.iam.IamFacade.ModuleCode;
+import com.example.roshdeandishe.iam.IamFacade.PermissionCode;
 import com.example.roshdeandishe.iam.IamFacade.UserId;
 import com.example.roshdeandishe.iam.IamFacade.UserProfile;
 import com.example.roshdeandishe.notification.internal.BaleUpdate.BaleCallbackQuery;
@@ -14,14 +24,21 @@ import com.example.roshdeandishe.notification.internal.BaleUpdate.BaleContact;
 import com.example.roshdeandishe.notification.internal.BaleUpdate.BaleMessage;
 import com.example.roshdeandishe.notification.internal.BaleUpdate.BaleUser;
 import com.example.roshdeandishe.school.SchoolFacade;
+import com.example.roshdeandishe.school.SchoolFacade.AcademicYearId;
+import com.example.roshdeandishe.school.SchoolFacade.AcademicYearInfo;
 import com.example.roshdeandishe.school.SchoolFacade.SchoolId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.mock.env.MockEnvironment;
 
+import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.LongStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -49,6 +66,7 @@ class BaleUpdateHandlerTest {
     private BaleUpdateHandler handler;
     private BotTokens tokens;
     private SchoolBotRepository schoolBots;
+    private MockEnvironment llmEnvironment;
 
     @BeforeEach
     void setUp() {
@@ -61,13 +79,15 @@ class BaleUpdateHandlerTest {
         SubjectResolver resolver = new SubjectResolver(academic, school, iam);
         studentAnswers = mock(StudentAnswers.class);
         schoolAnswers = mock(SchoolAnswers.class);
-        BotRouter router = new BotRouter(resolver, studentAnswers, mock(TimetableAnswers.class), schoolAnswers);
+        BotRouter router = new BotRouter(resolver, studentAnswers, mock(TimetableAnswers.class), schoolAnswers,
+                new AdminGradeQuery(academic, iam, school));
         tokens = mock(BotTokens.class);
         when(tokens.tokenFor(any())).thenReturn("tok");
         schoolBots = mock(SchoolBotRepository.class);
+        llmEnvironment = new MockEnvironment();
         handler = new BaleUpdateHandler(links, client, iam, school, finance,
                 new BotContextLoader(links, iam, schoolBots, school), resolver, router, tokens,
-                new LlmSettings(new org.springframework.mock.env.MockEnvironment()));
+                new LlmSettings(llmEnvironment));
         when(school.isBotAllowed(any(), any())).thenReturn(true);
         when(academic.listWards(any(), any())).thenReturn(List.of());
         when(academic.findMyEnrollment(any(), any())).thenReturn(Optional.empty());
@@ -100,6 +120,140 @@ class BaleUpdateHandlerTest {
         when(links.findByChat(BotRef.SHARED, chatId)).thenReturn(Optional.of(new BaleLinkEntity(null, userId, chatId, Instant.now())));
         when(iam.findUser(new UserId(userId)))
                 .thenReturn(Optional.of(new UserProfile(new UserId(userId), "a@b.c", "والد", "0912")));
+    }
+
+    @Test
+    void adminCanChooseSchoolGradeAndThresholdWithTheLlmOff() {
+        UserId user = new UserId(7L);
+        SchoolContext access = new SchoolContext(10L);
+        link(42L, user.value());
+        when(iam.findMembershipsByUser(user)).thenReturn(List.of(
+                new MembershipInfo(1L, user, "a@b.c", "مدیر", 10L, "SCHOOL_ADMIN", true, true),
+                new MembershipInfo(2L, user, "a@b.c", "مدیر", 20L, "SCHOOL_ADMIN", true, true)));
+        when(iam.checkAccess(user, new ModuleCode("ACADEMIC"), access)).thenReturn(new AccessDecision.Granted("test"));
+        when(iam.checkPermission(user, new PermissionCode("GRADES_EDIT"), access))
+                .thenReturn(new AccessDecision.Granted("test"));
+        String year = "1405-1406";
+        when(school.findCurrentAcademicYear(new SchoolId(10L))).thenReturn(Optional.of(new AcademicYearInfo(
+                new AcademicYearId(1L), year, 1405, LocalDate.of(2026, 9, 23), LocalDate.of(2027, 6, 22))));
+        ClassId classId = new ClassId(50L);
+        when(academic.listClasses(10L, year)).thenReturn(List.of(
+                new ClassInfo(classId, 10L, "هفتم", null, "الف", 7, GradingScheme.NUMERIC, year)));
+        when(academic.listStudentsByClass(10L, List.of(50L))).thenReturn(Map.of(50L, List.of(
+                new StudentInfo(new StudentId(101L), 1001L, 10L, classId),
+                new StudentInfo(new StudentId(102L), 1002L, 10L, classId),
+                new StudentInfo(new StudentId(103L), 1003L, 10L, classId))));
+        when(academic.listGradesForStudents(eq(10L), any())).thenReturn(List.of(
+                score(101L, year, GradingTerm.FIRST, "19", null),
+                score(101L, year, GradingTerm.SECOND, "15", null),
+                score(102L, year, GradingTerm.FIRST, "18.5", null),
+                score(103L, year, GradingTerm.SECOND, "20", 5L),
+                score(103L, "1404-1405", GradingTerm.SECOND, "20", null)));
+        when(iam.findMembershipsBySchool(10L)).thenReturn(List.of(
+                new MembershipInfo(4L, new UserId(1001L), "student1@example.test", "علی نوری", 10L, "STUDENT", true, true),
+                new MembershipInfo(5L, new UserId(1002L), "student2@example.test", "زهرا احمدی", 10L, "STUDENT", true, true)));
+
+        handler.handle(BotRef.SHARED, textUpdate(42L, BotTexts.BTN_ADMIN_GRADE_ABOVE));
+        handler.handle(BotRef.SHARED, callbackUpdate("school", 42L, "ag:10"));
+        handler.handle(BotRef.SHARED, callbackUpdate("grade", 42L, "ag:10:7"));
+        handler.handle(BotRef.SHARED, callbackUpdate("threshold", 42L, "ag:10:7:15"));
+
+        verify(client).sendMessage(eq("tok"), eq(42L), eq(BotTexts.CHOOSE_SCHOOL),
+                argThat(rows -> rows.stream().flatMap(List::stream).map(BaleClient.InlineButton::callbackData)
+                        .toList().equals(List.of("ag:10", "ag:20"))));
+        verify(client).sendMessage("tok", 42L, BotTexts.CHOOSE_GRADE,
+                List.of(List.of(new BaleClient.InlineButton("پایه‌ی هفتم", "ag:10:7"))));
+        verify(client).sendMessage(eq("tok"), eq(42L), eq(BotTexts.CHOOSE_THRESHOLD),
+                argThat(rows -> rows.size() == 5 && rows.stream().flatMap(List::stream)
+                        .anyMatch(button -> button.callbackData().equals("ag:10:7:15"))));
+        verify(client).answerCallbackQuery("tok", "threshold");
+        verify(client).sendMessage(eq("tok"), eq(42L), argThat(text ->
+                text.contains("پایه‌ی هفتم، نمره‌ی بالای ۱۵ (سال ۱۴۰۵-۱۴۰۶): ۱ دانش‌آموز")
+                        && text.contains("کلاس هفتم الف: ۱ نفر") && !text.contains("زهرا احمدی")),
+                eq(List.of(List.of(new BaleClient.InlineButton(BotTexts.ADMIN_SHOW_DETAILS, "ag:10:7:15:d0")))));
+        verify(iam, never()).findMembershipsBySchool(any());
+
+        handler.handle(BotRef.SHARED, callbackUpdate("details", 42L, "ag:10:7:15:d0"));
+
+        verify(client).answerCallbackQuery("tok", "details");
+        verify(client).sendMessage(eq("tok"), eq(42L), argThat(text ->
+                text.contains("کلاس هفتم الف: ۱ نفر") && text.contains("زهرا احمدی: ۱۸٫۵") && !text.contains("علی نوری")));
+        verify(iam).findMembershipsBySchool(10L);
+    }
+
+    @Test
+    void gradeQueryRejectsForgedCallbacksWithoutReadingClassData() {
+        UserId user = new UserId(7L);
+        link(42L, user.value());
+        when(iam.findMembershipsByUser(user)).thenReturn(List.of(
+                new MembershipInfo(1L, user, "a@b.c", "مدیر", 10L, "SCHOOL_ADMIN", true, true),
+                new MembershipInfo(2L, user, "a@b.c", "والد", 20L, "PARENT", true, true),
+                new MembershipInfo(3L, user, "a@b.c", "مدیر", 30L, "SCHOOL_ADMIN", false, true)));
+
+        for (long schoolId : List.of(20L, 30L, 99L)) {
+            handler.handle(BotRef.SHARED, callbackUpdate("forged-" + schoolId, 42L, "ag:" + schoolId + ":7:15"));
+            handler.handle(BotRef.SHARED, callbackUpdate("forged-details-" + schoolId, 42L, "ag:" + schoolId + ":7:15:d0"));
+        }
+
+        verify(client, org.mockito.Mockito.times(6)).sendMessage("tok", 42L, BotTexts.NOT_AVAILABLE);
+        verify(iam, never()).findMembershipsBySchool(any());
+        verify(iam, never()).checkAccess(any(), any(), any());
+        verifyNoInteractions(academic);
+    }
+
+    @Test
+    void gradeDetailsPageThroughMatchingStudents() {
+        UserId user = new UserId(7L);
+        SchoolContext access = new SchoolContext(10L);
+        link(42L, user.value());
+        when(iam.findMembershipsByUser(user)).thenReturn(List.of(
+                new MembershipInfo(1L, user, "a@b.c", "مدیر", 10L, "SCHOOL_ADMIN", true, true)));
+        when(iam.checkAccess(user, new ModuleCode("ACADEMIC"), access)).thenReturn(new AccessDecision.Granted("test"));
+        when(iam.checkPermission(user, new PermissionCode("GRADES_EDIT"), access))
+                .thenReturn(new AccessDecision.Granted("test"));
+        String year = "1405-1406";
+        when(school.findCurrentAcademicYear(new SchoolId(10L))).thenReturn(Optional.of(new AcademicYearInfo(
+                new AcademicYearId(1L), year, 1405, LocalDate.of(2026, 9, 23), LocalDate.of(2027, 6, 22))));
+        ClassId classId = new ClassId(50L);
+        when(academic.listClasses(10L, year)).thenReturn(List.of(
+                new ClassInfo(classId, 10L, "هفتم", null, "الف", 7, GradingScheme.NUMERIC, year)));
+        when(academic.listStudentsByClass(10L, List.of(50L))).thenReturn(Map.of(50L, LongStream.rangeClosed(1, 9)
+                .mapToObj(id -> new StudentInfo(new StudentId(id), 1000L + id, 10L, classId)).toList()));
+        when(academic.listGradesForStudents(eq(10L), any())).thenReturn(LongStream.rangeClosed(1, 9)
+                .mapToObj(id -> score(id, year, GradingTerm.SECOND, "18", null)).toList());
+
+        handler.handle(BotRef.SHARED, callbackUpdate("first-page", 42L, "ag:10:7:15:d0"));
+        handler.handle(BotRef.SHARED, callbackUpdate("second-page", 42L, "ag:10:7:15:d1"));
+
+        verify(client).sendMessage(eq("tok"), eq(42L), argThat(text ->
+                text.contains(BotTexts.studentFallback(1001L)) && !text.contains(BotTexts.studentFallback(1009L))),
+                eq(List.of(List.of(new BaleClient.InlineButton(BotTexts.ADMIN_NEXT_DETAILS, "ag:10:7:15:d1")))));
+        verify(client).sendMessage(eq("tok"), eq(42L), argThat(text ->
+                text.contains(BotTexts.studentFallback(1009L)) && !text.contains(BotTexts.studentFallback(1001L))),
+                eq(List.of(List.of(new BaleClient.InlineButton(BotTexts.ADMIN_PREVIOUS_DETAILS, "ag:10:7:15:d0")))));
+    }
+
+    @Test
+    void adminGradeQueryIsAvailableInTheMenuButNotInModelChoices() {
+        UserId user = new UserId(7L);
+        link(42L, user.value());
+        when(iam.findMembershipsByUser(user)).thenReturn(List.of(
+                new MembershipInfo(1L, user, "a@b.c", "مدیر", 10L, "SCHOOL_ADMIN", true, true)));
+        llmEnvironment.withProperty("roshdeandishe.bot.llm.enabled", "true")
+                .withProperty("roshdeandishe.bot.llm.base-url", "https://example.test")
+                .withProperty("roshdeandishe.bot.llm.api-key", "test-key");
+
+        handler.handle(BotRef.SHARED, textUpdate(42L, BotTexts.BTN_HELP));
+        Optional<FreeTextRequest> request = handler.handle(BotRef.SHARED, textUpdate(42L, "برنامه مدرسه چیست؟"));
+
+        verify(client).sendMenu(eq("tok"), eq(42L), argThat(text -> text.contains(BotTexts.HELP_ADMIN)),
+                eq(List.of(List.of(BotTexts.BTN_EVENTS, BotTexts.BTN_ADMIN_GRADE_ABOVE), List.of(BotTexts.BTN_HELP))));
+        assertThat(request).hasValueSatisfying(value -> assertThat(value.allowed()).containsExactly(BotIntent.EVENTS));
+    }
+
+    private static GradeInfo score(long student, String year, GradingTerm term, String value, Long courseId) {
+        return new GradeInfo(new GradeId(student), 10L, new StudentId(student), new ClassId(50L), year, term,
+                GradingScheme.NUMERIC, null, new BigDecimal(value), null, 7L, Instant.EPOCH, courseId, null);
     }
 
     @Test

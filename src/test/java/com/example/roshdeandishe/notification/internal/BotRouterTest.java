@@ -28,7 +28,7 @@ class BotRouterTest {
         studentAnswers = mock(StudentAnswers.class);
         timetableAnswers = mock(TimetableAnswers.class);
         schoolAnswers = mock(SchoolAnswers.class);
-        router = new BotRouter(resolver, studentAnswers, timetableAnswers, schoolAnswers);
+        router = new BotRouter(resolver, studentAnswers, timetableAnswers, schoolAnswers, mock(AdminGradeQuery.class));
         when(resolver.targets(any(), any())).thenReturn(List.of());
     }
 
@@ -43,7 +43,7 @@ class BotRouterTest {
 
         List<String> flat = router.menu(ctx).stream().flatMap(List::stream).toList();
 
-        assertThat(flat).doesNotContain(BotTexts.BTN_INVOICES);
+        assertThat(flat).doesNotContain(BotTexts.BTN_INVOICES, BotTexts.BTN_ADMIN_GRADE_ABOVE);
         assertThat(flat).contains(BotTexts.BTN_GRADES, BotTexts.BTN_EVENTS);
         assertThat(flat).last().isEqualTo(BotTexts.BTN_HELP);
         assertThat(router.menu(ctx)).allSatisfy(row -> assertThat(row).hasSizeLessThanOrEqualTo(2));
@@ -63,7 +63,7 @@ class BotRouterTest {
     void menuChecksEachTargetKindOnce() {
         router.menu(ctx);
 
-        verify(resolver, org.mockito.Mockito.times(4)).hasAny(any(), any());
+        verify(resolver, org.mockito.Mockito.times(BotIntent.TargetKind.values().length)).hasAny(any(), any());
         verify(resolver, org.mockito.Mockito.never()).targets(any(), any());
     }
 

@@ -2,6 +2,7 @@ package com.example.roshdeandishe.notification.internal;
 
 import com.example.roshdeandishe.studentview.TodayAttendance;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
@@ -23,6 +24,7 @@ final class BotTexts {
     static final String BTN_TEACHER_TODAY = "کلاس‌های امروز من";
     static final String BTN_TEACHER_ROLL = "حضور و غیاب مانده";
     static final String BTN_EVENTS = "رویدادهای نزدیک";
+    static final String BTN_ADMIN_GRADE_ABOVE = "دانش‌آموزان بالای نمره";
     static final String BTN_HELP = "راهنما";
 
     /** lastError ربات مدرسه وقتی بله توکن را رد کرد (HTTP 401). */
@@ -35,6 +37,41 @@ final class BotTexts {
     static final String BOT_DISABLED_FOR_SCHOOL = "بات برای مدرسه‌ی شما فعال نیست.";
     static final String CHOOSE_STUDENT = "برای کدام دانش‌آموز؟";
     static final String CHOOSE_SCHOOL = "برای کدام مدرسه؟";
+    static final String CHOOSE_GRADE = "برای کدام پایه؟";
+    static final String CHOOSE_THRESHOLD = "نمره‌ی بالاتر از چند؟";
+    static final String ADMIN_GRADE_NOT_IN_SCHOOL = "این پایه در سال جاری کلاسی ندارد؛ یکی از پایه‌های زیر را انتخاب کنید:";
+    static final String ADMIN_NO_YEAR = "سال تحصیلی جاری تنظیم نشده است.";
+    static final String ADMIN_NO_CLASSES = "برای سال جاری کلاسی ثبت نشده است.";
+    static final String ADMIN_DESCRIPTIVE = "این پایه ارزشیابی توصیفی دارد و نمره‌ی عددی ندارد.";
+    static final String ADMIN_NONE_ABOVE = "هیچ دانش‌آموزی بالای این نمره نیست.";
+    static final String ADMIN_SHOW_DETAILS = "نمایش جزئیات";
+    static final String ADMIN_PREVIOUS_DETAILS = "صفحه‌ی قبل";
+    static final String ADMIN_NEXT_DETAILS = "صفحه‌ی بعد";
+
+    private static final List<String> GRADE_NAMES = List.of(
+            "اول", "دوم", "سوم", "چهارم", "پنجم", "ششم", "هفتم", "هشتم", "نهم", "دهم", "یازدهم", "دوازدهم");
+
+    static String gradeName(int grade) {
+        return "پایه‌ی " + GRADE_NAMES.get(grade - 1);
+    }
+
+    static String thresholdChoice(BigDecimal threshold) {
+        return "بالای " + PersianText.localize(threshold.stripTrailingZeros().toPlainString());
+    }
+
+    static String adminGradeSummary(int grade, BigDecimal threshold, String year, long total) {
+        return "%s، نمره‌ی %s (سال %s): %s دانش‌آموز".formatted(
+                gradeName(grade), thresholdChoice(threshold), PersianText.localize(year), PersianText.digits(total));
+    }
+
+    static String adminClassCount(String name, String section, long count) {
+        String label = section == null || section.isBlank() ? name : name + " " + section;
+        return "کلاس %s: %s نفر".formatted(label, PersianText.digits(count));
+    }
+
+    static String adminStudentScore(String name, BigDecimal score) {
+        return "- %s: %s".formatted(name, PersianText.localize(score.stripTrailingZeros().toPlainString()));
+    }
 
     // ---- متن آزاد (مسیریاب مدل زبانی) ----
 
@@ -66,6 +103,7 @@ final class BotTexts {
     static final String HELP_INVOICES = "وضعیت مالی فرزندان";
     static final String HELP_TEACHER = "ویژه‌ی معلم";
     static final String HELP_EVENTS = "رویدادهای مدرسه";
+    static final String HELP_ADMIN = "ویژه‌ی مدیر: دانش‌آموزانِ یک پایه با نمره‌ی بالاتر از یک حد";
     static final String HELP_MY_SCHOOLS = "فهرست مدرسه‌ها و نقش‌های شما";
     static final String HELP_MY_WARDS = "فهرست فرزندان لینک‌شده و وضعیت مالی هرکدام";
 

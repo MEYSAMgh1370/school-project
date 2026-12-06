@@ -44,6 +44,7 @@ class SubjectResolver {
             case WARD_TARGET -> students(ctx, active, schoolNames, false);
             case TEACHER_SCHOOL -> schools(active, "TEACHER", schoolNames);
             case MEMBER_SCHOOL -> schools(active, null, schoolNames);
+            case ADMIN_SCHOOL -> schools(active, "SCHOOL_ADMIN", schoolNames);
         };
     }
 
@@ -56,6 +57,7 @@ class SubjectResolver {
         return switch (kind) {
             case TEACHER_SCHOOL -> active.stream().anyMatch(m -> "TEACHER".equals(m.roleCode()));
             case MEMBER_SCHOOL -> !active.isEmpty();
+            case ADMIN_SCHOOL -> active.stream().anyMatch(m -> "SCHOOL_ADMIN".equals(m.roleCode()));
             case STUDENT_TARGET, WARD_TARGET -> {
                 boolean includeOwn = kind == BotIntent.TargetKind.STUDENT_TARGET;
                 for (Long schoolId : active.stream().map(MembershipInfo::schoolId).distinct().sorted().toList()) {
