@@ -99,3 +99,17 @@ STUDENT	[خودم]	ساعت اول امروز چه درسیه	TIMETABLE_TODAY
 TEACHER		کلاس‌های بدون حضور و غیاب امروز	TEACHER_ROLL	
 TEACHER		اولین کلاس من امروز کدومه	TEACHER_TODAY	
 STUDENT	[خودم]	خودتو معرفی کن	NONE	
+SCHOOL_ADMIN		دانش آموزان پایه ی [پایه] با نمره ی بالای [نمره]	ADMIN_GRADE_ABOVE	NONE
+SCHOOL_ADMIN		کی های پایه [پایه] از [نمره] بیشتر گرفتن؟	ADMIN_GRADE_ABOVE	NONE
+SCHOOL_ADMIN		لیست بچه های کلاس [پایه] که نمره شون [نمره] به بالاست	ADMIN_GRADE_ABOVE	NONE
+SCHOOL_ADMIN		پایه [پایه] بالاتر از [نمره] چند نفرن؟	ADMIN_GRADE_ABOVE	NONE
+SCHOOL_ADMIN		فهرست ممتازهای پایه ی [پایه] (بالای [نمره])	ADMIN_GRADE_ABOVE	NONE
+SCHOOL_ADMIN		نمره های پایه [پایه] بالای [نمره] رو بفرست	ADMIN_GRADE_ABOVE	NONE
+SCHOOL_ADMIN		کدوم بچه ها بالای [نمره] شدن؟	ADMIN_GRADE_ABOVE	NONE
+SCHOOL_ADMIN		دانش آموزان نمره بالا در پایه [پایه] رو نشون بده	ADMIN_GRADE_ABOVE	NONE
+SCHOOL_ADMIN		رویداد نزدیکی داریم؟	EVENTS	NONE
+SCHOOL_ADMIN		برنامه ی هفته ی بعد مدرسه چیه؟	EVENTS	NONE
+SCHOOL_ADMIN		حقوق معلم ها کی واریز میشه؟	NONE	NONE
+SCHOOL_ADMIN		پایه [پایه] چند تا کلاس داره؟	NONE	NONE
+SCHOOL_ADMIN,PARENT	[فرزند_۱]	نمره های [فرزند_۱] چی شد؟	GRADES	[فرزند_۱]
+SCHOOL_ADMIN,PARENT	[فرزند_۱]	پایه ی [پایه] بالای [نمره] رو می خوام	ADMIN_GRADE_ABOVE	NONE

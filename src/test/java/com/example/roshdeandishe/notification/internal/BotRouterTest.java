@@ -4,6 +4,7 @@ import com.example.roshdeandishe.iam.IamFacade.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -70,6 +71,19 @@ class BotRouterTest {
     @Test
     void menuWithNoTargetsHasOnlyHelp() {
         assertThat(router.menu(ctx)).containsExactly(List.of(BotTexts.BTN_HELP));
+    }
+
+    @Test
+    void adminFreeTextPreservesTheThresholdThroughSchoolChoice() {
+        when(resolver.targets(ctx, BotIntent.ADMIN_GRADE_ABOVE))
+                .thenReturn(List.of(new BotTarget.School(10L, "الف"), new BotTarget.School(20L, "ب")));
+
+        BotRouter.Reply reply = router.resolveAdminGrade(ctx, null, new BigDecimal("17.5"));
+
+        assertThat(reply.text()).isEqualTo(BotTexts.CHOOSE_SCHOOL);
+        assertThat(reply.choices()).containsExactly(
+                List.of(new BaleClient.InlineButton("الف", "ag:10:0:17.5")),
+                List.of(new BaleClient.InlineButton("ب", "ag:20:0:17.5")));
     }
 
     @Test

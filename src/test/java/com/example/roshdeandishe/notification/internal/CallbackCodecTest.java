@@ -54,9 +54,12 @@ class CallbackCodecTest {
         String detailData = CallbackCodec.encodeAdminGradeDetails(details, 42);
         assertThat(detailData.getBytes(StandardCharsets.UTF_8).length).isLessThanOrEqualTo(64);
         assertThat(CallbackCodec.decodeAdminGrade(detailData)).contains(details);
+        assertThat(CallbackCodec.encodeAdminGrade(10L, null, threshold)).isEqualTo("ag:10:0:17.5");
+        assertThat(CallbackCodec.decodeAdminGrade("ag:10:0:17.5"))
+                .contains(new AdminGradeSelection(10, null, threshold, null));
         for (String bad : new String[]{"ag:10:", "ag:-1:7", "ag:10:13", "ag:10:7:",
                 "ag:10:7:21", "ag:10:7:15.555", "ag:10:7:15:1", "ag:10:7::d0",
-                "ag:10:7:15:d-1", "ag:10:7:15:d1000000000", "g:10:7"}) {
+                "ag:10:7:15:d-1", "ag:10:7:15:d1000000000", "ag:10:0", "ag:10:0:15:d0", "g:10:7"}) {
             assertThat(CallbackCodec.decodeAdminGrade(bad)).as("input %s", bad).isEmpty();
             assertThat(CallbackCodec.decode(bad)).as("input %s", bad).isEmpty();
         }

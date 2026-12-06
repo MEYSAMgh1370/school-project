@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 final class CallbackCodec {
 
     private static final String ADMIN_CODE = BotIntent.ADMIN_GRADE_ABOVE.code();
-    private static final Pattern ADMIN_GRADE = Pattern.compile("(?:[1-9]|1[0-2])");
+    private static final Pattern ADMIN_GRADE = Pattern.compile("(?:[0-9]|1[0-2])");
     private static final Pattern ADMIN_THRESHOLD = Pattern.compile("[0-9]{1,2}(?:\\.[0-9]{1,2})?");
     private static final Pattern ADMIN_DETAIL_PAGE = Pattern.compile("d(?:0|[1-9][0-9]{0,8})");
 
@@ -23,11 +23,15 @@ final class CallbackCodec {
     record Decoded(BotIntent intent, long id) {
     }
 
-    record AdminGradeSelection(long schoolId, int gradeLevel, BigDecimal threshold, Integer detailPage) {
+    record AdminGradeSelection(long schoolId, Integer gradeLevel, BigDecimal threshold, Integer detailPage) {
     }
 
-    static String encodeAdminGrade(long schoolId, int gradeLevel, BigDecimal threshold) {
-        String grade = ADMIN_CODE + ":" + schoolId + ":" + gradeLevel;
+    static String encodeAdminGrade(long schoolId, Integer gradeLevel, BigDecimal threshold) {
+        String school = ADMIN_CODE + ":" + schoolId;
+        if (gradeLevel == null && threshold == null) {
+            return school;
+        }
+        String grade = school + ":" + (gradeLevel == null ? 0 : gradeLevel);
         return threshold == null ? grade : grade + ":" + threshold.toPlainString();
     }
 
@@ -47,16 +51,17 @@ final class CallbackCodec {
         if (school.isEmpty()) {
             return Optional.empty();
         }
-        int grade = Integer.parseInt(parts[2]);
+        Integer grade = "0".equals(parts[2]) ? null : Integer.valueOf(parts[2]);
         if (parts.length == 3) {
-            return Optional.of(new AdminGradeSelection(school.get().id(), grade, null, null));
+            return grade == null ? Optional.empty()
+                    : Optional.of(new AdminGradeSelection(school.get().id(), grade, null, null));
         }
         if (!ADMIN_THRESHOLD.matcher(parts[3]).matches()) {
             return Optional.empty();
         }
         BigDecimal threshold = new BigDecimal(parts[3]);
         if (threshold.compareTo(BigDecimal.valueOf(20)) > 0
-                || (parts.length == 5 && !ADMIN_DETAIL_PAGE.matcher(parts[4]).matches())) {
+                || (parts.length == 5 && (grade == null || !ADMIN_DETAIL_PAGE.matcher(parts[4]).matches()))) {
             return Optional.empty();
         }
         Integer page = parts.length == 5 ? Integer.parseInt(parts[4].substring(1)) : null;

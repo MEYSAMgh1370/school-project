@@ -2,8 +2,11 @@ package com.example.roshdeandishe.notification.internal;
 
 import com.example.roshdeandishe.academic.AcademicFacade;
 import com.example.roshdeandishe.academic.AcademicFacade.StudentInfo;
+import com.example.roshdeandishe.iam.AccessContext.SchoolContext;
 import com.example.roshdeandishe.iam.IamFacade;
 import com.example.roshdeandishe.iam.IamFacade.MembershipInfo;
+import com.example.roshdeandishe.iam.IamFacade.ModuleCode;
+import com.example.roshdeandishe.iam.IamFacade.PermissionCode;
 import com.example.roshdeandishe.iam.IamFacade.UserId;
 import com.example.roshdeandishe.iam.IamFacade.UserProfile;
 import com.example.roshdeandishe.school.SchoolFacade;
@@ -11,10 +14,10 @@ import com.example.roshdeandishe.school.SchoolFacade.SchoolId;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 /**
  * هدف‌هایی که کاربرِ یک {@link BotContext} برای یک {@link BotIntent} مجاز است درباره‌شان بپرسد؛ فقط از
@@ -24,6 +27,9 @@ import java.util.Map;
  */
 @Component
 class SubjectResolver {
+
+    private static final ModuleCode ACADEMIC = new ModuleCode("ACADEMIC");
+    private static final PermissionCode GRADES_EDIT = new PermissionCode("GRADES_EDIT");
 
     private final AcademicFacade academicFacade;
     private final SchoolFacade schoolFacade;
@@ -42,9 +48,9 @@ class SubjectResolver {
         return switch (intent.targetKind()) {
             case STUDENT_TARGET -> students(ctx, active, schoolNames, true);
             case WARD_TARGET -> students(ctx, active, schoolNames, false);
-            case TEACHER_SCHOOL -> schools(active, "TEACHER", schoolNames);
-            case MEMBER_SCHOOL -> schools(active, null, schoolNames);
-            case ADMIN_SCHOOL -> schools(active, "SCHOOL_ADMIN", schoolNames);
+            case TEACHER_SCHOOL -> schools(schoolIds(active, "TEACHER"), schoolNames);
+            case MEMBER_SCHOOL -> schools(schoolIds(active, null), schoolNames);
+            case ADMIN_SCHOOL -> schools(adminGradeSchoolIds(ctx.userId(), active), schoolNames);
         };
     }
 
@@ -57,7 +63,7 @@ class SubjectResolver {
         return switch (kind) {
             case TEACHER_SCHOOL -> active.stream().anyMatch(m -> "TEACHER".equals(m.roleCode()));
             case MEMBER_SCHOOL -> !active.isEmpty();
-            case ADMIN_SCHOOL -> active.stream().anyMatch(m -> "SCHOOL_ADMIN".equals(m.roleCode()));
+            case ADMIN_SCHOOL -> adminGradeSchoolIds(ctx.userId(), active).findFirst().isPresent();
             case STUDENT_TARGET, WARD_TARGET -> {
                 boolean includeOwn = kind == BotIntent.TargetKind.STUDENT_TARGET;
                 for (Long schoolId : active.stream().map(MembershipInfo::schoolId).distinct().sorted().toList()) {
@@ -107,12 +113,23 @@ class SubjectResolver {
         return result;
     }
 
-    private List<BotTarget> schools(List<MembershipInfo> active, String roleCode, Map<Long, String> schoolNames) {
+    private Stream<Long> adminGradeSchoolIds(UserId userId, List<MembershipInfo> active) {
+        return schoolIds(active, "SCHOOL_ADMIN").filter(schoolId -> {
+            SchoolContext school = new SchoolContext(schoolId);
+            return iamFacade.checkAccess(userId, ACADEMIC, school).isGranted()
+                    && iamFacade.checkPermission(userId, GRADES_EDIT, school).isGranted();
+        });
+    }
+
+    private static Stream<Long> schoolIds(List<MembershipInfo> active, String roleCode) {
         return active.stream()
                 .filter(m -> roleCode == null || roleCode.equals(m.roleCode()))
                 .map(MembershipInfo::schoolId)
-                .distinct()
-                .sorted(Comparator.naturalOrder())
+                .distinct();
+    }
+
+    private List<BotTarget> schools(Stream<Long> schoolIds, Map<Long, String> schoolNames) {
+        return schoolIds.sorted()
                 .<BotTarget>map(id -> new BotTarget.School(id, schoolName(id, schoolNames)))
                 .toList();
     }

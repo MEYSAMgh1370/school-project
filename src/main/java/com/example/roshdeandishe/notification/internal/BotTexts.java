@@ -48,11 +48,11 @@ final class BotTexts {
     static final String ADMIN_PREVIOUS_DETAILS = "صفحه‌ی قبل";
     static final String ADMIN_NEXT_DETAILS = "صفحه‌ی بعد";
 
-    private static final List<String> GRADE_NAMES = List.of(
-            "اول", "دوم", "سوم", "چهارم", "پنجم", "ششم", "هفتم", "هشتم", "نهم", "دهم", "یازدهم", "دوازدهم");
+    static final String LABEL_GRADE_LEVEL = "[پایه]";
+    static final String LABEL_GRADE_THRESHOLD = "[نمره]";
 
     static String gradeName(int grade) {
-        return "پایه‌ی " + GRADE_NAMES.get(grade - 1);
+        return "پایه‌ی " + PersianText.GRADE_ORDINALS.get(grade - 1);
     }
 
     static String thresholdChoice(BigDecimal threshold) {

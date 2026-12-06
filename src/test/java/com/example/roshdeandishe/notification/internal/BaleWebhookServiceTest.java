@@ -207,7 +207,7 @@ class BaleWebhookServiceTest {
     @Test
     void freeTextRequestGoesToTheResponderAfterTheHandler() {
         FreeTextRequest request = new FreeTextRequest(BOT, 5L, 7L, List.of(), "x",
-                java.util.EnumSet.of(BotIntent.GRADES), java.util.Map.of());
+                java.util.EnumSet.of(BotIntent.GRADES), java.util.Map.of(), null, null);
         org.mockito.Mockito.when(handler.handle(any(), any())).thenReturn(java.util.Optional.of(request));
 
         service(direct).processRawUpdate(BOT, WITH_ID_9);
@@ -227,7 +227,7 @@ class BaleWebhookServiceTest {
     @Test
     void responderFailureIsSwallowed() {
         FreeTextRequest request = new FreeTextRequest(BOT, 5L, 7L, List.of(), "x",
-                java.util.EnumSet.of(BotIntent.GRADES), java.util.Map.of());
+                java.util.EnumSet.of(BotIntent.GRADES), java.util.Map.of(), null, null);
         org.mockito.Mockito.when(handler.handle(any(), any())).thenReturn(java.util.Optional.of(request));
         org.mockito.Mockito.doThrow(new IllegalStateException("x")).when(responder).respond(any());
 

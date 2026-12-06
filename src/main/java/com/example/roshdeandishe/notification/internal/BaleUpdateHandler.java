@@ -161,7 +161,6 @@ class BaleUpdateHandler {
             return Optional.empty();
         }
         Set<BotIntent> allowed = botRouter.allowedIntents(ctx);
-        allowed.remove(BotIntent.ADMIN_GRADE_ABOVE);
         if (allowed.isEmpty()) {
             return Optional.empty();
         }
@@ -193,10 +192,13 @@ class BaleUpdateHandler {
             addSchoolName(names, school.schoolId(), school.schoolName());
         }
 
-        String pseudonymized = Pseudonymizer.pseudonymize(text, names);
+        AdminGradeQueryParser.Parsed gradeQuery = allowed.contains(BotIntent.ADMIN_GRADE_ABOVE)
+                ? AdminGradeQueryParser.parse(Pseudonymizer.withoutLongNumbers(text)) : null;
+        String pseudonymized = Pseudonymizer.pseudonymize(gradeQuery == null ? text : gradeQuery.redactedText(), names);
         List<String> roles = ctx.memberships().stream().map(MembershipInfo::roleCode).distinct().toList();
         return Optional.of(new FreeTextRequest(bot, ctx.chatId(), ctx.userId().value(), roles, pseudonymized,
-                allowed, labels));
+                allowed, labels, gradeQuery == null ? null : gradeQuery.gradeLevel(),
+                gradeQuery == null ? null : gradeQuery.threshold()));
     }
 
     private static void addSchoolName(List<Pseudonymizer.NamedLabel> names, Long schoolId, String schoolName) {
@@ -227,6 +229,10 @@ class BaleUpdateHandler {
             return;
         }
         BotIntent intent = resolved.get().intent();
+        if (intent == BotIntent.ADMIN_GRADE_ABOVE) {
+            send(bot, chatId, botRouter.resolveAdminGrade(ctx, request.adminGradeLevel(), request.adminThreshold()));
+            return;
+        }
         String label = resolved.get().label();
         Long studentId = null;
         if (label != null && isStudentIntent(intent)) {

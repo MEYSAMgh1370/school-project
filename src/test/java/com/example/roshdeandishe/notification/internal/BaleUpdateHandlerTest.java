@@ -122,17 +122,36 @@ class BaleUpdateHandlerTest {
                 .thenReturn(Optional.of(new UserProfile(new UserId(userId), "a@b.c", "والد", "0912")));
     }
 
-    @Test
-    void adminCanChooseSchoolGradeAndThresholdWithTheLlmOff() {
-        UserId user = new UserId(7L);
-        SchoolContext access = new SchoolContext(10L);
-        link(42L, user.value());
-        when(iam.findMembershipsByUser(user)).thenReturn(List.of(
-                new MembershipInfo(1L, user, "a@b.c", "مدیر", 10L, "SCHOOL_ADMIN", true, true),
-                new MembershipInfo(2L, user, "a@b.c", "مدیر", 20L, "SCHOOL_ADMIN", true, true)));
+    private void allowAdminGrades(UserId user, long schoolId) {
+        SchoolContext access = new SchoolContext(schoolId);
         when(iam.checkAccess(user, new ModuleCode("ACADEMIC"), access)).thenReturn(new AccessDecision.Granted("test"));
         when(iam.checkPermission(user, new PermissionCode("GRADES_EDIT"), access))
                 .thenReturn(new AccessDecision.Granted("test"));
+    }
+
+    private void enableFreeText() {
+        llmEnvironment.withProperty("roshdeandishe.bot.llm.enabled", "true")
+                .withProperty("roshdeandishe.bot.llm.base-url", "https://example.test")
+                .withProperty("roshdeandishe.bot.llm.api-key", "test-key");
+    }
+
+    @Test
+    void adminCanChooseSchoolGradeAndThresholdWithTheLlmOff() {
+        UserId user = new UserId(7L);
+        link(42L, user.value());
+        when(iam.findMembershipsByUser(user)).thenReturn(List.of(
+                new MembershipInfo(1L, user, "a@b.c", "مدیر", 10L, "SCHOOL_ADMIN", true, true),
+                new MembershipInfo(2L, user, "a@b.c", "مدیر", 20L, "SCHOOL_ADMIN", true, true),
+                new MembershipInfo(3L, user, "a@b.c", "مدیر", 30L, "SCHOOL_ADMIN", true, true),
+                new MembershipInfo(4L, user, "a@b.c", "مدیر", 40L, "SCHOOL_ADMIN", true, true)));
+        allowAdminGrades(user, 10L);
+        allowAdminGrades(user, 20L);
+        when(iam.checkAccess(user, new ModuleCode("ACADEMIC"), new SchoolContext(30L)))
+                .thenReturn(new AccessDecision.Denied("test"));
+        when(iam.checkAccess(user, new ModuleCode("ACADEMIC"), new SchoolContext(40L)))
+                .thenReturn(new AccessDecision.Granted("test"));
+        when(iam.checkPermission(user, new PermissionCode("GRADES_EDIT"), new SchoolContext(40L)))
+                .thenReturn(new AccessDecision.Denied("test"));
         String year = "1405-1406";
         when(school.findCurrentAcademicYear(new SchoolId(10L))).thenReturn(Optional.of(new AcademicYearInfo(
                 new AcademicYearId(1L), year, 1405, LocalDate.of(2026, 9, 23), LocalDate.of(2027, 6, 22))));
@@ -189,6 +208,7 @@ class BaleUpdateHandlerTest {
                 new MembershipInfo(1L, user, "a@b.c", "مدیر", 10L, "SCHOOL_ADMIN", true, true),
                 new MembershipInfo(2L, user, "a@b.c", "والد", 20L, "PARENT", true, true),
                 new MembershipInfo(3L, user, "a@b.c", "مدیر", 30L, "SCHOOL_ADMIN", false, true)));
+        allowAdminGrades(user, 10L);
 
         for (long schoolId : List.of(20L, 30L, 99L)) {
             handler.handle(BotRef.SHARED, callbackUpdate("forged-" + schoolId, 42L, "ag:" + schoolId + ":7:15"));
@@ -197,20 +217,20 @@ class BaleUpdateHandlerTest {
 
         verify(client, org.mockito.Mockito.times(6)).sendMessage("tok", 42L, BotTexts.NOT_AVAILABLE);
         verify(iam, never()).findMembershipsBySchool(any());
-        verify(iam, never()).checkAccess(any(), any(), any());
+        verify(iam, org.mockito.Mockito.atLeastOnce()).checkAccess(eq(user), any(), eq(new SchoolContext(10L)));
+        for (long schoolId : List.of(20L, 30L, 99L)) {
+            verify(iam, never()).checkAccess(eq(user), any(), eq(new SchoolContext(schoolId)));
+        }
         verifyNoInteractions(academic);
     }
 
     @Test
     void gradeDetailsPageThroughMatchingStudents() {
         UserId user = new UserId(7L);
-        SchoolContext access = new SchoolContext(10L);
         link(42L, user.value());
         when(iam.findMembershipsByUser(user)).thenReturn(List.of(
                 new MembershipInfo(1L, user, "a@b.c", "مدیر", 10L, "SCHOOL_ADMIN", true, true)));
-        when(iam.checkAccess(user, new ModuleCode("ACADEMIC"), access)).thenReturn(new AccessDecision.Granted("test"));
-        when(iam.checkPermission(user, new PermissionCode("GRADES_EDIT"), access))
-                .thenReturn(new AccessDecision.Granted("test"));
+        allowAdminGrades(user, 10L);
         String year = "1405-1406";
         when(school.findCurrentAcademicYear(new SchoolId(10L))).thenReturn(Optional.of(new AcademicYearInfo(
                 new AcademicYearId(1L), year, 1405, LocalDate.of(2026, 9, 23), LocalDate.of(2027, 6, 22))));
@@ -234,21 +254,52 @@ class BaleUpdateHandlerTest {
     }
 
     @Test
-    void adminGradeQueryIsAvailableInTheMenuButNotInModelChoices() {
+    void freeTextGradeQueryRedactsParametersAndReusesTheButtonFlow() {
         UserId user = new UserId(7L);
         link(42L, user.value());
         when(iam.findMembershipsByUser(user)).thenReturn(List.of(
                 new MembershipInfo(1L, user, "a@b.c", "مدیر", 10L, "SCHOOL_ADMIN", true, true)));
-        llmEnvironment.withProperty("roshdeandishe.bot.llm.enabled", "true")
-                .withProperty("roshdeandishe.bot.llm.base-url", "https://example.test")
-                .withProperty("roshdeandishe.bot.llm.api-key", "test-key");
+        allowAdminGrades(user, 10L);
+        enableFreeText();
+        String year = "1405-1406";
+        when(school.findCurrentAcademicYear(new SchoolId(10L))).thenReturn(Optional.of(new AcademicYearInfo(
+                new AcademicYearId(1L), year, 1405, LocalDate.of(2026, 9, 23), LocalDate.of(2027, 6, 22))));
+        when(academic.listClasses(10L, year)).thenReturn(List.of(
+                new ClassInfo(new ClassId(50L), 10L, "هفتم", null, "الف", 7, GradingScheme.NUMERIC, year)));
 
         handler.handle(BotRef.SHARED, textUpdate(42L, BotTexts.BTN_HELP));
-        Optional<FreeTextRequest> request = handler.handle(BotRef.SHARED, textUpdate(42L, "برنامه مدرسه چیست؟"));
+        FreeTextRequest request = handler.handle(BotRef.SHARED,
+                textUpdate(42L, "دانش‌آموزان پایه‌ی هفتم با نمره‌ی بالای ١٥٫٥")).orElseThrow();
 
         verify(client).sendMenu(eq("tok"), eq(42L), argThat(text -> text.contains(BotTexts.HELP_ADMIN)),
                 eq(List.of(List.of(BotTexts.BTN_EVENTS, BotTexts.BTN_ADMIN_GRADE_ABOVE), List.of(BotTexts.BTN_HELP))));
-        assertThat(request).hasValueSatisfying(value -> assertThat(value.allowed()).containsExactly(BotIntent.EVENTS));
+        assertThat(request.allowed()).containsExactly(BotIntent.EVENTS, BotIntent.ADMIN_GRADE_ABOVE);
+        assertThat(request.text()).contains("[پایه]", "[نمره]").doesNotContain("هفتم", "١٥٫٥");
+        assertThat(request.adminGradeLevel()).isEqualTo(7);
+        assertThat(request.adminThreshold()).isEqualByComparingTo("15.5");
+        handler.answerFreeText(request, Optional.of(new ClassificationValidator.Resolved(BotIntent.ADMIN_GRADE_ABOVE, null)));
+
+        verify(client).sendMessage(eq("tok"), eq(42L), argThat(text ->
+                text.contains("پایه‌ی هفتم، نمره‌ی بالای ۱۵٫۵") && text.contains(BotTexts.ADMIN_NONE_ABOVE)));
+
+        FreeTextRequest thresholdOnly = handler.handle(BotRef.SHARED,
+                textUpdate(42L, "دانش‌آموزان با نمره‌ی بالای ۱۷")).orElseThrow();
+        handler.answerFreeText(thresholdOnly,
+                Optional.of(new ClassificationValidator.Resolved(BotIntent.ADMIN_GRADE_ABOVE, null)));
+        verify(client).sendMessage("tok", 42L, BotTexts.CHOOSE_GRADE,
+                List.of(List.of(new BaleClient.InlineButton("پایه‌ی هفتم", "ag:10:7:17"))));
+
+        when(iam.checkPermission(user, new PermissionCode("GRADES_EDIT"), new SchoolContext(10L)))
+                .thenReturn(new AccessDecision.Denied("test"));
+        handler.answerFreeText(request, Optional.of(new ClassificationValidator.Resolved(BotIntent.ADMIN_GRADE_ABOVE, null)));
+        handler.handle(BotRef.SHARED, textUpdate(42L, BotTexts.BTN_HELP));
+        FreeTextRequest afterRevocation = handler.handle(BotRef.SHARED, textUpdate(42L, "برنامه‌ی مدرسه؟")).orElseThrow();
+
+        verify(client).sendMessage("tok", 42L, BotTexts.NOT_AVAILABLE);
+        verify(client).sendMenu(eq("tok"), eq(42L), argThat(text -> !text.contains(BotTexts.HELP_ADMIN)),
+                eq(List.of(List.of(BotTexts.BTN_EVENTS, BotTexts.BTN_HELP))));
+        assertThat(afterRevocation.allowed()).containsExactly(BotIntent.EVENTS);
+        verify(academic, org.mockito.Mockito.times(2)).listClasses(10L, year);
     }
 
     private static GradeInfo score(long student, String year, GradingTerm term, String value, Long courseId) {

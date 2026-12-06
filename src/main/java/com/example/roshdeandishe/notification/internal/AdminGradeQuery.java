@@ -6,11 +6,8 @@ import com.example.roshdeandishe.academic.AcademicFacade.GradeInfo;
 import com.example.roshdeandishe.academic.AcademicFacade.StudentInfo;
 import com.example.roshdeandishe.academic.GradingScheme;
 import com.example.roshdeandishe.academic.StudentStatus;
-import com.example.roshdeandishe.iam.AccessContext.SchoolContext;
 import com.example.roshdeandishe.iam.IamFacade;
 import com.example.roshdeandishe.iam.IamFacade.MembershipInfo;
-import com.example.roshdeandishe.iam.IamFacade.ModuleCode;
-import com.example.roshdeandishe.iam.IamFacade.PermissionCode;
 import com.example.roshdeandishe.notification.internal.BaleClient.InlineButton;
 import com.example.roshdeandishe.notification.internal.BotRouter.Reply;
 import com.example.roshdeandishe.notification.internal.CallbackCodec.AdminGradeSelection;
@@ -52,13 +49,8 @@ class AdminGradeQuery {
         this.schools = schools;
     }
 
-    Reply answer(BotContext ctx, BotTarget.School school, AdminGradeSelection selection) {
+    Reply answer(BotTarget.School school, AdminGradeSelection selection) {
         long schoolId = school.schoolId();
-        SchoolContext access = new SchoolContext(schoolId);
-        if (!iam.checkAccess(ctx.userId(), new ModuleCode("ACADEMIC"), access).isGranted()
-                || !iam.checkPermission(ctx.userId(), new PermissionCode("GRADES_EDIT"), access).isGranted()) {
-            return Reply.plain(BotTexts.NOT_AVAILABLE);
-        }
 
         String header = BotTexts.schoolHeader(school.schoolName());
         var currentYear = schools.findCurrentAcademicYear(new SchoolId(schoolId));
@@ -70,13 +62,14 @@ class AdminGradeQuery {
         if (classes.isEmpty()) {
             return Reply.plain(header + "\n" + BotTexts.ADMIN_NO_CLASSES);
         }
-        if (selection == null) {
-            return chooseGrade(schoolId, classes, BotTexts.CHOOSE_GRADE);
+        if (selection == null || selection.gradeLevel() == null) {
+            BigDecimal threshold = selection == null ? null : selection.threshold();
+            return chooseGrade(schoolId, classes, BotTexts.CHOOSE_GRADE, threshold);
         }
 
         List<ClassInfo> selected = classes.stream().filter(c -> c.gradeLevel() == selection.gradeLevel()).toList();
         if (selected.isEmpty()) {
-            return chooseGrade(schoolId, classes, BotTexts.ADMIN_GRADE_NOT_IN_SCHOOL);
+            return chooseGrade(schoolId, classes, BotTexts.ADMIN_GRADE_NOT_IN_SCHOOL, selection.threshold());
         }
         List<ClassInfo> numeric = selected.stream().filter(c -> c.gradingScheme() == GradingScheme.NUMERIC)
                 .sorted(Comparator.comparing(c -> c.id().value()))
@@ -95,10 +88,10 @@ class AdminGradeQuery {
         return summarize(schoolId, year, header, selection, numeric);
     }
 
-    private static Reply chooseGrade(long schoolId, List<ClassInfo> classes, String prompt) {
+    private static Reply chooseGrade(long schoolId, List<ClassInfo> classes, String prompt, BigDecimal threshold) {
         List<List<InlineButton>> choices = classes.stream().map(ClassInfo::gradeLevel).distinct().sorted()
                 .map(grade -> List.of(new InlineButton(BotTexts.gradeName(grade),
-                        CallbackCodec.encodeAdminGrade(schoolId, grade, null))))
+                        CallbackCodec.encodeAdminGrade(schoolId, grade, threshold))))
                 .toList();
         return new Reply(prompt, choices);
     }

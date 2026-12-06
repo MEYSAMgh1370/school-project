@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
@@ -143,6 +144,23 @@ class BotRouter {
         return choose(intent, targets);
     }
 
+    Reply resolveAdminGrade(BotContext ctx, Integer gradeLevel, BigDecimal threshold) {
+        BotIntent intent = BotIntent.ADMIN_GRADE_ABOVE;
+        List<BotTarget> targets = resolver.targets(ctx, intent);
+        if (targets.isEmpty()) {
+            return Reply.plain(BotTexts.NOT_AVAILABLE);
+        }
+        if (targets.size() == 1) {
+            BotTarget school = targets.getFirst();
+            return answer(intent, ctx, school, new AdminGradeSelection(school.id(), gradeLevel, threshold, null));
+        }
+        List<List<InlineButton>> choices = targets.stream().map(BotTarget.School.class::cast)
+                .map(school -> List.of(new InlineButton(school.schoolName(),
+                        CallbackCodec.encodeAdminGrade(school.id(), gradeLevel, threshold))))
+                .toList();
+        return new Reply(BotTexts.CHOOSE_SCHOOL, choices);
+    }
+
     /** پاسخ به callback؛ id باید در هدف‌های همین کاربر باشد. */
     Reply onCallback(BotContext ctx, String data) {
         Optional<AdminGradeSelection> gradeSelection = CallbackCodec.decodeAdminGrade(data);
@@ -187,7 +205,7 @@ class BotRouter {
                         Reply.plain(studentAnswers.answer(intent, ctx, target));
                 case TIMETABLE_TODAY, TEACHER_TODAY -> Reply.plain(timetableAnswers.answer(intent, ctx, target));
                 case INVOICES, TEACHER_ROLL, EVENTS -> Reply.plain(schoolAnswers.answer(intent, ctx, target));
-                case ADMIN_GRADE_ABOVE -> adminGradeQuery.answer(ctx, (BotTarget.School) target, selection);
+                case ADMIN_GRADE_ABOVE -> adminGradeQuery.answer((BotTarget.School) target, selection);
             };
         } catch (RuntimeException e) {
             // فقط شناسه‌ها و نوعِ استثنا؛ نه پیام (ممکن است داده‌ی کاربر داشته باشد)
