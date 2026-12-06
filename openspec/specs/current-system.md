@@ -135,11 +135,18 @@ Built page areas include:
 Current invariants:
 
 - `layout/main.jte` owns shared head assets.
-- `layout/navbar.jte` is reused by authenticated management pages: a top bar
-  (school/role switcher, user menu) plus a grouped, collapsible sidebar (a
-  drawer below 1024px). Page links come from `web.model.NavCatalog`, which also
+- `layout/navbar.jte` is reused by authenticated management pages. A full-width
+  sticky toolbar contains the desktop school and role controls, academic year,
+  and account menu. The grouped sidebar sits below it on desktop and defaults to
+  open groups when the user has no saved preference. Below 1024px it becomes a
+  drawer with school and role controls and groups collapsed by default, with the
+  current page's group open. Page links come from `web.model.NavCatalog`, which also
   drives the dashboard shortcut cards (system roles by built-in role; a custom role also sees the sidebar link and the shortcut card of every page whose permissions it holds, and its title, not its code, appears in the role switcher); see
   [`changes/navigation-sidebar-and-dashboard-shortcuts.md`](../changes/navigation-sidebar-and-dashboard-shortcuts.md).
+  On the dashboard, the welcome panel includes the selected school's academic
+  year when set, and the existing tuition, attendance, and upcoming-event
+  cards appear above quick access when available. See
+  [`changes/edu-workspace-alignment.md`](../changes/edu-workspace-alignment.md).
 - `layout/page-header.jte`, `layout/school-scope.jte`, and
   `layout/empty-state.jte` are shared partials extracted on 2026-09-27;
   `school-scope.jte` owns the "no school selected" warning plus the error and

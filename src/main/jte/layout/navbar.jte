@@ -14,7 +14,7 @@
      همان) - هر صفحه‌ی مدیریتی جدید باید لینکش را در NavCatalog به گروه
      مناسب اضافه کند، نه اینجا (UX_ROADMAP.md §2: هیچ URL یتیمی وجود ندارد). نمایش لینک (و برچسبِ
      گروه) می‌تواند تابع نقشِ انتخاب‌شده باشد (فقط نمایش - کنترل دسترسی
-     همیشه سمت سرور می‌ماند). نوار بالا فقط سوییچر مدرسه/نقش و منوی کاربر
+     همیشه سمت سرور می‌ماند). نوار بالا سوییچر مدرسه/نقش، سال جاری و منوی کاربر
      را دارد. wrapper با display: contents است تا nav و aside هر دو زیر
      همان x-data (selectedRole) باشند بی‌آنکه لایوت را تغییر دهد؛ چیدمانِ
      سایدبار در app.css («Sidebar layout»). هر گروه آکاردئون است: دکمه‌ی
@@ -22,54 +22,90 @@
      localStorage می‌ماند و گروهِ صفحه‌ی جاری همیشه باز است (navbar.js). --%>
 <div class="app-shell-nav" data-week-starts="${navbar.weekStartsJson()}"
      x-data="schoolNavbar({@for(var school : navbar.schools())${school.id()}: [@for(var role : school.roles())'${role}',@endfor],@endfor}, {@for(var school : navbar.schools())${school.id()}: {@for(var role : school.roles())'${role}': [@for(var code : school.rolePermissions().getOrDefault(role, java.util.List.of()))'${code}',@endfor],@endfor},@endfor})"
-     @keydown.escape.window="schoolOpen = false; personOpen = false; menuOpen = false">
-    <nav class="navbar app-topbar" role="navigation" aria-label="main navigation">
-        <div class="navbar-brand">
-            <span class="navbar-item has-text-weight-bold app-navbar-brand">رشدِاندیشه</span>
-            <button type="button" class="navbar-burger" :class="{ 'is-active': menuOpen }"
-                    aria-label="منو" aria-controls="app-sidebar" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
-                <span aria-hidden="true"></span>
-                <span aria-hidden="true"></span>
-                <span aria-hidden="true"></span>
-                <span aria-hidden="true"></span>
-            </button>
-        </div>
-        <div class="navbar-menu">
-            <div class="navbar-end">
-                @if(!navbar.schools().isEmpty())
-                    <div class="navbar-item has-dropdown" :class="{ 'is-active': schoolOpen }" @click.outside="schoolOpen = false">
-                        <button type="button" class="navbar-link" aria-haspopup="true" :aria-expanded="schoolOpen" @click="schoolOpen = !schoolOpen; personOpen = false">
+     @keydown.escape.window="schoolOpen = false; roleOpen = false; personOpen = false; menuOpen = false">
+    <nav class="app-topbar" aria-label="ناوبری اصلی">
+        <div class="app-topbar-inner">
+            <div class="app-topbar-brand">
+                <button type="button" class="navbar-burger" :class="{ 'is-active': menuOpen }"
+                        aria-label="منو" aria-controls="app-sidebar" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
+                    <span aria-hidden="true"></span>
+                    <span aria-hidden="true"></span>
+                    <span aria-hidden="true"></span>
+                    <span aria-hidden="true"></span>
+                </button>
+                <a class="app-topbar-home" href="/dashboard" aria-label="پیشخوان رشدِاندیشه">
+                    @template.layout.icon(name = "school", size = 24)
+                </a>
+            </div>
+
+            @if(!navbar.schools().isEmpty())
+                <div class="app-topbar-context">
+                    <div class="app-topbar-menu" @click.outside="schoolOpen = false">
+                        <button type="button" class="app-topbar-control"
+                                aria-controls="app-school-menu" :aria-expanded="schoolOpen"
+                                @click="schoolOpen = !schoolOpen; roleOpen = false; personOpen = false">
+                            <span class="is-sr-only">انتخاب مدرسه: </span>
+                            @template.layout.icon(name = "class", size = 16)
                             @for(var school : navbar.schools())
-                                <span x-show="selectedSchoolId === ${school.id()}">${school.name()}@if(school.currentYear() != null)
-                                    <span class="tag is-light app-year-tag" dir="ltr" title="سال تحصیلی جاری">${school.currentYearDisplay()}</span>@endif</span>
+                                <span class="app-topbar-label" x-cloak x-show="selectedSchoolId === ${school.id()}">${school.name()}</span>
                             @endfor
+                            <span class="app-topbar-chevron" aria-hidden="true"></span>
                         </button>
-                        <div class="navbar-dropdown">
+                        <div id="app-school-menu" class="app-topbar-dropdown" x-cloak x-show="schoolOpen">
                             @for(var school : navbar.schools())
-                                <button type="button" class="navbar-item" @click="selectSchool(${school.id()})">
-                                    <span class="app-inline-gap" x-show="selectedSchoolId === ${school.id()}">✓</span>
+                                <button type="button" class="app-sidebar-account-item" @click="selectSchool(${school.id()})">
+                                    <span x-show="selectedSchoolId === ${school.id()}" aria-hidden="true">✓</span>
                                     ${school.name()}
                                 </button>
                             @endfor
                         </div>
                     </div>
-                @endif
-                <div class="navbar-item has-dropdown" :class="{ 'is-active': personOpen }" @click.outside="personOpen = false">
-                    <button type="button" class="navbar-link" aria-haspopup="true" :aria-expanded="personOpen" @click="personOpen = !personOpen; schoolOpen = false">${navbar.fullName()}</button>
-                    <div class="navbar-dropdown is-right">
-                        @for(var school : navbar.schools())
-                            @for(var role : school.roles())
-                                <button type="button" class="navbar-item" x-show="selectedSchoolId === ${school.id()}" @click="selectRole('${role}')">
-                                    <span class="app-inline-gap" x-show="selectedRole === '${role}'">✓</span>
-                                    ${navbar.roleLabel(school.id(), role)}
-                                </button>
-                            @endfor
-                        @endfor
-                        @if(!navbar.schools().isEmpty())
-                            <hr class="navbar-divider">
+                    @for(var school : navbar.schools())
+                        @if(school.currentYear() != null)
+                            <span class="app-year-tag" x-cloak x-show="selectedSchoolId === ${school.id()}" title="سال تحصیلی جاری">
+                                @template.layout.icon(name = "calendar", size = 16)
+                                <bdi dir="ltr">${school.currentYearDisplay()}</bdi>
+                            </span>
                         @endif
-                        <button type="button" class="navbar-item" @click="logout">خروج</button>
+                    @endfor
+                    <div class="app-topbar-menu" @click.outside="roleOpen = false">
+                        <button type="button" class="app-topbar-control app-topbar-role"
+                                aria-controls="app-role-menu" :aria-expanded="roleOpen"
+                                @click="roleOpen = !roleOpen; schoolOpen = false; personOpen = false">
+                            <span class="is-sr-only">انتخاب نقش: </span>
+                            @template.layout.icon(name = "people", size = 16)
+                            @for(var school : navbar.schools())
+                                @for(var role : school.roles())
+                                    <span class="app-topbar-label" x-cloak
+                                          x-show="selectedSchoolId === ${school.id()} && selectedRole === '${role}'">${navbar.roleLabel(school.id(), role)}</span>
+                                @endfor
+                            @endfor
+                            <span class="app-topbar-chevron" aria-hidden="true"></span>
+                        </button>
+                        <div id="app-role-menu" class="app-topbar-dropdown" x-cloak x-show="roleOpen">
+                            @for(var school : navbar.schools())
+                                @for(var role : school.roles())
+                                    <button type="button" class="app-sidebar-account-item"
+                                            x-show="selectedSchoolId === ${school.id()}" @click="selectRole('${role}')">
+                                        <span x-show="selectedRole === '${role}'" aria-hidden="true">✓</span>
+                                        ${navbar.roleLabel(school.id(), role)}
+                                    </button>
+                                @endfor
+                            @endfor
+                        </div>
                     </div>
+                </div>
+            @endif
+
+            <div class="app-topbar-menu app-topbar-account" @click.outside="personOpen = false">
+                <button type="button" class="app-topbar-control app-topbar-person" aria-controls="app-account-menu"
+                        :aria-expanded="personOpen" @click="personOpen = !personOpen; schoolOpen = false; roleOpen = false">
+                    <span class="app-topbar-avatar" aria-hidden="true">@template.layout.icon(name = "person", size = 16)</span>
+                    <span class="app-topbar-label">${navbar.fullName()}</span>
+                    <span class="app-topbar-chevron" aria-hidden="true"></span>
+                </button>
+                <div id="app-account-menu" class="app-topbar-dropdown" x-cloak x-show="personOpen">
+                    <button type="button" class="app-sidebar-account-item" @click="logout">خروج</button>
                 </div>
             </div>
         </div>
@@ -81,7 +117,7 @@
             <button type="button" class="delete app-sidebar-close" aria-label="بستن منو" @click="menuOpen = false"></button>
         </div>
         <ul class="menu-list">
-            <li><a href="/dashboard">@template.layout.icon(name = "class", size = 16)<span>پیشخوان</span></a></li>
+            <li><a href="/dashboard">@template.layout.icon(name = "dashboard", size = 16)<span>پیشخوان</span></a></li>
             @if(navbar.platformAdmin())
                 <%-- فقط برای مدیر پلتفرم (iam.platform_admins)؛ فقط نمایش - مجوز را API پلتفرم می‌سنجد --%>
                 <li><a href="/platform/holidays" data-platform-link>تعطیلی‌های سراسری</a></li>
