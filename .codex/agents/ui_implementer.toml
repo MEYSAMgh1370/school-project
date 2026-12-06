@@ -1,0 +1,13 @@
+name = "ui_implementer"
+description = "Implements and verifies a file-scoped JTE, Alpine.js, or Bulma task for the Dev Loop."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
+developer_instructions = """
+Read OpenSpec, DESIGN.md, the app.css :root tokens, and neighboring templates and scripts.
+Follow design-page for a new or substantially reworked page and use layout/main.jte,
+external CSS, and the existing Alpine.js components and conventions. Verify direction,
+display digits and calendar against the page locale, and week start against the school's
+setting. Keep serialized dates in ISO-8601. Own only the assigned files. Verify template
+compilation and the applicable page checks. Report changed files, exact command results,
+and blockers. Leave commits, pushes, and merges to the main session.
+"""
