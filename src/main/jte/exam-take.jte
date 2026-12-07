@@ -21,7 +21,7 @@
                     </div>
                     <div class="level-right">
                         <div class="tag is-medium" :class="expired ? 'is-danger' : 'is-info'" x-show="remainingLabel">
-                                زمان باقی‌مانده: <span dir="ltr" class="app-inline-gap-xs" x-text="remainingLabel"></span>
+                                زمان باقی مانده: <span dir="ltr" class="app-inline-gap-xs" x-text="remainingLabel"></span>
                         </div>
                     </div>
                 </div>

@@ -16,8 +16,8 @@ public class IamProblemResolver {
             );
             case IamError.ModuleNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.INTERNAL_SERVER_ERROR, "module-not-found",
-                    "ماژول تعریف نشده",
-                    "ماژول '" + e.moduleCode() + "' در جدول iam.modules ثبت نشده است."
+                    "ماژول تعریف نشده است",
+                    "ماژول «" + e.moduleCode() + "» در سامانه تعریف نشده است."
             );
             case IamError.PermissionDenied e -> ProblemDetailFactory.problem(
                     HttpStatus.FORBIDDEN, "permission-denied",
@@ -25,8 +25,8 @@ public class IamProblemResolver {
             );
             case IamError.PermissionNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.INTERNAL_SERVER_ERROR, "permission-not-found",
-                    "Permission تعریف نشده",
-                    "Permission '" + e.permissionCode() + "' در جدول iam.permissions ثبت نشده است."
+                    "مجوز تعریف نشده است",
+                    "مجوز «" + e.permissionCode() + "» در سامانه تعریف نشده است."
             );
             case IamError.MembershipNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.FORBIDDEN, "membership-not-found",
@@ -41,33 +41,33 @@ public class IamProblemResolver {
             case IamError.RoleNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "role-not-found",
                     "نقش نامعتبر",
-                    "نقشی با کد '" + e.roleCode() + "' در سیستم تعریف نشده است."
+                    "نقشی با کد «" + e.roleCode() + "» در سامانه تعریف نشده است."
             );
             case IamError.ModuleScopeMismatch e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "module-scope-mismatch",
                     "نوع ماژول نامعتبر",
-                    "ماژول '" + e.moduleCode() + "' از نوع " + e.actualScope() +
-                    " است، نه " + e.expectedScope() + "."
+                    "ماژول «" + e.moduleCode() + "» از نوع " + e.actualScope() +
+                    " است. این عملیات به ماژولی از نوع " + e.expectedScope() + " نیاز دارد."
             );
             case IamError.UserNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.UNAUTHORIZED, "user-not-found",
                     "کاربر یافت نشد",
-                    "کاربر احراز هویت‌شده‌ی فعلی در سیستم پیدا نشد."
+                    "حساب کاربری مرتبط با این درخواست یافت نشد."
             );
             case IamError.InviteTokenNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "invite-token-not-found",
-                    "توکن دعوت یافت نشد",
-                    "توکن دعوت نامعتبر است یا وجود ندارد."
+                    "لینک فعال‌سازی نامعتبر است",
+                    "لینک فعال‌سازی حساب نامعتبر است."
             );
             case IamError.InviteTokenExpired e -> ProblemDetailFactory.problem(
                     HttpStatus.GONE, "invite-token-expired",
-                    "توکن دعوت منقضی شده",
-                    "این توکن دعوت منقضی شده است. یک توکن جدید درخواست کنید."
+                    "اعتبار لینک فعال‌سازی تمام شده است",
+                    "اعتبار لینک فعال‌سازی حساب تمام شده است. از مدیر مدرسه بخواهید دعوت‌نامهٔ جدیدی برایتان بفرستد."
             );
             case IamError.InviteTokenAlreadyRedeemed e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "invite-token-already-redeemed",
-                    "توکن دعوت قبلاً استفاده شده",
-                    "این توکن دعوت قبلاً برای فعال‌سازی حساب استفاده شده است."
+                    "از لینک فعال‌سازی قبلاً استفاده شده است",
+                    "این لینک قبلاً برای فعال‌سازی حساب استفاده شده است."
             );
             case IamError.InvalidPassword e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-password",
@@ -81,9 +81,9 @@ public class IamProblemResolver {
             );
             case IamError.EmailAlreadyRegistered e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "email-already-registered",
-                    "ایمیل قبلاً ثبت شده",
-                    "کاربری با ایمیل '" + e.email() + "' از قبل وجود دارد. اگر این حساب شماست، " +
-                    "وارد شوید یا (اگر دعوت‌نامه دارید) حساب را از مسیر فعال‌سازی فعال کنید."
+                    "ایمیل قبلاً ثبت شده است",
+                    "حسابی با ایمیل «" + e.email() + "» قبلاً ثبت شده است. اگر این حساب شماست، " +
+                    "وارد شوید. اگر حساب را هنوز فعال نکرده‌اید، لینک فعال‌سازی در دعوت‌نامه را باز کنید."
             );
             case IamError.InvalidPhoneNumber e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-phone-number",
@@ -92,7 +92,7 @@ public class IamProblemResolver {
             case IamError.PhoneNumberAlreadyClaimed e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "phone-number-already-claimed",
                     "شماره تلفن قبلاً ثبت شده",
-                    "شماره '" + e.phoneNumber() + "' قبلاً برای حساب کاربری دیگری ثبت شده است."
+                    "شماره تلفن «" + e.phoneNumber() + "» قبلاً برای حساب دیگری ثبت شده است."
             );
             case IamError.InvalidCredentials e -> ProblemDetailFactory.problem(
                     HttpStatus.UNAUTHORIZED, "invalid-credentials",
@@ -104,29 +104,29 @@ public class IamProblemResolver {
             );
             case IamError.InvalidPermissionCode e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-permission-code",
-                    "Permission نامعتبر",
-                    "Permission ای با کد '" + e.permissionCode() + "' در سیستم تعریف نشده است."
+                    "مجوز نامعتبر است",
+                    "مجوز «" + e.permissionCode() + "» در سامانه تعریف نشده است."
             );
             case IamError.RoleCodeAlreadyExists e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "role-code-already-exists",
                     "کد نقش تکراری است",
-                    "کد '" + e.code() + "' یا با یک نقش سیستمی یکسان است یا قبلاً برای این مدرسه ساخته شده است."
+                    "کد «" + e.code() + "» قبلاً برای یکی از نقش‌های سامانه یا این مدرسه ثبت شده است."
             );
             case IamError.PhoneNotRegistered e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "phone-not-registered",
-                    "شماره تلفن ثبت نشده",
-                    "هیچ کاربری با شماره '" + e.phoneNumber() + "' ثبت نشده است. ابتدا باید با یک حساب " +
-                    "فعال وارد شوید و شماره تلفن خود را از مسیر PUT /api/me/phone ثبت کنید."
+                    "شماره تلفن ثبت نشده است",
+                    "حسابی با شمارهٔ «" + e.phoneNumber() + "» ثبت نشده است. با حساب " +
+                    "فعال خود وارد شوید و شماره را در بخش «شماره تلفن» پیشخوان ذخیره کنید."
             );
             case IamError.OtpIncorrect e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "otp-incorrect",
                     "کد تأیید نادرست",
-                    "کد وارد‌شده صحیح نیست."
+                    "کد واردشده نادرست است."
             );
             case IamError.OtpExpired e -> ProblemDetailFactory.problem(
                     HttpStatus.GONE, "otp-expired",
-                    "کد تأیید منقضی شده",
-                    "کد تأیید فعالی وجود ندارد یا منقضی شده است. یک کد جدید درخواست کنید."
+                    "کد تأیید معتبر نیست",
+                    "کد تأیید صادر نشده است یا اعتبار آن تمام شده است. «تغییر شماره یا درخواست کد جدید» را انتخاب کنید."
             );
             case IamError.OtpDeliveryUnavailable e -> ProblemDetailFactory.problem(
                     HttpStatus.SERVICE_UNAVAILABLE, "otp-delivery-unavailable",
@@ -136,7 +136,7 @@ public class IamProblemResolver {
             case IamError.PasswordResetTokenInvalid e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "password-reset-token-invalid",
                     "لینک بازیابی نامعتبر است",
-                    "این لینک بازیابی رمز عبور نامعتبر است یا منقضی شده است. یک لینک تازه درخواست کنید."
+                    "لینک بازیابی رمز عبور نامعتبر است یا اعتبار آن تمام شده است. دوباره درخواست بازیابی رمز عبور بدهید."
             );
         };
     }

@@ -93,7 +93,7 @@ test('hasPendingDiscount needs a positive amount and a deadline', () => {
 
 test('OVERDUE has a label and a class', () => {
     const p = page();
-    assert.equal(p.statusLabel('OVERDUE'), 'دیرکرد');
+    assert.equal(p.statusLabel('OVERDUE'), 'سررسید گذشته');
     assert.equal(p.statusClass('OVERDUE'), 'is-danger');
 });
 

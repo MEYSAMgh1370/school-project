@@ -42,22 +42,22 @@ public class SchoolExceptionHandler {
             case SchoolError.InvalidSlug e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-slug",
                     "نشانی اختصاصی نامعتبر است",
-                    "نشانی «" + e.slug() + "» مجاز نیست. فقط حروف کوچک انگلیسی، رقم و خط تیره (نه در ابتدا/انتها)، بین ۳ تا ۶۳ نویسه."
+                    "نشانی «" + e.slug() + "» نامعتبر است. نشانی باید ۳ تا ۶۳ نویسه داشته باشد و فقط از حروف کوچک انگلیسی، رقم و خط تیره تشکیل شود. ابتدا و انتهای نشانی نباید خط تیره باشد."
             );
             case SchoolError.SlugAlreadyTaken e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "slug-already-taken",
-                    "نشانی اختصاصی قبلاً گرفته شده",
-                    "نشانی «" + e.slug() + "» قبلاً توسط مدرسه‌ی دیگری ثبت شده است. نشانی دیگری انتخاب کنید."
+                    "نشانی اختصاصی قبلاً ثبت شده است",
+                    "مدرسهٔ دیگری قبلاً نشانی «" + e.slug() + "» را ثبت کرده است. نشانی دیگری انتخاب کنید."
             );
             case SchoolError.AcademicYearChanged e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "academic-year-changed",
-                    "سال تحصیلی جاری در این فاصله عوض شده است",
-                    "سال تحصیلیِ جاریِ مدرسه دیگر همان نیست که در صفحه می‌دیدید؛ صفحه را تازه کنید و دوباره انتخاب کنید."
+                    "سال تحصیلی جاری تغییر کرده است",
+                    "سال تحصیلی جاری مدرسه تغییر کرده است. صفحه را تازه کنید و سال تحصیلی را دوباره انتخاب کنید."
             );
             case SchoolError.AcademicYearNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "academic-year-not-found",
                     "سال تحصیلی یافت نشد",
-                    "سال تحصیلی‌ای با شناسه " + e.academicYearId() + " در فهرست سال‌ها نیست."
+                    "سال تحصیلی با شناسهٔ " + e.academicYearId() + " در فهرست سال‌ها نیست."
             );
             case SchoolError.InvalidSetting e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-setting",
@@ -66,28 +66,28 @@ public class SchoolExceptionHandler {
             );
             case SchoolError.InvalidCalendarEntry e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-calendar-entry",
-                    "ورودی تقویم نامعتبر است",
+                    "اطلاعات مورد تقویم نامعتبر است",
                     e.reason()
             );
             case SchoolError.CalendarEntryNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "calendar-entry-not-found",
-                    "ورودی تقویم یافت نشد",
-                    "ورودی‌ای با شناسه " + e.entryId() + " در تقویم این مدرسه نیست."
+                    "مورد تقویم یافت نشد",
+                    "در تقویم این مدرسه موردی با شناسهٔ " + e.entryId() + " یافت نشد."
             );
             case SchoolError.PlatformHolidayNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "platform-holiday-not-found",
                     "تعطیلی سراسری یافت نشد",
-                    "تعطیلیِ سراسری‌ای با شناسه " + e.holidayId() + " وجود ندارد."
+                    "تعطیلی سراسری با شناسهٔ " + e.holidayId() + " یافت نشد."
             );
             case SchoolError.InvalidYearRange e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-year-range",
-                    "بازه‌ی برنامه‌ی سالانه نامعتبر است",
+                    "بازهٔ برنامهٔ سالانه نامعتبر است",
                     e.reason()
             );
             case SchoolError.AcademicYearNotAllowed e -> ProblemDetailFactory.problem(
                     HttpStatus.FORBIDDEN, "academic-year-not-allowed",
                     "دسترسی به این سال تحصیلی مجاز نیست",
-                    "فقط مدیر مدرسه سال‌های غیرجاری را می‌بیند."
+                    "برای مشاهدهٔ برنامهٔ سالانهٔ سال‌های دیگر به مجوز مدیریت سال تحصیلی نیاز دارید."
             );
         };
     }

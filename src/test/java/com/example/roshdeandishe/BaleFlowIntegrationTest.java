@@ -213,7 +213,7 @@ class BaleFlowIntegrationTest {
                 .andExpect(status().isOk());
 
         awaitSentMessageCount(1);
-        assertThat(SENT_MESSAGES.get(0)).contains("متصل نشده");
+        assertThat(SENT_MESSAGES.get(0)).contains("به ربات متصل نیست");
     }
 
     @Test
@@ -226,7 +226,7 @@ class BaleFlowIntegrationTest {
                 .andExpect(status().isOk());
 
         awaitSentMessageCount(1);
-        assertThat(SENT_MESSAGES.get(0)).contains("مطابقت ندارد");
+        assertThat(SENT_MESSAGES.get(0)).contains("برای هیچ حسابی در رشد اندیشه ثبت نشده است");
 
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {
             Integer linkCount = jdbcTemplate.queryForObject(
@@ -249,7 +249,7 @@ class BaleFlowIntegrationTest {
                 .andExpect(status().isOk());
 
         awaitSentMessageCount(1);
-        assertThat(SENT_MESSAGES.get(0)).contains("شماره‌ی خودتان");
+        assertThat(SENT_MESSAGES.get(0)).contains("شمارهٔ خودتان");
         await().during(Duration.ofSeconds(1)).atMost(Duration.ofSeconds(10)).untilAsserted(() -> {
             Integer linkCount = jdbcTemplate.queryForObject(
                     "select count(*) from bale.bale_links where chat_id = ?", Integer.class, chatId);
@@ -477,7 +477,7 @@ class BaleFlowIntegrationTest {
         List<String> recipientChatIds = SENT_MESSAGES.stream().map(BaleFlowIntegrationTest::extractChatId).toList();
         assertThat(recipientChatIds).containsExactlyInAnyOrder(
                 String.valueOf(studentChatId), String.valueOf(parentChatId));
-        assertThat(SENT_MESSAGES).allMatch(message -> message.contains("فاکتور جدید"));
+        assertThat(SENT_MESSAGES).allMatch(message -> message.contains("فاکتور شهریه"));
     }
 
     @Test

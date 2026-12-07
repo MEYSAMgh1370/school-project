@@ -118,19 +118,19 @@ public class AuthController {
     public PasswordResetResponse requestPasswordReset(@RequestBody PasswordResetRequestRequest request) {
         iamFacade.requestPasswordReset(request.email());
         return new PasswordResetResponse(
-                "اگر حسابی با این ایمیل وجود داشته باشد، لینک بازیابی رمز عبور برایش فرستاده شد.");
+                "اگر حسابی با این ایمیل ثبت شده باشد، لینک بازیابی رمز عبور به همین نشانی ارسال می‌شود.");
     }
 
     @PostMapping("/api/auth/password-reset/confirm")
     public PasswordResetResponse confirmPasswordReset(@RequestBody PasswordResetConfirmRequest request) {
         iamFacade.confirmPasswordReset(request.token(), request.newPassword());
-        return new PasswordResetResponse("رمز عبور تغییر کرد. اکنون با رمز تازه وارد شوید.");
+        return new PasswordResetResponse("رمز عبور تغییر کرد. با رمز عبور جدید وارد شوید.");
     }
 
     @PostMapping("/api/auth/activate")
     public ActivateAccountResponse activate(@RequestBody ActivateAccountRequest request) {
         String email = iamFacade.redeemInviteToken(request.token(), request.newPassword());
-        return new ActivateAccountResponse("حساب کاربری با موفقیت فعال شد. اکنون می‌توانید وارد شوید.", email);
+        return new ActivateAccountResponse("حساب شما فعال شد. حالا می‌توانید وارد شوید.", email);
     }
 
     /**
@@ -141,7 +141,7 @@ public class AuthController {
     @PostMapping("/api/auth/register")
     public RegisterResponse register(@RequestBody RegisterRequest request) {
         iamFacade.registerUser(request.email(), request.fullName(), request.password());
-        return new RegisterResponse("ثبت‌نام با موفقیت انجام شد. اکنون می‌توانید وارد شوید.");
+        return new RegisterResponse("ثبت‌نام شما انجام شد. حالا می‌توانید وارد شوید.");
     }
 
     /**

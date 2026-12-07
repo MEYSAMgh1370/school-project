@@ -52,7 +52,7 @@ class PermissionDecisionService {
             return decidePlatform(userId, permissionCode);
         }
         if (!(context instanceof AccessContext.SchoolContext schoolContext)) {
-            return new AccessDecision.Denied("نوع context پشتیبانی نمی‌شود.");
+            return new AccessDecision.Denied("نوع دسترسی درخواستی پشتیبانی نمی‌شود.");
         }
 
         PermissionEntity permission = permissionRepository.findByCode(permissionCode)
@@ -77,9 +77,9 @@ class PermissionDecisionService {
                 ));
 
         return granted
-                ? new AccessDecision.Granted("یکی از نقش‌های فعال کاربر این Permission را دارد.")
+                ? new AccessDecision.Granted("یکی از نقش‌های فعال کاربر این مجوز را دارد.")
                 : new AccessDecision.Denied(
-                        "هیچ‌کدام از نقش‌های فعال کاربر در این مدرسه Permission '" + permissionCode + "' را ندارند."
+                        "هیچ‌یک از نقش‌های فعال شما در این مدرسه مجوز «" + permissionCode + "» را ندارد."
                   );
     }
 
@@ -91,7 +91,7 @@ class PermissionDecisionService {
     private AccessDecision decidePlatform(Long userId, String permissionCode) {
         if (permissionCode == null || !PlatformPermissions.CODES.contains(permissionCode)) {
             return new AccessDecision.Denied(
-                    "Permission '" + permissionCode + "' یک Permission سطح پلتفرم نیست."
+                    "مجوز «" + permissionCode + "» در سطح سامانه تعریف نشده است."
             );
         }
         return isPlatformAdmin(userId)

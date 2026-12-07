@@ -94,7 +94,7 @@ class StudentSummaryReaderTest {
 
         StudentSummary.GradeLine line = assembler.forStudent(VIEWER, SCHOOL, STUDENT).grades().get(0);
 
-        assertThat(line.subject()).isEqualTo("نمره‌ی کل");
+        assertThat(line.subject()).isEqualTo("نمرهٔ کل");
         assertThat(line.value()).isEqualTo("خوب");
         assertThat(line.term()).isEqualTo("نوبت دوم");
     }

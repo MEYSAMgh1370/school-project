@@ -49,7 +49,7 @@ document.addEventListener('alpine:init', () => {
                 const body = await response.json();
                 const type = body.type || '';
                 if (type.endsWith('permission-denied')) {
-                    return { blocking: true, message: 'نقش انتخاب‌شده‌ی شما اجازه‌ی مدیریت نقش‌ها را ندارد.' };
+                    return { blocking: true, message: 'با نقش فعلی نمی‌توانید نقش‌های مدرسه را مدیریت کنید.' };
                 }
                 return { blocking: false, message: body.detail || body.title || 'خطایی رخ داد.' };
             } catch (e) {

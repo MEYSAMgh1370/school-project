@@ -49,7 +49,7 @@ public class PlatformHolidayController {
     @RequiresPermission("PLATFORM_HOLIDAY_MANAGE")
     public PlatformHolidayResponse add(@PathVariable Long yearId, @RequestBody AddPlatformHolidayRequest request) {
         if (request == null) {
-            throw new SchoolException(new SchoolError.InvalidCalendarEntry("روز و عنوان الزامی است."));
+            throw new SchoolException(new SchoolError.InvalidCalendarEntry("تاریخ و عنوان تعطیلی را وارد کنید."));
         }
         return toResponse(schoolFacade.addPlatformHoliday(new AcademicYearId(yearId), request.day(), request.title()));
     }

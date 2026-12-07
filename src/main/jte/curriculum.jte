@@ -11,7 +11,7 @@
             title = "سرفصل‌ها و بانک سؤال")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مدیریت سرفصل‌ها و سؤال‌ها، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مدیریت سرفصل‌ها و سؤال‌ها، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                 @template.layout.course-picker()
@@ -49,7 +49,7 @@
 
                                 <form @submit.prevent="createTopic">
                                     <div class="field">
-                                        <label class="label" for="topicName">نام سرفصل تازه</label>
+                                        <label class="label" for="topicName">نام سرفصل جدید</label>
                                         <input class="input" id="topicName" type="text" x-model="topicForm.name" required>
                                     </div>
                                     <div class="field">
@@ -130,7 +130,7 @@
 
                                 <hr>
 
-                                <h3 class="title is-6">افزودن سؤال تازه</h3>
+                                <h3 class="title is-6">افزودن سؤال جدید</h3>
                                 <div class="notification is-warning" x-show="topics.length === 0">
                                     برای افزودن سؤال، ابتدا یک سرفصل بسازید.
                                 </div>

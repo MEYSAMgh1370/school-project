@@ -12,7 +12,7 @@
             title = "نمرات")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مدیریت نمرات، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مدیریت نمرات، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                 <template x-if="!blocked">
@@ -48,7 +48,7 @@
                                         <div class="select">
                                             <select id="gradeCourse" x-model="filter.courseId" :disabled="!filter.classId"
                                                     aria-describedby="gradeCourseHelp">
-                                                <option value="">نمره‌ی کل</option>
+                                                <option value="">نمرهٔ کل</option>
                                                 <template x-for="course in courses" :key="course.id">
                                                     <option :value="course.id" x-text="course.name"></option>
                                                 </template>
@@ -74,7 +74,7 @@
                                     </div>
                                 </div>
                                 <p class="help" id="gradeCourseHelp" x-show="filter.classId && courses.length === 0">
-                                    برای پایه‌ی این کلاس هنوز درسی تعریف نشده است؛ فقط «نمره‌ی کل» قابل ثبت است.
+                                    برای پایهٔ این کلاس هنوز درسی تعریف نشده است. در فهرست «درس» گزینهٔ «نمرهٔ کل» را انتخاب کنید.
                                 </p>
                             </form>
                         </div>
@@ -119,7 +119,7 @@
                                                 </template>
                                             </div>
 
-                                            <p class="help mb-2">نام دانش‌آموز را بزنید تا ورود نمره یکی‌یکی (و با افزودن توضیح) باز شود.</p>
+                                            <p class="help mb-2">برای ثبت نمره و توضیح، نام دانش‌آموز را انتخاب کنید.</p>
 
                                             <div class="app-list" role="list">
                                                 <template x-for="row in shownRoster()" :key="row.studentId">

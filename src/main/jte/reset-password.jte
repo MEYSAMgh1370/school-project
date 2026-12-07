@@ -1,17 +1,17 @@
 @param String token
 
-@template.layout.main(title = "تعیین رمز عبور تازه", scripts = java.util.List.of("/js/reset-password.js"), content = @`
+@template.layout.main(title = "تعیین رمز عبور جدید", scripts = java.util.List.of("/js/reset-password.js"), content = @`
 <section class="hero is-fullheight" id="main-content" role="main" tabindex="-1">
     <div class="hero-body">
         <div class="container">
             <div class="columns is-centered">
                 <div class="column is-4-desktop is-6-tablet">
                     <div class="box" x-data="resetPasswordPage()" data-token="${token}">
-                        <h1 class="title is-4">تعیین رمز عبور تازه</h1>
+                        <h1 class="title is-4">تعیین رمز عبور جدید</h1>
 
                         <form @submit.prevent="submit" x-show="!done">
                             <div class="field">
-                                <label class="label" for="newPassword">رمز عبور تازه</label>
+                                <label class="label" for="newPassword">رمز عبور جدید</label>
                                 <div class="field has-addons mb-0">
                                     <div class="control is-expanded">
                                         <input class="input" id="newPassword" :type="showPassword ? 'text' : 'password'"
@@ -24,7 +24,7 @@
                                                 x-text="showPassword ? 'پنهان' : 'نمایش'">نمایش</button>
                                     </div>
                                 </div>
-                                <p class="help" id="newPassword-help">حداقل ۸ کاراکتر</p>
+                                <p class="help" id="newPassword-help">دست‌کم ۸ نویسه</p>
                             </div>
 
                             <div class="field">
@@ -35,7 +35,7 @@
                                            :dir="showPassword ? 'ltr' : null"
                                            :aria-invalid="passwordsMismatch" aria-describedby="password-mismatch">
                                 </div>
-                                <p class="help is-danger" role="alert" id="password-mismatch" x-cloak x-show="passwordsMismatch"><span class="app-notice">@template.layout.icon(name = "alert", size = 16)<span>رمزهای عبور یکسان نیستند.</span></span></p>
+                                <p class="help is-danger" role="alert" id="password-mismatch" x-cloak x-show="passwordsMismatch"><span class="app-notice">@template.layout.icon(name = "alert", size = 16)<span>رمز عبور و تکرار آن یکسان نیستند.</span></span></p>
                             </div>
 
                             <div class="field">
@@ -57,7 +57,7 @@
                             <a class="button is-link is-light" href="/login">ورود به حساب</a>
                         </p>
                         <p class="has-text-centered mt-4" x-cloak x-show="tokenProblem">
-                            <a href="/forgot-password">درخواست لینک تازه</a>
+                            <a href="/forgot-password">درخواست لینک بازیابی جدید</a>
                         </p>
                     </div>
                 </div>

@@ -47,9 +47,9 @@ class DashboardAttendanceRenderTest {
         assertThat(html).contains("حضور و غیاب امروز", "دبستان مهر");
         assertThat(html).contains("Calendar.digits('4')", "Calendar.digits('92')").contains("غایب</strong>").contains("٪ حضور");
         assertThat(html).contains("<progress class=\"progress is-primary\" value=\"92\" max=\"100\"");
-        // ۸ کلاس، ۶ ثبت‌شده → ۲ کلاس بدون ثبت
-        assertThat(html).contains("Calendar.digits('2')").contains("کلاس بدون ثبت");
-        assertThat(html).contains("href=\"/attendance/report\">غایبین امروز</a>");
+        // ۸ کلاس، ۶ ثبت‌شده → ۲ کلاس بدون حضور و غیاب
+        assertThat(html).contains("Calendar.digits('2')").contains("کلاس بدون حضور و غیاب");
+        assertThat(html).contains("href=\"/attendance/report\">غایبان امروز</a>");
     }
 
     @Test
@@ -65,7 +65,7 @@ class DashboardAttendanceRenderTest {
     void whenEveryClassHasARollNoUntakenLineIsShown() {
         String html = render(List.of(), List.of(row(true, 1, 96, 8, 8)));
 
-        assertThat(html).doesNotContain("کلاس بدون ثبت");
+        assertThat(html).doesNotContain("کلاس بدون حضور و غیاب");
     }
 
     @Test
@@ -73,20 +73,20 @@ class DashboardAttendanceRenderTest {
         String html = render(List.of(), List.of(row(true, 0, null, 0, 8)));
 
         assertThat(html).contains("هنوز حضور و غیابی ثبت نشده است").doesNotContain("<progress");
-        assertThat(html).contains("غایبین امروز");
+        assertThat(html).contains("غایبان امروز");
     }
 
     @Test
     void aNonSchoolDayShowsNoFigure() {
         String html = render(List.of(), List.of(row(false, 0, null, 0, 8)));
 
-        assertThat(html).contains("امروز روز درسیِ مدرسه نیست").doesNotContain("<progress");
+        assertThat(html).contains("امروز طبق تقویم مدرسه تعطیل است").doesNotContain("<progress");
     }
 
     @Test
     void usersWithoutAnAttendanceRowGetNoBox() {
         // غیرمدیر یا مدرسه‌ای که ماژول حضور و غیاب را ندارد: ردیفی ساخته نمی‌شود
-        assertThat(render(List.of(), List.of())).doesNotContain("حضور و غیاب امروز").doesNotContain("غایبین امروز");
+        assertThat(render(List.of(), List.of())).doesNotContain("حضور و غیاب امروز").doesNotContain("غایبان امروز");
     }
 
     @Test

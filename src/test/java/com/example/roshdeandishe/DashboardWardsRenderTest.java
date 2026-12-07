@@ -62,15 +62,15 @@ class DashboardWardsRenderTest {
     @Test
     void financeStateIsOverdueOpenSettledOrNoInvoices() {
         String overdue = render(true, List.of(ward("الف", 4, 2, 1)));
-        assertThat(overdue).contains("tag is-danger").contains("فاکتور دیرکرد");
+        assertThat(overdue).contains("tag is-danger").contains("فاکتور با سررسید گذشته");
         assertThat(overdue).contains("Calendar.digits('2')");
 
         String open = render(true, List.of(ward("الف", 3, 0, 2)));
         assertThat(open).contains("tag is-warning").contains("فاکتور در انتظار پرداخت");
-        assertThat(open).contains("Calendar.digits('2')").doesNotContain("فاکتور دیرکرد");
+        assertThat(open).contains("Calendar.digits('2')").doesNotContain("فاکتور با سررسید گذشته");
 
         String settled = render(true, List.of(ward("الف", 3, 0, 0)));
-        assertThat(settled).contains("tag is-success").contains("همه‌ی فاکتورها تسویه‌شده");
+        assertThat(settled).contains("tag is-success").contains("همهٔ فاکتورها تسویه شده‌اند");
 
         String none = render(true, List.of(ward("الف", 0, 0, 0)));
         assertThat(none).contains("فاکتوری صادر نشده").doesNotContain("tag is-danger");
@@ -80,8 +80,8 @@ class DashboardWardsRenderTest {
     void aParentWithoutLinkedWardsIsToldToAskTheSchool() {
         String html = render(true, List.of());
 
-        assertThat(html).contains("هنوز فرزندی به حساب شما متصل نشده است.");
-        assertThat(html).contains("از مدیر مدرسه بخواهید فرزندتان را به این حساب");
+        assertThat(html).contains("هنوز فرزندی در حساب شما ثبت نشده است.");
+        assertThat(html).contains("از مدیر مدرسه بخواهید شما را به‌عنوان والد فرزندتان ثبت کند");
         assertThat(html).doesNotContain("app-ward");
     }
 
@@ -131,7 +131,7 @@ class DashboardWardsRenderTest {
         }
         for (Case c : List.of(
                 new Case(com.example.roshdeandishe.studentview.TodayAttendance.PRESENT, "حاضر"),
-                new Case(com.example.roshdeandishe.studentview.TodayAttendance.LATE, "دیر آمده"),
+                new Case(com.example.roshdeandishe.studentview.TodayAttendance.LATE, "با تأخیر"),
                 new Case(com.example.roshdeandishe.studentview.TodayAttendance.ABSENT, "غایب"),
                 new Case(com.example.roshdeandishe.studentview.TodayAttendance.ABSENT_EXCUSED, "غایب (موجه)"),
                 new Case(com.example.roshdeandishe.studentview.TodayAttendance.PENDING, "هنوز ثبت نشده"),

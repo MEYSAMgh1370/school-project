@@ -66,7 +66,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         typeLabel(question) {
-            return question.type === 'ESSAY' ? 'تشریحی' : 'تستی';
+            return question.type === 'ESSAY' ? 'تشریحی' : 'چهارگزینه‌ای';
         },
 
         roleLabel(role) {
@@ -171,14 +171,14 @@ document.addEventListener('alpine:init', () => {
             const errors = {};
             const score = Digits.toAscii(f.suggestedScore || '').trim();
             if (f.contentMode === 'TEXT' && !f.text.trim()) {
-                errors.text = 'متن سؤال را بنویسید.';
+                errors.text = 'متن سؤال را وارد کنید.';
             }
             if (f.type === 'MULTIPLE_CHOICE' && f.contentMode === 'TEXT'
                 && f.choices.some(choice => !String(choice || '').trim())) {
-                errors.choices = 'هر چهار گزینه را بنویسید.';
+                errors.choices = 'متن هر چهار گزینه را وارد کنید.';
             }
             if (score && !/^[0-9]+$/.test(score)) {
-                errors.suggestedScore = 'نمره را با عدد صحیح بنویسید.';
+                errors.suggestedScore = 'نمره را به‌صورت عدد صحیح وارد کنید.';
             }
             f.errors = errors;
             f.error = Object.keys(errors).length ? 'سؤال ذخیره نشد؛ فیلدهای مشخص‌شده را اصلاح کنید.' : '';

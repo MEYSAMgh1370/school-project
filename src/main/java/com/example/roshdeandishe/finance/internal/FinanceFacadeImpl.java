@@ -143,7 +143,7 @@ class FinanceFacadeImpl implements FinanceFacade {
     public void setTuitionFee(Long schoolId, String academicYear, BigDecimal amount) {
         if (amount == null || amount.signum() <= 0) {
             throw new FinanceException(new FinanceError.InvalidTuitionFee(
-                    "مبلغ شهریه باید یک عدد مثبت باشد."
+                    "مبلغ شهریه باید بیشتر از صفر باشد."
             ));
         }
         String year = resolveYear(schoolId, academicYear);
@@ -198,10 +198,10 @@ class FinanceFacadeImpl implements FinanceFacade {
             throw new FinanceException(new FinanceError.InvalidFilter("بازه یا وضعیت بدهی نامعتبر است."));
         }
         if (query.page() < 0) {
-            throw new FinanceException(new FinanceError.InvalidFilter("شماره‌ی صفحه نباید منفی باشد."));
+            throw new FinanceException(new FinanceError.InvalidFilter("شمارهٔ صفحه نباید منفی باشد."));
         }
         if (query.size() < 1 || query.size() > 100) {
-            throw new FinanceException(new FinanceError.InvalidFilter("اندازه‌ی صفحه باید بین ۱ تا ۱۰۰ باشد."));
+            throw new FinanceException(new FinanceError.InvalidFilter("تعداد موارد در هر صفحه باید بین ۱ تا ۱۰۰ باشد."));
         }
         // یک query برای فاکتورهای مدرسه؛ بقیه در حافظه (وضعیت/تخفیفِ در اثر همان toInvoiceInfos است)
         List<InvoiceInfo> invoices = toInvoiceInfos(schoolId, invoiceRepository.findBySchoolIdOrderByIssuedAtDesc(schoolId));
@@ -402,12 +402,12 @@ class FinanceFacadeImpl implements FinanceFacade {
                                      PaymentMethod method, String note) {
         if (amount == null || amount.signum() <= 0) {
             throw new FinanceException(new FinanceError.InvalidPaymentAmount(
-                    "مبلغ پرداخت باید یک عدد مثبت باشد."
+                    "مبلغ پرداخت باید بیشتر از صفر باشد."
             ));
         }
         if (method == null) {
             throw new FinanceException(new FinanceError.InvalidPaymentAmount(
-                    "روش پرداخت الزامی است."
+                    "روش پرداخت را انتخاب کنید."
             ));
         }
 
@@ -459,7 +459,7 @@ class FinanceFacadeImpl implements FinanceFacade {
                                       LocalDate deadline) {
         if (amount == null || amount.signum() <= 0) {
             throw new FinanceException(new FinanceError.InvalidDiscount(
-                    "مبلغ تخفیف باید یک عدد مثبت باشد."
+                    "مبلغ تخفیف باید بیشتر از صفر باشد."
             ));
         }
         String trimmedReason = reason == null || reason.isBlank() ? null : reason.trim();
@@ -471,7 +471,7 @@ class FinanceFacadeImpl implements FinanceFacade {
         BigDecimal discount = amount.setScale(2, RoundingMode.HALF_UP);
         if (discount.signum() <= 0) {
             throw new FinanceException(new FinanceError.InvalidDiscount(
-                    "مبلغ تخفیف باید یک عدد مثبت باشد."
+                    "مبلغ تخفیف باید بیشتر از صفر باشد."
             ));
         }
 
@@ -479,7 +479,7 @@ class FinanceFacadeImpl implements FinanceFacade {
         lapseExpiredDiscounts(invoice, "discount");
         if (deadline != null && deadline.isBefore(today(schoolId))) {
             throw new FinanceException(new FinanceError.InvalidDiscount(
-                    "مهلتِ تخفیف نباید پیش از امروز باشد."
+                    "مهلت تخفیف نباید پیش از امروز باشد."
             ));
         }
 
@@ -588,7 +588,7 @@ class FinanceFacadeImpl implements FinanceFacade {
         lapseExpiredDiscounts(invoice, "installments");
         requireInstallmentsEnabled(schoolId);
         if (intervalMonths < 1 || intervalMonths > 12) {
-            throw invalidInstallments("فاصله‌ی اقساط باید بین ۱ تا ۱۲ ماه باشد.");
+            throw invalidInstallments("فاصلهٔ بین اقساط باید بین ۱ تا ۱۲ ماه باشد.");
         }
 
         List<InstallmentEntity> plan = installmentRepository.findByInvoiceIdOrderByDueDateAscSeqAscIdAsc(invoiceId);
@@ -600,18 +600,18 @@ class FinanceFacadeImpl implements FinanceFacade {
         List<InstallmentEntity> fresh = new ArrayList<>();
         if (remaining.signum() <= 0) {
             if (count != 0) {
-                throw invalidInstallments("مانده‌ای برای تقسیم نیست؛ تعداد اقساط باید صفر باشد.");
+                throw invalidInstallments("این فاکتور ماندهٔ قابل پرداخت ندارد. تعداد اقساط را صفر وارد کنید.");
             }
         } else {
             if (count < 1 || count > MAX_INSTALLMENTS) {
                 throw invalidInstallments("تعداد اقساط باید بین ۱ تا " + MAX_INSTALLMENTS + " باشد.");
             }
             if (firstDueDate == null) {
-                throw invalidInstallments("تاریخ سررسید قسط اول الزامی است.");
+                throw invalidInstallments("تاریخ سررسید قسط اول را وارد کنید.");
             }
             List<BigDecimal> shares = split(remaining, count);
             if (shares.get(0).compareTo(MIN_AMOUNT) < 0) {
-                throw invalidInstallments("مانده برای " + count + " قسط کافی نیست؛ هر قسط دست‌کم ۰٫۰۱ لازم دارد.");
+                throw invalidInstallments("ماندهٔ فاکتور برای " + count + " قسط کافی نیست. مبلغ هر قسط باید دست‌کم ۰٫۰۱ باشد.");
             }
             for (int i = 0; i < count; i++) {
                 LocalDate due = i == 0 ? firstDueDate : schoolFacade.addSolarMonths(firstDueDate, i * intervalMonths);
@@ -633,10 +633,10 @@ class FinanceFacadeImpl implements FinanceFacade {
 
         List<InstallmentEntity> plan = installmentRepository.findByInvoiceIdOrderByDueDateAscSeqAscIdAsc(invoiceId);
         if (plan.isEmpty()) {
-            throw invalidInstallments("برای این فاکتور طرح اقساطی ثبت نشده است.");
+            throw invalidInstallments("برای این فاکتور هنوز اقساطی تعریف نشده است.");
         }
         if (items == null) {
-            throw invalidInstallments("فهرست اقساط الزامی است.");
+            throw invalidInstallments("فهرست اقساط پرداخت‌نشده را ارسال کنید.");
         }
         List<InstallmentSnapshot> before = snapshots(plan);
         List<InstallmentEntity> kept = plan.stream().filter(InstallmentEntity::isPaid).toList();
@@ -649,10 +649,10 @@ class FinanceFacadeImpl implements FinanceFacade {
         BigDecimal sum = BigDecimal.ZERO;
         for (InstallmentEdit item : items) {
             if (item == null || item.id() == null || item.amount() == null) {
-                throw invalidInstallments("شناسه و مبلغِ هر قسط الزامی است.");
+                throw invalidInstallments("برای هر قسط، شناسه و مبلغ را ارسال کنید.");
             }
             if (!seen.add(item.id())) {
-                throw invalidInstallments("قسط " + item.id() + " بیش از یک بار آمده است.");
+                throw invalidInstallments("قسط " + item.id() + " بیش از یک بار در فهرست آمده است.");
             }
             if (!unpaidById.containsKey(item.id())) {
                 throw invalidInstallments("قسط " + item.id()
@@ -660,22 +660,22 @@ class FinanceFacadeImpl implements FinanceFacade {
             }
             // سررسیدِ خالی فقط برای قسطی که همین حالا هم بدون سررسید است؛ تاریخِ موجود را نمی‌شود پاک کرد
             if (item.dueDate() == null && unpaidById.get(item.id()).getDueDate() != null) {
-                throw invalidInstallments("سررسیدِ قسط " + item.id() + " را نمی‌توان خالی کرد.");
+                throw invalidInstallments("تاریخ سررسید قسط " + item.id() + " را وارد کنید.");
             }
             BigDecimal amount;
             try {
                 amount = item.amount().setScale(2, RoundingMode.UNNECESSARY);
             } catch (ArithmeticException e) {
-                throw invalidInstallments("مبلغ قسط حداکثر دو رقم اعشار دارد.");
+                throw invalidInstallments("مبلغ قسط می‌تواند حداکثر دو رقم اعشار داشته باشد.");
             }
             if (amount.signum() <= 0) {
-                throw invalidInstallments("مبلغ هر قسط باید مثبت باشد.");
+                throw invalidInstallments("مبلغ هر قسط باید بیشتر از صفر باشد.");
             }
             newAmounts.put(item.id(), amount);
             sum = sum.add(amount);
         }
         if (seen.size() != unpaid.size()) {
-            throw invalidInstallments("فهرست باید همه‌ی اقساط پرداخت‌نشده‌ی فاکتور را شامل شود.");
+            throw invalidInstallments("فهرست همهٔ اقساط پرداخت‌نشدهٔ این فاکتور را ارسال کنید.");
         }
         BigDecimal expected = payable(invoice).subtract(sumAmounts(kept));
         if (sum.compareTo(expected) != 0) {
@@ -734,13 +734,13 @@ class FinanceFacadeImpl implements FinanceFacade {
         boolean legacyFee = tuitionFeeRepository.findBySchoolIdAndAcademicYearIsNull(schoolId).isPresent();
         if (legacyFee && tuitionFeeRepository.findBySchoolIdAndAcademicYear(schoolId, year).isPresent()) {
             throw new FinanceException(new FinanceError.AttributionConflict(year,
-                    "سال «" + year + "» از قبل شهریه‌ی خودش را دارد؛ شهریه‌ی بدون سال با آن تداخل می‌کند."));
+                    "برای سال تحصیلی «" + year + "» قبلاً شهریه تعریف شده است و نمی‌توان شهریهٔ بدون سال را به آن نسبت داد."));
         }
         long conflicts = invoiceRepository.countAttributionConflicts(schoolId, year);
         if (conflicts > 0) {
             throw new FinanceException(new FinanceError.AttributionConflict(year,
-                    conflicts + " دانش‌آموز هم فاکتورِ بدون سال و هم فاکتورِ سالِ «" + year
-                            + "» دارند؛ نسبت دادن فاکتورِ تکراری می‌ساخت."));
+                    conflicts + " دانش‌آموز هم فاکتور بدون سال دارند و هم فاکتور سال تحصیلی «" + year
+                            + "». اگر فاکتورهای بدون سال به این سال نسبت داده شوند، فاکتور تکراری می‌شود."));
         }
         try {
             int tuition = tuitionFeeRepository.attributeToYear(schoolId, year);
@@ -750,7 +750,7 @@ class FinanceFacadeImpl implements FinanceFacade {
             // فاکتور/شهریه‌ی همان سال بعد از بررسیِ بالا و هم‌زمان ساخته شد (ثبت‌نام یا صدور): ایندکس‌های یکتای
             // جزئیِ V10 جلوی تکرار را می‌گیرند؛ تراکنش برمی‌گردد و ادمین پاسخِ تداخل می‌گیرد، نه 500
             throw new FinanceException(new FinanceError.AttributionConflict(year,
-                    "هم‌زمان با نسبت دادن، شهریه یا فاکتورِ سالِ «" + year + "» ساخته شد؛ دوباره تلاش کنید."));
+                    "هم‌زمان با ثبت این اطلاعات، شهریه یا فاکتوری برای سال تحصیلی «" + year + "» ثبت شد. دوباره تلاش کنید."));
         }
     }
 
@@ -1200,13 +1200,13 @@ class FinanceFacadeImpl implements FinanceFacade {
     @Transactional(readOnly = true)
     public AuditPage listAuditTrail(Long schoolId, AuditQuery query) {
         if (query.page() < 0) {
-            throw new FinanceException(new FinanceError.InvalidAuditFilter("شماره‌ی صفحه نباید منفی باشد."));
+            throw new FinanceException(new FinanceError.InvalidAuditFilter("شمارهٔ صفحه نباید منفی باشد."));
         }
         if (query.size() < 1 || query.size() > 100) {
-            throw new FinanceException(new FinanceError.InvalidAuditFilter("اندازه‌ی صفحه باید بین ۱ تا ۱۰۰ باشد."));
+            throw new FinanceException(new FinanceError.InvalidAuditFilter("تعداد موارد در هر صفحه باید بین ۱ تا ۱۰۰ باشد."));
         }
         if (query.from() != null && query.to() != null && query.from().isAfter(query.to())) {
-            throw new FinanceException(new FinanceError.InvalidAuditFilter("تاریخِ شروع نباید بعد از تاریخِ پایان باشد."));
+            throw new FinanceException(new FinanceError.InvalidAuditFilter("تاریخ شروع نباید بعد از تاریخ پایان باشد."));
         }
         ZoneId zone = zoneOf(schoolId);
         Instant from = query.from() == null ? AUDIT_MIN : query.from().atStartOfDay(zone).toInstant();

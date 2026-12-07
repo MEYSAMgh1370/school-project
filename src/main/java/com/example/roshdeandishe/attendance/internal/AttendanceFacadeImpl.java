@@ -161,21 +161,21 @@ class AttendanceFacadeImpl implements AttendanceFacade {
     private static List<MarkInput> validateMarks(List<MarkInput> marks) {
         if (marks == null) {
             throw new AttendanceException(new AttendanceError.InvalidMark(
-                    "فهرست مُهرها (marks) الزامی است؛ برای «همه حاضر» فهرست خالی بفرستید."));
+                    "فهرست دانش‌آموزان غایب یا دارای تأخیر را در فیلد marks بفرستید. اگر همه حاضرند، فهرست خالی بفرستید."));
         }
         Set<Long> seen = new HashSet<>();
         List<MarkInput> clean = new ArrayList<>();
         for (MarkInput mark : marks) {
             if (mark == null || mark.studentId() == null) {
-                throw new AttendanceException(new AttendanceError.InvalidMark("شناسه‌ی دانش‌آموز الزامی است."));
+                throw new AttendanceException(new AttendanceError.InvalidMark("شناسهٔ دانش‌آموز را ارسال کنید."));
             }
             if (mark.status() == null) {
                 throw new AttendanceException(new AttendanceError.InvalidMark(
-                        "وضعیتِ دانش‌آموز " + mark.studentId() + " باید ABSENT یا LATE باشد؛ حاضر را نفرستید."));
+                        "وضعیت دانش‌آموز " + mark.studentId() + " باید ABSENT (غایب) یا LATE (با تأخیر) باشد. دانش‌آموزان حاضر را در فهرست نیاورید."));
             }
             if (!seen.add(mark.studentId())) {
                 throw new AttendanceException(new AttendanceError.InvalidMark(
-                        "دانش‌آموز " + mark.studentId() + " بیش از یک‌بار آمده است."));
+                        "دانش‌آموز " + mark.studentId() + " بیش از یک بار در فهرست آمده است."));
             }
             String note = mark.note() == null ? null : mark.note().strip();
             if (note != null && note.isEmpty()) {
@@ -183,7 +183,7 @@ class AttendanceFacadeImpl implements AttendanceFacade {
             }
             if (note != null && note.length() > MAX_NOTE_LENGTH) {
                 throw new AttendanceException(new AttendanceError.InvalidMark(
-                        "یادداشت حداکثر " + MAX_NOTE_LENGTH + " نویسه می‌تواند باشد."));
+                        "یادداشت حضور و غیاب می‌تواند حداکثر " + MAX_NOTE_LENGTH + " نویسه داشته باشد."));
             }
             // «موجه» فقط برای غیبت معنا دارد
             clean.add(new MarkInput(mark.studentId(), mark.status(),
@@ -199,7 +199,7 @@ class AttendanceFacadeImpl implements AttendanceFacade {
         SchoolInfo school = requireSchool(schoolId);
         ClassInfo cls = requireClass(schoolId, classId);
         if (day == null) {
-            throw new AttendanceException(new AttendanceError.InvalidAttendanceDay(null, "روز الزامی است."));
+            throw new AttendanceException(new AttendanceError.InvalidAttendanceDay(null, "تاریخ را مشخص کنید."));
         }
         boolean taken = rollRepository.findByClassIdAndDay(classId, day).isPresent();
         List<MarkEntity> marks = markRepository.findByClassIdAndDay(classId, day);
@@ -577,7 +577,7 @@ class AttendanceFacadeImpl implements AttendanceFacade {
     public ExcuseRow submitExcuse(Long schoolId, Long studentId, LocalDate day, Long submitterUserId, String note) {
         requireSchool(schoolId);
         if (studentId == null) {
-            throw new AttendanceException(new AttendanceError.InvalidExcuse("شناسه‌ی دانش‌آموز الزامی است."));
+            throw new AttendanceException(new AttendanceError.InvalidExcuse("شناسهٔ دانش‌آموز را ارسال کنید."));
         }
         // ولیِ فعالِ همین دانش‌آموز: هم نقشِ فعالِ PARENT و هم لینکِ واقعی
         boolean parent = iamFacade.findActiveRoleCodes(new IamFacade.UserId(submitterUserId), schoolId)
@@ -697,7 +697,7 @@ class AttendanceFacadeImpl implements AttendanceFacade {
         requireSchool(schoolId);
         if (decision != ExcuseStatus.APPROVED && decision != ExcuseStatus.REJECTED) {
             throw new AttendanceException(new AttendanceError.InvalidExcuse(
-                    "تصمیم باید APPROVED یا REJECTED باشد."));
+                    "نتیجهٔ بررسی دلیل غیبت باید APPROVED (تأیید) یا REJECTED (رد) باشد."));
         }
         ExcuseEntity found = excuseRepository.findByIdAndSchoolId(excuseId, schoolId)
                 .orElseThrow(() -> new AttendanceException(new AttendanceError.ExcuseNotFound(excuseId)));
@@ -879,7 +879,7 @@ class AttendanceFacadeImpl implements AttendanceFacade {
 
     private static void requireDay(LocalDate day) {
         if (day == null) {
-            throw new AttendanceException(new AttendanceError.InvalidAttendanceDay(null, "روز الزامی است."));
+            throw new AttendanceException(new AttendanceError.InvalidAttendanceDay(null, "تاریخ را مشخص کنید."));
         }
     }
 

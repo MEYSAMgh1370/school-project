@@ -192,7 +192,7 @@ class ExpenseManagementFlowIntegrationTest {
                         .session(session)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"expenseDate\":\"2026-04-12\",\"amount\":36000000,\"categoryId\":" + categoryId +
-                                ",\"vendorId\":" + vendorId + ",\"paymentMethod\":\"CASH\",\"description\":\"ویرایش‌شده\"}"))
+                                ",\"vendorId\":" + vendorId + ",\"paymentMethod\":\"CASH\",\"description\":\"ویرایش شده\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.amount").value(36000000))
                 .andExpect(jsonPath("$.paymentMethod").value("CASH"));

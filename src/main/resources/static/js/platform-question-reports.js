@@ -38,7 +38,7 @@ document.addEventListener('alpine:init', () => {
             return { blocking: true, message: DENIED };
         }
         if (type.endsWith('invalid-report-transition')) {
-            return { blocking: false, message: 'این گذارِ وضعیت مجاز نیست؛ فهرست به‌روز شد.', stale: true };
+            return { blocking: false, message: 'تغییر وضعیت امکان‌پذیر نبود. فهرست را به‌روز کردیم تا وضعیت فعلی را ببینید.', stale: true };
         }
         const detail = body && (body.detail || body.title);
         return { blocking: false, message: detail || 'خطایی رخ داد. (' + response.status + ')' };

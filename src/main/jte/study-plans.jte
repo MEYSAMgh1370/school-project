@@ -11,7 +11,7 @@
         @template.layout.page-header(title = "برنامه‌های مطالعه")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مدیریت برنامه‌های مطالعه، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مدیریت برنامه‌های مطالعه، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                 @template.layout.course-picker()
@@ -25,14 +25,14 @@
                                 show = "!loading && plans.length === 0",
                                 art = "calendar",
                                 tone = "is-light",
-                                message = @`این مدرسه هنوز برنامه‌ی مطالعه‌ای ندارد. اولین برنامه را از فرم زیر بسازید.`)
+                                message = @`هنوز برنامهٔ مطالعه‌ای ثبت نشده است. از فرم «ساخت برنامهٔ جدید» شروع کنید.`)
 
                             <div class="table-container" x-show="plans.length > 0">
                             <table class="table is-fullwidth is-striped">
                                 <thead>
                                 <tr>
                                     <th scope="col">عنوان</th>
-                                    <th scope="col">تعداد درس وزن‌دهی‌شده</th>
+                                    <th scope="col">تعداد درس وزن‌دهی شده</th>
                                     <th scope="col"><span class="is-sr-only">جزئیات</span></th>
                                 </tr>
                                 </thead>
@@ -59,7 +59,7 @@
                                         <div class="tabs is-toggle is-toggle-rounded is-small">
                                         <ul>
                                             <li :class="{ 'is-active': planDetailTab === 'assignments' }">
-                                                <a href="#" @click.prevent="planDetailTab = 'assignments'">تخصیص به دانش‌آموز</a>
+                                                <a href="#" @click.prevent="planDetailTab = 'assignments'">دانش‌آموزان برنامه</a>
                                             </li>
                                             <li :class="{ 'is-active': planDetailTab === 'weekCourses' }">
                                                 <a href="#" @click.prevent="selectWeekCoursesTab(plan.id)">سرفصل‌های هفتگی</a>
@@ -69,7 +69,7 @@
 
                                     <template x-if="planDetailTab === 'assignments'">
                                         <div>
-                                            <h3 class="title is-6" x-text="'دانش‌آموزان تخصیص‌یافته به: ' + plan.title"></h3>
+                                            <h3 class="title is-6" x-text="'دانش‌آموزان برنامهٔ ' + plan.title"></h3>
                                             <div class="table-container" x-show="assignments.length > 0">
                                             <table class="table is-fullwidth is-narrow">
                                                 <tbody>
@@ -82,7 +82,7 @@
                                             </table>
                                             </div>
                                             <p class="has-text-grey mb-3" x-show="assignments.length === 0">
-                                                هنوز دانش‌آموزی به این برنامه تخصیص داده نشده است.
+                                                هنوز دانش‌آموزی به این برنامه اضافه نشده است.
                                             </p>
                                             <div class="field has-addons">
                                                 <div class="control is-expanded">
@@ -100,7 +100,7 @@
                                                             :disabled="submittingAssignment"
                                                             :class="{ 'is-loading': submittingAssignment }"
                                                             @click="assignStudent(plan.id)">
-                                                        تخصیص
+                                                        افزودن دانش‌آموز
                                                     </button>
                                                 </div>
                                             </div>
@@ -131,12 +131,12 @@
                                             </table>
                                             </div>
                                             <p class="has-text-grey mb-3" x-show="!loadingWeekCourses && weekCourses.length === 0">
-                                                هنوز سرفصل هفتگی‌ای برای این برنامه ثبت نشده است.
+                                                هنوز سرفصل هفتگی برای این برنامه ثبت نشده است.
                                             </p>
 
                                             <div class="field is-grouped is-grouped-multiline">
                                                 <div class="control">
-                                                    <label class="label" for="weekCourseStart">یک روز از هفته‌ی مورد نظر</label>
+                                                    <label class="label" for="weekCourseStart">یک روز از هفتهٔ موردنظر</label>
                                                     <input class="input" dir="ltr" id="weekCourseStart" type="date"
                                                            x-model="weekCourseForm.weekStart">
                                                 </div>
@@ -180,7 +180,7 @@
                             </template>
 
                             <hr>
-                            <h3 class="title is-6">ساخت برنامه‌ی تازه</h3>
+                            <h3 class="title is-6">ساخت برنامهٔ جدید</h3>
                             <form @submit.prevent="createPlan">
                                 <div class="field">
                                     <label class="label" for="planTitle">عنوان برنامه</label>
@@ -230,7 +230,7 @@
                         </div>
 
                         <div class="box">
-                            <h2 class="title is-6">برنامه‌ی زمانی و بازه‌های مطالعه‌ی دانش‌آموز</h2>
+                            <h2 class="title is-6">زمان‌های آزاد و بازه‌های مطالعهٔ دانش‌آموز</h2>
                             <div class="field">
                                 <label class="label" for="studentPicker">دانش‌آموز</label>
                                 <div class="select is-fullwidth">
@@ -245,7 +245,7 @@
 
                             <template x-if="selectedStudentId">
                                 <div>
-                                    <h3 class="title is-6">برنامه‌ی زمانی آزاد هفتگی (پیش‌فرض)</h3>
+                                    <h3 class="title is-6">زمان‌های آزاد هفتگی (پیش‌فرض)</h3>
                                     <template x-for="day in weekdays" :key="day.code">
                                         <div class="field is-grouped is-grouped-multiline mb-2">
                                             <div class="control">
@@ -280,7 +280,7 @@
                                     <div class="field">
                                         <button class="button is-link" type="button"
                                                 :class="{ 'is-loading': savingSchedule }" @click="saveDefaultSchedule">
-                                            ذخیره‌ی برنامه‌ی زمانی
+                                            ذخیرهٔ زمان‌های آزاد
                                         </button>
                                     </div>
 
@@ -289,7 +289,7 @@
                                     <h3 class="title is-6">بازه‌های مطالعه</h3>
                                     <div class="field is-grouped mb-3">
                                         <div class="control">
-                                            <label class="label" for="weekDate">یک روز از هفته‌ی مورد نظر</label>
+                                            <label class="label" for="weekDate">یک روز از هفتهٔ موردنظر</label>
                                             <input class="input" dir="ltr" id="weekDate" type="date" x-model="weekDate" @change="loadWeek">
                                         </div>
                                         <div class="control app-control-align-end">
@@ -300,20 +300,20 @@
                                         <div class="control app-control-align-end">
                                             <button class="button is-danger is-light" type="button"
                                                     :class="{ 'is-loading': clearing }" @click="askClearWeek">
-                                                خالی‌کردن این هفته
+                                                حذف بازه‌های این هفته
                                             </button>
                                         </div>
                                         <div class="control app-control-align-end">
                                             <button class="button" type="button" @click="copyPanelOpen = !copyPanelOpen">
-                                                کپی این هفته برای دانش‌آموزان دیگر
+                                                کپی بازه‌های این هفته برای دانش‌آموزان دیگر
                                             </button>
                                         </div>
                                     </div>
 
                                     <div class="box" x-show="copyPanelOpen" x-cloak>
-                                        <h4 class="title is-6">کپی بازه‌های این هفته به دانش‌آموزان دیگر</h4>
+                                        <h4 class="title is-6">کپی بازه‌های این هفته برای دانش‌آموزان دیگر</h4>
                                         <p class="has-text-grey" x-show="otherStudents().length === 0">
-                                            دانش‌آموز دیگری در این مدرسه برای کپی وجود ندارد.
+                                            دانش‌آموز دیگری در این مدرسه برای دریافت این بازه‌ها وجود ندارد.
                                         </p>
                                         <div class="field is-grouped is-grouped-multiline mb-3">
                                             <template x-for="student in otherStudents()" :key="'copy-target-' + student.studentId">
@@ -357,7 +357,7 @@
 
                                     <div class="sp-legend" x-show="!loadingWeek && intervals.length > 0">
                                         <span class="sp-legend-item"><span class="sp-swatch sp-swatch--pending"></span> در انتظار ثبت</span>
-                                        <span class="sp-legend-item"><span class="sp-swatch sp-swatch--done"></span> مطالعه انجام‌شده</span>
+                                        <span class="sp-legend-item"><span class="sp-swatch sp-swatch--done"></span> مطالعه انجام شده</span>
                                     </div>
 
                                     <div class="box sp-grid-box" x-show="!loadingWeek && intervals.length > 0">
@@ -393,9 +393,9 @@
                                     @template.layout.empty-state(
                                         show = "!loadingWeek && intervals.length === 0",
                                         art = "calendar",
-                                        message = @`برای این هفته هنوز بازه‌ی مطالعه‌ای ثبت نشده است. از «پیشنهاد خودکار» یا فرم زیر استفاده کنید.`)
+                                        message = @`برای این هفته هنوز بازه‌ای ثبت نشده است. از «پیشنهاد خودکار» یا فرم «افزودن بازهٔ مطالعه» استفاده کنید.`)
 
-                                    <h4 class="title is-6">افزودن بازه‌ی مطالعه‌ی دستی</h4>
+                                    <h4 class="title is-6">افزودن بازهٔ مطالعه</h4>
                                     <form @submit.prevent="createInterval">
                                         <div class="field is-grouped is-grouped-multiline">
                                             <div class="control is-expanded">
@@ -441,24 +441,24 @@
         <div class="modal-background" @click="closeConfirm"></div>
         <div class="modal-card">
             <header class="modal-card-head">
-                <p class="modal-card-title" id="studyPlansConfirmTitle">تأیید خالی‌کردن هفته</p>
+                <p class="modal-card-title" id="studyPlansConfirmTitle">حذف بازه‌های این هفته</p>
                 <button class="delete" type="button" aria-label="بستن" @click="closeConfirm"></button>
             </header>
             <section class="modal-card-body">
                 <div class="notification is-danger" role="alert"
                      x-show="confirm && confirm.error"><span class="app-notice">@template.layout.icon(name = "alert", size = 20)<span x-text="confirm ? confirm.error : ''"></span></span></div>
                 <p class="has-text-weight-semibold">
-                    آیا از خالی‌کردن هفته‌ی شروع‌شده از
+                    بازه‌های مطالعهٔ هفتهٔ شروع‌شده در
                     <span x-text="confirm ? confirm.weekLabel : ''"></span>
-                    برای «<span x-text="confirm ? confirm.studentName : ''"></span>» مطمئن هستید؟
+                    برای «<span x-text="confirm ? confirm.studentName : ''"></span>» حذف شود؟
                 </p>
                 <p class="has-text-grey is-size-7">
-                    همه‌ی بازه‌های مطالعه‌ی این دانش‌آموز در آن هفته پاک می‌شود.
+                    همهٔ بازه‌های مطالعهٔ این دانش‌آموز در هفتهٔ انتخاب‌شده حذف می‌شود.
                 </p>
             </section>
             <footer class="modal-card-foot">
                 <button class="button is-danger" type="button" id="studyPlansConfirmClear"
-                        :class="{ 'is-loading': clearing }" @click="clearWeek">خالی‌کردن</button>
+                        :class="{ 'is-loading': clearing }" @click="clearWeek">حذف بازه‌ها</button>
                 <button class="button" type="button" @click="closeConfirm">انصراف</button>
             </footer>
         </div>
@@ -480,13 +480,13 @@
                     <p>
                         وضعیت:
                         <span class="tag" :class="gridBlock && gridBlock.done ? 'is-success' : 'is-light'"
-                              x-text="gridBlock && gridBlock.done ? 'انجام‌شده' : 'انجام‌نشده'"></span>
+                              x-text="gridBlock && gridBlock.done ? 'انجام شده' : 'انجام نشده'"></span>
                     </p>
                 </section>
             </template>
             <template x-if="gridBlock && gridBlockStep === 'confirm-delete'">
                 <section class="modal-card-body">
-                    <p class="has-text-weight-semibold">آیا از حذف این بازه‌ی مطالعه مطمئن هستید؟</p>
+                    <p class="has-text-weight-semibold">این بازهٔ مطالعه حذف شود؟</p>
                     <p class="has-text-grey" x-text="gridBlock ? gridBlock.topicName + ' — ' + gridBlock.timeLabel : ''"></p>
                 </section>
             </template>
@@ -494,7 +494,7 @@
                 <template x-if="gridBlockStep === 'detail'">
                     <div class="app-display-contents">
                         <button class="button is-link" type="button" data-detail-action @click="toggleGridBlockDone">
-                            <span x-text="gridBlock && gridBlock.done ? 'علامت‌گذاری به‌عنوان انجام‌نشده' : 'علامت‌گذاری به‌عنوان انجام‌شده'"></span>
+                            <span x-text="gridBlock && gridBlock.done ? 'علامت‌گذاری به عنوان انجام نشده' : 'علامت‌گذاری به عنوان انجام شده'"></span>
                         </button>
                         <button class="button is-danger is-light" type="button" @click="showGridBlockDeleteConfirmation">حذف</button>
                         <button class="button" type="button" @click="closeGridBlock">بستن</button>

@@ -35,7 +35,7 @@ class PromotionPageRenderTest {
 
         assertThat(html).contains("id=\"promotionPending\"").contains("id=\"promotionGraduates\"")
                 .contains("id=\"promotionRun\"").contains("id=\"promotionRuns\"");
-        assertThat(html).contains("id=\"promotionRunButton\"").contains("اجرای ارتقا")
+        assertThat(html).contains("id=\"promotionRunButton\"").contains("ثبت ارتقا")
                 .contains("id=\"promotionPlaceButton\"");
         assertThat(html).contains("/js/promotion.js").contains("/js/modal-focus.js").contains("/js/calendar.js");
     }
@@ -67,7 +67,7 @@ class PromotionPageRenderTest {
 
         assertThat(html).contains("id=\"promotionNoYear\"").contains("href=\"/settings\"")
                 .contains("id=\"promotionUnattributed\"");
-        assertThat(html).contains("دانش‌آموزی برای ارتقا از این سال نمانده است");
+        assertThat(html).contains("در سال انتخاب‌شده دانش‌آموزی برای ارتقا وجود ندارد.");
     }
 
     @Test

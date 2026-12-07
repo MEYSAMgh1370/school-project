@@ -188,14 +188,14 @@ class TimetableFacadeImpl implements TimetableFacade {
         // ورودیِ ناقص پیش از هر قفل و هر دسترسی به repository رد می‌شود (periodId تهی به findById
         // IllegalArgumentException می‌داد و 500 می‌شد)
         if (periodId == null) {
-            throw new AcademicException(new AcademicError.InvalidTimetableEntry("شناسه‌ی زنگ الزامی است"));
+            throw new AcademicException(new AcademicError.InvalidTimetableEntry("شناسهٔ زنگ را ارسال کنید."));
         }
         if (weekday == null) {
-            throw new AcademicException(new AcademicError.InvalidTimetableEntry("روز هفته الزامی است"));
+            throw new AcademicException(new AcademicError.InvalidTimetableEntry("روز هفته را مشخص کنید."));
         }
         if ((courseId == null) == (activityId == null)) {
             throw new AcademicException(new AcademicError.InvalidTimetableEntry(
-                    "دقیقاً یکی از درس یا فعالیت باید انتخاب شود"));
+                    "فقط یک مورد را انتخاب کنید: درس یا فعالیت."));
         }
         // ترتیبِ قفل‌ها همیشه زنگ ← فعالیت ← خانه است (حذفِ زنگ/فعالیت فقط قفلِ خودش را می‌گیرد)، پس
         // بن‌بست نمی‌شود؛ زنگ بعد از قفل خوانده می‌شود تا حذفِ هم‌زمان دیده شود
@@ -257,12 +257,12 @@ class TimetableFacadeImpl implements TimetableFacade {
     @Transactional
     public void clearEntry(Long schoolId, Long classId, Long periodId, TimetableDay weekday) {
         if (periodId == null) {
-            throw new AcademicException(new AcademicError.InvalidTimetableEntry("شناسه‌ی زنگ الزامی است"));
+            throw new AcademicException(new AcademicError.InvalidTimetableEntry("شناسهٔ زنگ را ارسال کنید."));
         }
         requireClassInSchool(schoolId, classId);
         requirePeriodInSchool(schoolId, periodId);
         if (weekday == null) {
-            throw new AcademicException(new AcademicError.InvalidTimetableEntry("روز هفته الزامی است"));
+            throw new AcademicException(new AcademicError.InvalidTimetableEntry("روز هفته را مشخص کنید."));
         }
         requireSchoolDay(schoolId, weekday);
         // همان قفلِ setEntry، تا پاک‌کردن و ویرایشِ هم‌زمانِ یک خانه سریالی شوند
@@ -375,13 +375,13 @@ class TimetableFacadeImpl implements TimetableFacade {
         String clean = label == null ? "" : label.strip();
         if (clean.isEmpty() || clean.length() > MAX_LABEL_LENGTH) {
             throw new AcademicException(new AcademicError.InvalidPeriod(
-                    "برچسب زنگ الزامی است و حداکثر " + MAX_LABEL_LENGTH + " نویسه"));
+                    "نام زنگ را وارد کنید. نام می‌تواند حداکثر " + MAX_LABEL_LENGTH + " نویسه داشته باشد."));
         }
         if (startTime == null || endTime == null) {
-            throw new AcademicException(new AcademicError.InvalidPeriod("ساعت شروع و پایان الزامی است"));
+            throw new AcademicException(new AcademicError.InvalidPeriod("ساعت شروع و پایان زنگ را وارد کنید."));
         }
         if (!endTime.isAfter(startTime)) {
-            throw new AcademicException(new AcademicError.InvalidPeriod("ساعت پایان باید بعد از شروع باشد"));
+            throw new AcademicException(new AcademicError.InvalidPeriod("ساعت پایان زنگ باید بعد از ساعت شروع باشد."));
         }
         return clean;
     }
@@ -436,7 +436,7 @@ class TimetableFacadeImpl implements TimetableFacade {
                 .orElseThrow(() -> new IllegalStateException("school not found: " + schoolId));
         if (!week.schoolDays().contains(weekday.dayOfWeek())) {
             throw new AcademicException(new AcademicError.InvalidTimetableEntry(
-                    "روز " + weekday.name() + " روز درسی این مدرسه نیست"));
+                    "روز " + weekday.name() + " روز درسی این مدرسه نیست."));
         }
     }
 
@@ -456,7 +456,7 @@ class TimetableFacadeImpl implements TimetableFacade {
         String clean = name == null ? "" : name.strip();
         if (clean.isEmpty() || clean.length() > MAX_NAME_LENGTH) {
             throw new AcademicException(new AcademicError.InvalidTimetableEntry(
-                    "نام فعالیت الزامی است و حداکثر " + MAX_NAME_LENGTH + " نویسه"));
+                    "نام فعالیت را وارد کنید. نام می‌تواند حداکثر " + MAX_NAME_LENGTH + " نویسه داشته باشد."));
         }
         return clean;
     }

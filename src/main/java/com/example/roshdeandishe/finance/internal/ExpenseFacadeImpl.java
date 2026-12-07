@@ -71,7 +71,7 @@ class ExpenseFacadeImpl implements ExpenseFacade {
     @Override
     @Transactional
     public CategoryInfo createCategory(Long schoolId, String name) {
-        String trimmed = requireNonBlank(name, "نام دسته الزامی است.");
+        String trimmed = requireNonBlank(name, "نام دستهٔ هزینه را وارد کنید.");
         return toCategoryInfo(categoryRepository.save(new ExpenseCategoryEntity(schoolId, trimmed)));
     }
 
@@ -80,7 +80,7 @@ class ExpenseFacadeImpl implements ExpenseFacade {
     public CategoryInfo updateCategory(Long schoolId, Long categoryId, String name, Boolean active) {
         ExpenseCategoryEntity category = requireCategory(schoolId, categoryId);
         if (name != null) {
-            category.setName(requireNonBlank(name, "نام دسته الزامی است."));
+            category.setName(requireNonBlank(name, "نام دستهٔ هزینه را وارد کنید."));
         }
         if (active != null) {
             category.setActive(active);
@@ -112,7 +112,7 @@ class ExpenseFacadeImpl implements ExpenseFacade {
     @Transactional
     public VendorInfo createVendor(Long schoolId, String name, String phone, String nationalId,
                                    String economicCode, String address) {
-        String trimmed = requireNonBlank(name, "نام طرف حساب الزامی است.");
+        String trimmed = requireNonBlank(name, "نام طرف حساب را وارد کنید.");
         return toVendorInfo(vendorRepository.save(
                 new VendorEntity(schoolId, trimmed, phone, nationalId, economicCode, address)));
     }
@@ -123,7 +123,7 @@ class ExpenseFacadeImpl implements ExpenseFacade {
                                    String nationalId, String economicCode, String address, Boolean active) {
         VendorEntity vendor = requireVendor(schoolId, vendorId);
         if (name != null) {
-            vendor.setName(requireNonBlank(name, "نام طرف حساب الزامی است."));
+            vendor.setName(requireNonBlank(name, "نام طرف حساب را وارد کنید."));
         }
         if (phone != null) vendor.setPhone(phone);
         if (nationalId != null) vendor.setNationalId(nationalId);
@@ -262,7 +262,7 @@ class ExpenseFacadeImpl implements ExpenseFacade {
             throw new FinanceException(new FinanceError.InvalidAttachment(
                     "حجم فایل نباید از " + (MAX_ATTACHMENT_BYTES / (1024 * 1024)) + " مگابایت بیشتر باشد."));
         }
-        String trimmedName = requireNonBlank(fileName, "نام فایل الزامی است.");
+        String trimmedName = requireNonBlank(fileName, "نام فایل پیوست را مشخص کنید.");
 
         ExpenseAttachmentEntity attachment = attachmentRepository.save(new ExpenseAttachmentEntity(
                 schoolId, expenseId, trimmedName, contentType, content.length, currentActorOrNull(), Instant.now()
@@ -346,13 +346,13 @@ class ExpenseFacadeImpl implements ExpenseFacade {
 
     private void validateExpenseFields(LocalDate expenseDate, BigDecimal amount, PaymentMethod paymentMethod) {
         if (expenseDate == null) {
-            throw new FinanceException(new FinanceError.InvalidExpense("تاریخ هزینه الزامی است."));
+            throw new FinanceException(new FinanceError.InvalidExpense("تاریخ هزینه را وارد کنید."));
         }
         if (amount == null || amount.signum() <= 0) {
-            throw new FinanceException(new FinanceError.InvalidExpense("مبلغ هزینه باید یک عدد مثبت باشد."));
+            throw new FinanceException(new FinanceError.InvalidExpense("مبلغ هزینه باید بیشتر از صفر باشد."));
         }
         if (paymentMethod == null) {
-            throw new FinanceException(new FinanceError.InvalidExpense("روش پرداخت الزامی است."));
+            throw new FinanceException(new FinanceError.InvalidExpense("روش پرداخت را انتخاب کنید."));
         }
     }
 

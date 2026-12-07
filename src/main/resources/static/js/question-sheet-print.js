@@ -19,7 +19,7 @@ document.addEventListener('alpine:init', () => {
         async init() {
             const schoolId = QbApi.schoolId();
             if (!schoolId) {
-                this.error = 'مدرسه‌ای انتخاب نشده است؛ از برگه‌های سؤال دوباره وارد شوید.';
+                this.error = 'مدرسه‌ای انتخاب نشده است. برگه را دوباره از صفحهٔ «برگه‌های سؤال» باز کنید.';
                 return;
             }
             const holder = document.querySelector('[data-school-id="' + schoolId + '"]');

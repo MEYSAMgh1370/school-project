@@ -79,10 +79,10 @@ class ExamFacadeImpl implements ExamFacade {
     public ExamId createCollectiveExam(Long schoolId, String title, LocalDateTime start, LocalDateTime end,
                                        int durationMinutes) {
         if (title == null || title.isBlank()) {
-            throw new ExamException(new ExamError.InvalidExam("عنوان آزمون نمی‌تواند خالی باشد."));
+            throw new ExamException(new ExamError.InvalidExam("عنوان آزمون را وارد کنید."));
         }
         if (start == null || end == null) {
-            throw new ExamException(new ExamError.InvalidExam("زمان شروع و پایان الزامی است."));
+            throw new ExamException(new ExamError.InvalidExam("زمان شروع و پایان آزمون را مشخص کنید."));
         }
         if (!end.isAfter(start)) {
             throw new ExamException(new ExamError.InvalidExam("زمان پایان باید بعد از زمان شروع باشد."));
@@ -92,7 +92,7 @@ class ExamFacadeImpl implements ExamFacade {
         }
         if (java.time.Duration.between(start, end).toMinutes() < durationMinutes) {
             throw new ExamException(new ExamError.InvalidExam(
-                    "بازه‌ی شروع تا پایان باید حداقل به اندازه‌ی مدت آزمون باشد."));
+                    "فاصلهٔ زمان شروع تا پایان باید دست‌کم به‌اندازهٔ مدت آزمون باشد."));
         }
         ExamEntity exam = examRepository.save(new ExamEntity(schoolId, ExamType.COLLECTIVE, title.trim(),
                 currentActorOrNull(), null, start, end, durationMinutes, null));
@@ -141,7 +141,7 @@ class ExamFacadeImpl implements ExamFacade {
         requireTopicInSchool(schoolId, topicId);
         requireNoDuplicateSection(examId, topicId);
         if (questionIds == null || questionIds.isEmpty()) {
-            throw new ExamException(new ExamError.InvalidExam("بخش باید دست‌کم یک سؤال داشته باشد."));
+            throw new ExamException(new ExamError.InvalidExam("برای این بخش دست‌کم یک سؤال انتخاب کنید."));
         }
         Set<Long> schoolQuestionIds = questionMap(schoolId).keySet();
         for (Long questionId : questionIds) {
@@ -191,7 +191,7 @@ class ExamFacadeImpl implements ExamFacade {
             ExamEntity existingExam = existing.get();
             if (attemptRepository.findByExamIdAndStudentId(existingExam.getId(), studentId).isPresent()) {
                 throw new ExamException(new ExamError.InvalidExam(
-                        "این آزمون قبلاً شروع شده و دیگر قابل بازتولید نیست."));
+                        "آزمون شروع شده است و دیگر نمی‌توان سؤال‌های آن را دوباره ساخت."));
             }
             deleteExamCascade(existingExam);
         }
@@ -339,7 +339,7 @@ class ExamFacadeImpl implements ExamFacade {
             return;
         }
         if (choice < 1 || choice > 4) {
-            throw new ExamException(new ExamError.InvalidSubmission("پاسخ باید بین ۱ تا ۴ باشد."));
+            throw new ExamException(new ExamError.InvalidSubmission("شمارهٔ گزینهٔ پاسخ باید بین ۱ تا ۴ باشد."));
         }
         SubmitEntity submit = submitRepository
                 .findBySectionQuestionIdAndStudentId(sectionQuestion.getId(), data.studentId())
@@ -485,14 +485,14 @@ class ExamFacadeImpl implements ExamFacade {
                         .contains("STUDENT"))
                 .orElse(false);
         if (!activeMember) {
-            throw new ExamException(new ExamError.InvalidExamToken("توکن جلسه‌ی آزمون نامعتبر یا منقضی شده است."));
+            throw new ExamException(new ExamError.InvalidExamToken("شناسهٔ ورود به جلسهٔ آزمون نامعتبر است یا اعتبار آن تمام شده است."));
         }
         return exam;
     }
 
     private ExamEntity requireExamById(Long examId) {
         return examRepository.findById(examId)
-                .orElseThrow(() -> new ExamException(new ExamError.InvalidExamToken("آزمون این توکن یافت نشد.")));
+                .orElseThrow(() -> new ExamException(new ExamError.InvalidExamToken("آزمون مربوط به این جلسه یافت نشد.")));
     }
 
     private SectionEntity requireSectionInExam(Long examId, Long sectionId) {
@@ -535,7 +535,7 @@ class ExamFacadeImpl implements ExamFacade {
     private ExamTokenService.TokenData requireToken(String token) {
         return tokenService.decode(token)
                 .orElseThrow(() -> new ExamException(
-                        new ExamError.InvalidExamToken("توکن جلسه‌ی آزمون نامعتبر یا منقضی شده است.")));
+                        new ExamError.InvalidExamToken("شناسهٔ ورود به جلسهٔ آزمون نامعتبر است یا اعتبار آن تمام شده است.")));
     }
 
     /** روز شروع هفته را SchoolFacade مالکی می‌کند (W9)؛ این ماژول آن را ثابت نمی‌کند. */

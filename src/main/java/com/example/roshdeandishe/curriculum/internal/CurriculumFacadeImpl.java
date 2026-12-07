@@ -62,7 +62,7 @@ class CurriculumFacadeImpl implements CurriculumFacade {
     @Transactional
     public TopicId createTopic(Long schoolId, Long parentId, String name, Integer sortOrder) {
         if (name == null || name.isBlank()) {
-            throw new CurriculumException(new CurriculumError.InvalidTopic("نام سرفصل نمی‌تواند خالی باشد."));
+            throw new CurriculumException(new CurriculumError.InvalidTopic("نام سرفصل را وارد کنید."));
         }
         if (parentId != null) {
             requireTopicInSchool(schoolId, parentId);
@@ -81,7 +81,7 @@ class CurriculumFacadeImpl implements CurriculumFacade {
             throw new CurriculumException(new CurriculumError.InvalidTopic("کد منبع سرفصل باید بین ۱ تا ۳۲ نویسه باشد."));
         }
         if (name == null || name.isBlank()) {
-            throw new CurriculumException(new CurriculumError.InvalidTopic("نام سرفصل نمی‌تواند خالی باشد."));
+            throw new CurriculumException(new CurriculumError.InvalidTopic("نام سرفصل را وارد کنید."));
         }
         String code = sourceCode.strip();
         TopicEntity existing = topicRepository.findBySourceCodeAndSchoolIdIsNull(code).orElse(null);
@@ -112,18 +112,18 @@ class CurriculumFacadeImpl implements CurriculumFacade {
             throw new CurriculumException(new CurriculumError.InvalidQuestion("کد منبع سؤال باید بین ۱ تا ۶۴ نویسه باشد."));
         }
         if (text == null || text.isBlank()) {
-            throw new CurriculumException(new CurriculumError.InvalidQuestion("متن سؤال نمی‌تواند خالی باشد."));
+            throw new CurriculumException(new CurriculumError.InvalidQuestion("متن سؤال را وارد کنید."));
         }
         if (choices == null || choices.size() != 4 || choices.stream().anyMatch(c -> c == null || c.isBlank())) {
-            throw new CurriculumException(new CurriculumError.InvalidQuestion("هر سؤال باید چهار گزینه‌ی غیرخالی داشته باشد."));
+            throw new CurriculumException(new CurriculumError.InvalidQuestion("متن هر چهار گزینهٔ سؤال را وارد کنید."));
         }
         if (correctChoice < 1 || correctChoice > 4) {
-            throw new CurriculumException(new CurriculumError.InvalidQuestion("گزینه‌ی درست باید ۱ تا ۴ باشد."));
+            throw new CurriculumException(new CurriculumError.InvalidQuestion("شمارهٔ گزینهٔ درست باید بین ۱ تا ۴ باشد."));
         }
         String topicCode = topicSourceCode == null ? "" : topicSourceCode.strip();
         TopicEntity topic = topicRepository.findBySourceCodeAndSchoolIdIsNull(topicCode)
                 .orElseThrow(() -> new CurriculumException(new CurriculumError.InvalidQuestion(
-                        "سرفصل «" + topicCode + "» پلتفرمی نیست.")));
+                        "سرفصل «" + topicCode + "» در فهرست سرفصل‌های عمومی سامانه نیست.")));
 
         String code = sourceCode.strip();
         QuestionEntity existing = questionRepository.findBySourceCodeAndSchoolIdIsNull(code).orElse(null);
@@ -149,7 +149,7 @@ class CurriculumFacadeImpl implements CurriculumFacade {
         while (cursor != null && guard++ < 1000) {
             if (cursor.getId().equals(topic.getId())) {
                 throw new CurriculumException(new CurriculumError.InvalidTopic(
-                        "سرفصل نمی‌تواند والدِ خودش یا یکی از نوادگانش باشد."));
+                        "نمی‌توانید این سرفصل یا یکی از زیرسرفصل‌های آن را به‌عنوان سرفصل بالادست انتخاب کنید."));
             }
             cursor = cursor.getParentId() == null ? null : topicRepository.findById(cursor.getParentId()).orElse(null);
         }
@@ -202,17 +202,17 @@ class CurriculumFacadeImpl implements CurriculumFacade {
     @Transactional
     public QuestionId createQuestion(Long schoolId, NewQuestion question) {
         if (question.topicId() == null) {
-            throw new CurriculumException(new CurriculumError.InvalidQuestion("سؤال باید به یک سرفصل متصل باشد."));
+            throw new CurriculumException(new CurriculumError.InvalidQuestion("برای سؤال یک سرفصل انتخاب کنید."));
         }
         requireTopicInSchool(schoolId, question.topicId());
-        requireNonBlank(question.text(), "متن سؤال نمی‌تواند خالی باشد.");
-        requireNonBlank(question.choice1(), "هر چهار گزینه باید پر باشند.");
-        requireNonBlank(question.choice2(), "هر چهار گزینه باید پر باشند.");
-        requireNonBlank(question.choice3(), "هر چهار گزینه باید پر باشند.");
-        requireNonBlank(question.choice4(), "هر چهار گزینه باید پر باشند.");
+        requireNonBlank(question.text(), "متن سؤال را وارد کنید.");
+        requireNonBlank(question.choice1(), "متن هر چهار گزینهٔ سؤال را وارد کنید.");
+        requireNonBlank(question.choice2(), "متن هر چهار گزینهٔ سؤال را وارد کنید.");
+        requireNonBlank(question.choice3(), "متن هر چهار گزینهٔ سؤال را وارد کنید.");
+        requireNonBlank(question.choice4(), "متن هر چهار گزینهٔ سؤال را وارد کنید.");
         if (question.correctChoice() < 1 || question.correctChoice() > 4) {
             throw new CurriculumException(
-                    new CurriculumError.InvalidQuestion("گزینه‌ی درست باید عددی بین ۱ تا ۴ باشد.")
+                    new CurriculumError.InvalidQuestion("شمارهٔ گزینهٔ درست باید بین ۱ تا ۴ باشد.")
             );
         }
 

@@ -147,10 +147,10 @@ document.addEventListener('alpine:init', () => {
                 const body = await response.json();
                 const type = body.type || '';
                 if (type.endsWith('module-not-entitled')) {
-                    return { blocking: true, message: 'این مدرسه ماژول سرفصل‌ها و بانک سؤال را نخریده است. برای فعال‌سازی با پشتیبانی تماس بگیرید.' };
+                    return { blocking: true, message: 'بخش سرفصل‌ها و بانک سؤال برای این مدرسه فعال نیست. برای فعال‌سازی با پشتیبانی تماس بگیرید.' };
                 }
                 if (type.endsWith('permission-denied')) {
-                    return { blocking: true, message: 'نقش انتخاب‌شده‌ی شما اجازه‌ی دسترسی به این بخش را ندارد.' };
+                    return { blocking: true, message: 'با نقش فعلی به این بخش دسترسی ندارید.' };
                 }
                 return { blocking: false, message: body.detail || body.title || 'خطایی رخ داد.' };
             } catch (e) {

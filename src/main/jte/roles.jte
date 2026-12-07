@@ -9,10 +9,10 @@
     <div class="container">
         @template.layout.page-header(
             title = "نقش‌ها و دسترسی‌ها",
-            subtitle = "نقش‌های سیستمی ثابت‌اند؛ می‌توانید نقش سفارشیِ تازه با ترکیبی از دسترسی‌های موجود بسازید.")
+            subtitle = "نقش‌های پیش‌فرض قابل تغییر نیستند. برای ساخت نقش سفارشی، دسترسی‌های آن را انتخاب کنید.")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مدیریت نقش‌ها، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مدیریت نقش‌ها، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
                 <template x-if="!blocked">
                     <div>

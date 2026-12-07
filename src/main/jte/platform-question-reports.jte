@@ -17,7 +17,7 @@
     <div class="container">
         @template.layout.page-header(
             title = "گزارش‌های سؤال پلتفرم",
-            subtitle = "مشکل‌هایی که مدرسه‌ها در سؤال‌های پلتفرم گزارش کرده‌اند. اصلاحِ خودِ سؤال جداگانه انجام می‌شود؛ گزارش سؤال را تغییر نمی‌دهد.")
+            subtitle = "گزارش مدرسه‌ها دربارهٔ مشکلات سؤال‌های بانک سؤال. برای اصلاح سؤال، آن را جداگانه ویرایش کنید.")
 
         <%-- ناحیه‌ی مشترکِ خطا و پیام موفقیت --%>
         <div class="notification is-danger" role="alert" x-cloak x-show="error"><span class="app-notice">@template.layout.icon(name = "alert", size = 20)<span x-text="error"></span></span></div>
@@ -56,7 +56,7 @@
         @template.layout.empty-state(
             show = "loaded && !loading && items.length === 0",
             art = "list",
-            message = @`هنوز هیچ مدرسه‌ای مشکلی در سؤال‌های پلتفرم گزارش نکرده است. هر گزارش تازه اینجا در صف می‌آید تا بررسی و پیگیری شود.`)
+            message = @`هنوز هیچ مدرسه‌ای مشکلی در سؤال‌های بانک گزارش نکرده است.`)
 
         <p class="has-text-grey" x-cloak x-show="loaded && items.length > 0 && filtered().length === 0">گزارشی با این جست‌وجو پیدا نشد.</p>
 
@@ -133,7 +133,7 @@
                                           x-model="edit.note"></textarea>
                             </div>
                             <p class="help" x-text="noteCount()"></p>
-                            <p class="help">اصلاحِ خودِ سؤال جداگانه انجام می‌شود: اول سؤال را ویرایش کنید، بعد گزارش را «رفع شد» کنید. ثبتِ وضعیت سؤال را تغییر نمی‌دهد.</p>
+                            <p class="help">ابتدا سؤال را جداگانه اصلاح کنید، سپس وضعیت گزارش را به «رفع شد» تغییر دهید.</p>
                         </div>
                     </section>
                     <footer class="modal-card-foot">

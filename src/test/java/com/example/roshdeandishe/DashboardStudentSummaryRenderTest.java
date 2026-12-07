@@ -47,7 +47,7 @@ class DashboardStudentSummaryRenderTest {
 
         assertThat(html).contains("id=\"dashboardStudentSummary\"", "خلاصه‌ی من", "ریاضی", "نوبت اول",
                 "Calendar.digits('18.5')", "آزمون هفتگی", "۱۴ مهر ۱۴۰۵", "href=\"/my-grades\">همه‌ی نمره‌ها</a>");
-        assertThat(html).contains("Calendar.digits('2')", "روز غایب", "موجه", "دیرآمدن");
+        assertThat(html).contains("Calendar.digits('2')", "روز غیبت", "موجه", "تأخیر");
         assertThat(html).doesNotContain("میانگین");
     }
 
@@ -56,7 +56,7 @@ class DashboardStudentSummaryRenderTest {
         StudentSummary empty = new StudentSummary(List.of(), List.of(), null);
         String html = render(List.of(new OwnSummaryRow("مدرسه‌ی نمونه", empty)), List.of());
 
-        assertThat(html).contains("نمره‌ای ثبت نشده است.", "آزمون نزدیکی ثبت نشده است.");
+        assertThat(html).contains("نمره‌ای ثبت نشده است.", "آزمونی برای روزهای آینده ثبت نشده است.");
         assertThat(html).doesNotContain("غیبت امسال");
     }
 

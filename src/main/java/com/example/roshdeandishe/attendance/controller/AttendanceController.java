@@ -194,7 +194,7 @@ public class AttendanceController {
 
         ExcuseStatus parsed = null;
         if (status != null && !status.isBlank()) {
-            parsed = parseExcuseStatus(status, "وضعیت باید PENDING، APPROVED یا REJECTED باشد.");
+            parsed = parseExcuseStatus(status, "وضعیت بررسی دلیل غیبت باید PENDING، APPROVED یا REJECTED باشد.");
         }
         return attendanceFacade.listExcuses(schoolId, parsed, from, to).stream().map(ExcuseResponse::from).toList();
     }
@@ -207,7 +207,7 @@ public class AttendanceController {
         TenantContext.requireMatches(schoolId);
 
         ExcuseStatus decision = request.decision() == null ? null
-                : parseExcuseStatus(request.decision(), "تصمیم باید APPROVED یا REJECTED باشد.");
+                : parseExcuseStatus(request.decision(), "نتیجهٔ بررسی دلیل غیبت باید APPROVED (تأیید) یا REJECTED (رد) باشد.");
         return ExcuseResponse.from(attendanceFacade.decideExcuse(
                 schoolId, excuseId, decision, iamFacade.currentUserId().value()));
     }
@@ -250,7 +250,7 @@ public class AttendanceController {
         try {
             return AttendanceStatus.valueOf(status.strip());
         } catch (IllegalArgumentException e) {
-            throw new AttendanceException(new AttendanceError.InvalidMark("وضعیت باید ABSENT یا LATE باشد."));
+            throw new AttendanceException(new AttendanceError.InvalidMark("وضعیت دانش‌آموز باید ABSENT (غایب) یا LATE (با تأخیر) باشد."));
         }
     }
 }

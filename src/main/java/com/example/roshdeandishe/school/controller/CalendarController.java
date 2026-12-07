@@ -43,7 +43,7 @@ public class CalendarController {
     public CalendarEntryResponse add(@PathVariable Long schoolId, @RequestBody AddCalendarEntryRequest request) {
         TenantContext.requireMatches(schoolId);
         if (request == null) {
-            throw new SchoolException(new SchoolError.InvalidCalendarEntry("روز، نوع و عنوان الزامی است."));
+            throw new SchoolException(new SchoolError.InvalidCalendarEntry("تاریخ، نوع و عنوان مورد تقویم را مشخص کنید."));
         }
         return toResponse(schoolFacade.addCalendarEntry(
                 new SchoolId(schoolId), request.day(), parseKind(request.kind()), request.title()));
@@ -89,7 +89,7 @@ public class CalendarController {
         try {
             return CalendarKind.valueOf(kind == null ? "" : kind.trim());
         } catch (IllegalArgumentException e) {
-            throw new SchoolException(new SchoolError.InvalidCalendarEntry("نوع ورودی تقویم باید CLOSED یا EVENT باشد."));
+            throw new SchoolException(new SchoolError.InvalidCalendarEntry("نوع مورد تقویم باید CLOSED (تعطیلی) یا EVENT (رویداد) باشد."));
         }
     }
 

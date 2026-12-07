@@ -12,7 +12,7 @@
                 <div>
                     @template.layout.page-header(
                     title = "باکس سؤالات",
-                    subtitle = "سؤال‌های تستی و تشریحی معلم‌های مدرسه؛ برای ساختن برگه‌ی چاپی از «برگه‌های سؤال» استفاده کنید.")
+                    subtitle = "سؤال‌های چهارگزینه‌ای و تشریحی معلمان مدرسه را اینجا ثبت کنید. برای تهیهٔ نسخهٔ چاپی به «برگه‌های سؤال» بروید.")
                 </div>
             </div>
             <div class="qb-page-head__actions">
@@ -24,7 +24,7 @@
         </div>
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای دیدن باکس سؤالات، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای دیدن باکس سؤالات، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
                 <template x-if="!blocked">
                     <div class="box">
@@ -38,7 +38,7 @@
                                 <div class="select">
                                     <select id="qbType" x-model="typeFilter">
                                         <option value="">همه‌ی نوع‌ها</option>
-                                        <option value="MULTIPLE_CHOICE">تستی</option>
+                                        <option value="MULTIPLE_CHOICE">چهارگزینه‌ای</option>
                                         <option value="ESSAY">تشریحی</option>
                                     </select>
                                 </div>
@@ -51,7 +51,7 @@
                                     <div class="app-question-row__main">
                                         <span class="app-question-row__name">
                                             <span class="qb-prewrap" x-show="question.text" x-math="question.text"></span>
-                                            <span class="has-text-grey" x-show="!question.text">سؤال فقط‌تصویر</span>
+                                            <span class="has-text-grey" x-show="!question.text">سؤال تصویری</span>
                                         </span>
                                         <span class="is-size-7 has-text-grey">
                                             <span x-text="typeLabel(question)"></span>
@@ -75,7 +75,7 @@
                         @template.layout.empty-state(
                             show = "!loading && questions.length === 0",
                             art = "exam",
-                            message = @`باکس هنوز سؤالی ندارد. با «افزودن سؤال» اولین سؤال تستی یا تشریحی را بسازید؛ سؤال‌ها برای همه‌ی معلم‌های مدرسه دیده می‌شوند.`)
+                            message = @`هنوز سؤالی ثبت نشده است. برای شروع «افزودن سؤال» را بزنید. معلمان مدرسه می‌توانند سؤال‌های ثبت‌شده را ببینند.`)
                     </div>
                 </template>
             `)
@@ -94,7 +94,7 @@
             <template x-if="form">
             <section class="modal-card-body">
                 <div class="notification is-warning" role="status" x-show="form.id && !form.editable">
-                    سؤال همکار شماست؛ فقط سازنده یا مدیر مدرسه می‌تواند آن را ذخیره کند.
+                    فقط معلمی که سؤال را ثبت کرده یا مدیر مدرسه می‌تواند تغییرات آن را ذخیره کند.
                 </div>
                 <div class="notification is-danger" role="alert" x-show="form && form.error">
                     <span class="app-notice">@template.layout.icon(name = "alert", size = 20)<span x-text="form ? form.error : ''"></span></span>
@@ -105,7 +105,7 @@
                         <label class="label" for="qbFormType">نوع سؤال</label>
                         <div class="select">
                             <select id="qbFormType" x-model="form.type">
-                                <option value="MULTIPLE_CHOICE">تستی (چهارگزینه‌ای)</option>
+                                <option value="MULTIPLE_CHOICE">چهارگزینه‌ای</option>
                                 <option value="ESSAY">تشریحی</option>
                             </select>
                         </div>
@@ -115,7 +115,7 @@
                         <div class="select">
                             <select id="qbFormMode" x-model="form.contentMode">
                                 <option value="TEXT">متنی (با امکان پیوست تصویر)</option>
-                                <option value="IMAGE_ONLY">فقط تصویر (عکس کل سؤال)</option>
+                                <option value="IMAGE_ONLY">فقط تصویر (تصویر کامل سؤال)</option>
                             </select>
                         </div>
                     </div>
@@ -218,7 +218,7 @@
                 <button class="delete" type="button" aria-label="بستن" @click="closeDelete"></button>
             </header>
             <section class="modal-card-body">
-                <p>این سؤال از باکس حذف می‌شود. برگه‌هایی که قبلاً آن را داشته‌اند همچنان آن را چاپ می‌کنند.</p>
+                <p>سؤال از باکس سؤالات حذف می‌شود. در برگه‌هایی که قبلاً آن را داشته‌اند، همچنان چاپ می‌شود.</p>
             </section>
             <footer class="modal-card-foot">
                 <button class="button is-danger" type="button" :class="{ 'is-loading': deleting }" @click="confirmDelete">حذف</button>

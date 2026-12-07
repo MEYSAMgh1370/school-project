@@ -27,15 +27,15 @@
             @endfor
         </ul>
     @else
-        <p class="mb-2 is-size-7">آزمون نزدیکی ثبت نشده است.</p>
+        <p class="mb-2 is-size-7">آزمونی برای روزهای آینده ثبت نشده است.</p>
     @endif
 
     @if(summary.hasAttendance())
         <p class="mb-0">
             <span class="is-size-7 has-text-grey">غیبت امسال:</span>
-            <span class="tag is-light summary-absent"><span x-text="Calendar.digits('${summary.attendance().absent()}')">${summary.attendance().absent()}</span>&nbsp;روز غایب</span>
+            <span class="tag is-light summary-absent"><span x-text="Calendar.digits('${summary.attendance().absent()}')">${summary.attendance().absent()}</span>&nbsp;روز غیبت</span>
             <span class="tag is-light summary-excused"><span x-text="Calendar.digits('${summary.attendance().excused()}')">${summary.attendance().excused()}</span>&nbsp;موجه</span>
-            <span class="tag is-light summary-late"><span x-text="Calendar.digits('${summary.attendance().late()}')">${summary.attendance().late()}</span>&nbsp;دیرآمدن</span>
+            <span class="tag is-light summary-late"><span x-text="Calendar.digits('${summary.attendance().late()}')">${summary.attendance().late()}</span>&nbsp;تأخیر</span>
         </p>
     @endif
 </div>

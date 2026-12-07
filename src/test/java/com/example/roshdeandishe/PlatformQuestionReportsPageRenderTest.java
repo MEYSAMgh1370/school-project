@@ -53,7 +53,7 @@ class PlatformQuestionReportsPageRenderTest {
         assertThat(html).contains("id=\"platformReportsSearch\"", "id=\"platformReportsStatus\"", "x-model=\"filterStatus\"");
         assertThat(html).contains("openEdit(item, 'REVIEWED')", "openEdit(item, 'FIXED')", "openEdit(item, 'CLOSED')");
         assertThat(html).contains("table-container").contains("x-math=\"item.questionText\"");
-        assertThat(html).contains("maxlength=\"1000\"").contains("اصلاحِ خودِ سؤال جداگانه انجام می‌شود");
+        assertThat(html).contains("maxlength=\"1000\"").contains("ابتدا سؤال را جداگانه اصلاح کنید");
         assertThat(count(html, "window.ModalFocus.trap($event, $el)")).isEqualTo(1);
     }
 
@@ -63,7 +63,7 @@ class PlatformQuestionReportsPageRenderTest {
 
         assertThat(count(html, "x-show=\"error\"")).isEqualTo(1);
         assertThat(html).contains("notification is-success\" role=\"status\" x-cloak x-show=\"notice\"");
-        assertThat(html).contains("هنوز هیچ مدرسه‌ای مشکلی در سؤال‌های پلتفرم گزارش نکرده است");
+        assertThat(html).contains("هنوز هیچ مدرسه‌ای مشکلی در سؤال‌های بانک گزارش نکرده است");
         assertThat(html).contains("در حال بارگذاری...");
     }
 

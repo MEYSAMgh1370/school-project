@@ -142,7 +142,7 @@ class QuestionBoxSheetsFlowIntegrationTest extends QuestionBoxTestSupport {
     @Test
     void deletedBoxQuestionNotAddableToSheet() throws Exception {
         Fixture f = fixture();
-        long q = boxQuestion(f, f.teacher1(), essay("حذف‌شده"));
+        long q = boxQuestion(f, f.teacher1(), essay("حذف شده"));
         send(f.teacher1(), f.school(), delete(f.base() + "/questions/" + q), null).andExpect(status().isNoContent());
         send(f.teacher1(), f.school(), post(f.base() + "/sheets"),
                 sheet("x", null, section("بخش", item("BOX", q)))).andExpect(status().isBadRequest());

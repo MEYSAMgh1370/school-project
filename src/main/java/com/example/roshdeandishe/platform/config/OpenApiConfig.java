@@ -16,7 +16,7 @@ public class OpenApiConfig {
     public OpenAPI roshdeandisheOpenApi() {
         return new OpenAPI().info(new Info()
                 .title("Roshdeandishe API")
-                .description("سیستم مدیریت مدرسه - چندمستأجری، ماژولار")
+                .description("رابط برنامه‌نویسی سامانهٔ مدیریت مدرسهٔ رشد اندیشه")
                 .version("v0.1")
         );
     }

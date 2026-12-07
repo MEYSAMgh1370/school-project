@@ -6,8 +6,8 @@
 // منطقِ خالص (گروه‌بندی، متنِ بازه) در yearly-plan-logic.js است.
 document.addEventListener('alpine:init', () => {
     const MESSAGES = {
-        entitled: 'این مدرسه ماژول مورد نیاز را فعال ندارد. برای فعال‌سازی با پشتیبانی تماس بگیرید.',
-        denied: 'نقش انتخاب‌شده‌ی شما اجازه‌ی مدیریت برنامه‌ی سالانه را ندارد.'
+        entitled: 'بخش برنامهٔ سالانه برای این مدرسه فعال نیست. برای فعال‌سازی با پشتیبانی تماس بگیرید.',
+        denied: 'با نقش فعلی نمی‌توانید برنامهٔ سالانه را مدیریت کنید.'
     };
     const ME = (schoolId) => `/api/me/schools/${schoolId}`;
     const ADMIN = (schoolId) => `/api/admin/schools/${schoolId}`;
@@ -200,7 +200,7 @@ document.addEventListener('alpine:init', () => {
         openAdd() {
             this.notice = '';
             if (!this.year) {
-                this.error = 'برای این مدرسه هنوز سال تحصیلی جاری انتخاب نشده است.';
+                this.error = 'سال تحصیلی جاری هنوز در «تنظیمات مدرسه» انتخاب نشده است.';
                 return;
             }
             this.error = '';
@@ -222,7 +222,7 @@ document.addEventListener('alpine:init', () => {
                 form.dateError = 'تاریخ را به شکل سال/ماه/روز بنویسید، مثل ' + this.exampleDate() + '.';
             } else if (!Logic.inRange(iso, this.effective())) {
                 const eff = this.effective();
-                form.dateError = 'تاریخ باید داخل بازه‌ی سال تحصیلی باشد: ' + DateInput.formatLong(eff.startDate)
+                form.dateError = 'تاریخ باید در این بازهٔ سال تحصیلی باشد: ' + DateInput.formatLong(eff.startDate)
                     + ' تا ' + DateInput.formatLong(eff.endDate) + '.';
             }
             const title = form.title.trim();
@@ -232,7 +232,7 @@ document.addEventListener('alpine:init', () => {
                 form.titleError = 'عنوان نباید بیشتر از ۱۲۸ نویسه باشد.';
             }
             if (form.dateError || form.titleError) {
-                form.error = 'فرم را کامل و درست پر کنید.';
+                form.error = 'موارد مشخص‌شده را اصلاح کنید.';
                 return null;
             }
             return Logic.addBody(this.year.id, iso, title, form.remind);
@@ -267,7 +267,7 @@ document.addEventListener('alpine:init', () => {
         openRange() {
             this.notice = '';
             if (!this.year) {
-                this.error = 'برای این مدرسه هنوز سال تحصیلی جاری انتخاب نشده است.';
+                this.error = 'سال تحصیلی جاری هنوز در «تنظیمات مدرسه» انتخاب نشده است.';
                 return;
             }
             this.error = '';
@@ -291,7 +291,7 @@ document.addEventListener('alpine:init', () => {
             form.endError = Logic.rangeMessage(result.endError, this.year);
             form.error = '';
             if (result.startError || result.endError) {
-                form.error = 'بازه‌ی سال را درست وارد کنید.';
+                form.error = 'تاریخ‌های مشخص‌شده را اصلاح کنید.';
                 return null;
             }
             return { academicYearId: this.year.id, startDate: result.startDate, endDate: result.endDate };
@@ -313,7 +313,7 @@ document.addEventListener('alpine:init', () => {
             }
             await this.mutate(async () => {
                 await SchoolApi.request(this.schoolId, 'PUT', `${ADMIN(this.schoolId)}/yearly-plan/range`, body, MESSAGES);
-            }, reset === true ? 'بازه‌ی سال به پیش‌فرض برگشت.' : 'بازه‌ی سال ذخیره شد.', () => {
+            }, reset === true ? 'بازهٔ پیش‌فرض سال تحصیلی دوباره اعمال شد.' : 'بازهٔ سال تحصیلی ذخیره شد.', () => {
                 this.rangeForm = null;
                 this.load();
             }, (message) => {

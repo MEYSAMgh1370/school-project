@@ -26,20 +26,20 @@ final class BotTexts {
     static final String BTN_HELP = "راهنما";
 
     /** lastError ربات مدرسه وقتی بله توکن را رد کرد (HTTP 401). */
-    static final String BOT_TOKEN_INVALID = "توکن بات نامعتبر شده است";
+    static final String BOT_TOKEN_INVALID = "بله دیگر توکن ربات را نمی‌پذیرد";
 
     static final String UNKNOWN_TEXT = "متوجه نشدم. لطفاً از دکمه‌های پایین انتخاب کنید.";
     static final String NOT_AVAILABLE = "این مورد برای شما در دسترس نیست.";
 
     /** کاربر عضویت فعال دارد ولی تنظیمات بات مدرسه‌هایش (خاموش یا نقش مجاز) اجازه نمی‌دهد. */
-    static final String BOT_DISABLED_FOR_SCHOOL = "بات برای مدرسه‌ی شما فعال نیست.";
+    static final String BOT_DISABLED_FOR_SCHOOL = "پرسش و پاسخ ربات برای مدرسه یا نقش شما فعال نیست.";
     static final String CHOOSE_STUDENT = "برای کدام دانش‌آموز؟";
     static final String CHOOSE_SCHOOL = "برای کدام مدرسه؟";
 
     // ---- متن آزاد (مسیریاب مدل زبانی) ----
 
     /** سقف روزانه‌ی پرسش‌های متن آزاد پر شده است. */
-    static final String LLM_LIMIT_REACHED = "سقف پرسش‌های متنیِ امروز شما پر شده است؛ لطفاً از دکمه‌ها استفاده کنید.";
+    static final String LLM_LIMIT_REACHED = "به حد مجاز پرسش‌های متنی امروز رسیده‌اید. می‌توانید از دکمه‌های پایین استفاده کنید.";
     /** برچسبِ ثبت‌نامِ خودِ کاربر در متنِ شبه‌نام‌شده‌ای که به مدل می‌رود. */
     static final String LABEL_SELF = "[خودم]";
     /** برچسبِ نامِ مدرسه در متنِ شبه‌نام‌شده. */
@@ -53,21 +53,21 @@ final class BotTexts {
     static final String WELCOME_TEXT = """
             به ربات رشد اندیشه خوش آمدید!
 
-            برای اتصال حساب کاربری‌تان، لطفاً شماره تلفنی که در پروفایل حساب \
-            کاربری‌تان (در سایت) ثبت کرده‌اید را با دکمه‌ی زیر به اشتراک بگذارید.""";
+            برای اتصال حساب خود به ربات، شماره‌ای را که در بخش «شماره تلفن» پیشخوان \
+            رشد اندیشه ذخیره کرده‌اید، با دکمهٔ «اشتراک‌گذاری شماره تلفن» بفرستید.""";
 
-    static final String NOT_LINKED_TEXT = "حساب شما هنوز متصل نشده است. لطفاً ابتدا /start را ارسال کنید.";
+    static final String NOT_LINKED_TEXT = "حساب شما هنوز به ربات متصل نیست. برای شروع اتصال، /start را بفرستید.";
 
     /** راهنما فقط مواردی را می‌گوید که منوی همین کاربر دارد (رجوع به BotRouter.help). */
     static final String HELP_HEADER = "از دکمه‌های پایین انتخاب کنید:";
-    static final String HELP_NOTHING_AVAILABLE = "فعلاً پرسشی برای شما در دسترس نیست.";
+    static final String HELP_NOTHING_AVAILABLE = "فعلاً گزینه‌ای برای پرسش دربارهٔ اطلاعات مدرسه در دسترس شما نیست.";
     static final String HELP_COMMANDS_HEADER = "این عبارت‌ها را هم می‌توانید بنویسید:";
     static final String HELP_STUDENT = "وضعیت دانش‌آموز";
     static final String HELP_INVOICES = "وضعیت مالی فرزندان";
-    static final String HELP_TEACHER = "ویژه‌ی معلم";
+    static final String HELP_TEACHER = "برنامه و وضعیت حضور و غیاب کلاس‌های شما";
     static final String HELP_EVENTS = "رویدادهای مدرسه";
     static final String HELP_MY_SCHOOLS = "فهرست مدرسه‌ها و نقش‌های شما";
-    static final String HELP_MY_WARDS = "فهرست فرزندان لینک‌شده و وضعیت مالی هرکدام";
+    static final String HELP_MY_WARDS = "فهرست فرزندان ثبت‌شدهٔ شما و وضعیت مالی هر کدام";
 
     /** یک سطرِ راهنما: «الف»، «ب» و «ج» - توضیح. */
     static String helpLine(List<String> labels, String description) {
@@ -91,20 +91,20 @@ final class BotTexts {
     static final String CMD_MY_WARDS = "فرزندان من";
 
     static final String CONTACT_NOT_MATCHED =
-            "شماره‌ی به‌اشتراک‌گذاشته‌شده با هیچ حسابی در سامانه مطابقت ندارد. " +
-            "ابتدا از طریق پروفایل حساب کاربری‌تان در سایت، همین شماره را ثبت کنید.";
+            "این شماره برای هیچ حسابی در رشد اندیشه ثبت نشده است. " +
+            "در بخش «شماره تلفن» پیشخوان رشد اندیشه همین شماره را ذخیره کنید و دوباره آن را بفرستید.";
 
     static final String CONTACT_NOT_OWN =
-            "لطفاً شماره‌ی خودتان را با دکمه‌ی «اشتراک‌گذاری شماره تلفن» بفرستید؛ " +
+            "شمارهٔ خودتان را با دکمهٔ «اشتراک‌گذاری شماره تلفن» بفرستید. " +
             "شماره‌ی شخص دیگری پذیرفته نمی‌شود.";
     /** لینک‌کردن در ربات یک مدرسه، برای کسی که عضو فعال آن مدرسه نیست. */
     static final String NOT_A_MEMBER = "شما عضو این مدرسه نیستید.";
-    static final String PRIVATE_CHAT_ONLY = "این بات فقط در گفتگوی خصوصی کار می‌کند.";
+    static final String PRIVATE_CHAT_ONLY = "این ربات فقط در گفت‌وگوی خصوصی کار می‌کند.";
 
     static final String NO_MEMBERSHIPS = "شما در حال حاضر عضو هیچ مدرسه‌ای نیستید.";
     static final String MEMBERSHIPS_HEADER = "مدرسه‌ها و نقش‌های شما:\n";
-    static final String NOT_A_PARENT = "شما در هیچ مدرسه‌ای نقش والد ندارید.";
-    static final String NO_WARDS = "هیچ دانش‌آموزی به شما لینک نشده است.";
+    static final String NOT_A_PARENT = "نقش والد برای شما در هیچ مدرسه‌ای فعال نیست.";
+    static final String NO_WARDS = "هنوز هیچ دانش‌آموزی به‌عنوان فرزند شما در سامانه ثبت نشده است.";
 
     private static final Map<String, String> ROLE_LABELS = Map.of(
             "STUDENT", "دانش‌آموز",
@@ -116,7 +116,7 @@ final class BotTexts {
 
     /** پیام موفقیتِ اتصال حساب. */
     static String linkSuccess(String fullName) {
-        return fullName + " عزیز، حساب شما با موفقیت متصل شد. برای راهنما «راهنما» را ارسال کنید.";
+        return fullName + " عزیز، حساب شما به ربات متصل شد. برای دیدن راهنما، «راهنما» را بزنید.";
     }
 
     /** نام جایگزین وقتی مدرسه پیدا نشود. */
@@ -141,7 +141,7 @@ final class BotTexts {
 
     /** یک خط از فهرست فرزندان (با newline پایانی). */
     static String wardLine(String studentName, String schoolName, long invoiceCount) {
-        return "- " + studentName + " (" + schoolName + "): " + invoiceCount + " فاکتور صادرشده\n";
+        return "- " + studentName + " (" + schoolName + "): " + invoiceCount + " فاکتور صادر شده است\n";
     }
 
     // ---- پاسخ‌ها ----
@@ -149,20 +149,20 @@ final class BotTexts {
     static final String ATTENDANCE_UNAVAILABLE = "اطلاعات حضور و غیاب در دسترس نیست.";
     static final String ATTENDANCE_PENDING = "حضور و غیاب امروز هنوز ثبت نشده است.";
     static final String NOT_SCHOOL_DAY = "امروز روز درسی نیست.";
-    static final String ATTENDANCE_SUMMARY_NOTE = " (امسال، فقط روزهای ثبت‌شده)";
+    static final String ATTENDANCE_SUMMARY_NOTE = " (سال تحصیلی جاری، فقط روزهایی که حضور و غیاب ثبت شده است)";
     static final String GRADES_EMPTY = "هنوز نمره‌ای ثبت نشده است.";
     static final String GRADES_UNAVAILABLE = "نمره‌ها در دسترس نیست.";
-    static final String EXAMS_EMPTY = "امتحان پیش‌رویی ندارد.";
-    static final String EXAMS_UNAVAILABLE = "امتحان‌ها در دسترس نیست.";
+    static final String EXAMS_EMPTY = "آزمونی در پیش نیست.";
+    static final String EXAMS_UNAVAILABLE = "اطلاعات آزمون‌ها در دسترس نیست.";
     static final String HOLIDAY_TODAY = "امروز تعطیل است.";
     static final String TIMETABLE_EMPTY = "امروز کلاسی ثبت نشده است.";
     static final String TIMETABLE_NO_CLASS = "کلاسی برای این دانش‌آموز ثبت نشده است.";
     static final String TIMETABLE_UNAVAILABLE = "برنامه‌ی امروز در دسترس نیست.";
-    static final String INVOICES_NONE = "فاکتور بازی ندارد.";
+    static final String INVOICES_NONE = "فاکتور پرداخت‌نشده‌ای وجود ندارد.";
     static final String INVOICES_UNAVAILABLE = "اطلاعات شهریه در دسترس نیست.";
-    static final String ROLL_ALL_DONE = "حضور و غیاب همه‌ی کلاس‌های امروز ثبت شده است.";
+    static final String ROLL_ALL_DONE = "حضور و غیاب همهٔ کلاس‌های امروز ثبت شده است.";
     static final String ROLL_UNAVAILABLE = "وضعیت حضور و غیاب کلاس‌ها در دسترس نیست.";
-    static final String EVENTS_NONE = "رویداد نزدیکی نیست.";
+    static final String EVENTS_NONE = "رویداد نزدیکی برای نمایش وجود ندارد.";
     static final String EVENTS_UNAVAILABLE = "رویدادهای مدرسه در دسترس نیست.";
     static final String NO_SUBJECT = "—";
     private static final String DASH = " — ";
@@ -180,10 +180,10 @@ final class BotTexts {
     /** پاسخ وضعیت حضور امروز؛ {@code own} یعنی ثبت‌نام خودِ کاربر (دوم‌شخص مفرد). */
     static String attendanceToday(TodayAttendance state, boolean own) {
         return switch (state) {
-            case PRESENT -> own ? "امروز حاضر بودی." : "امروز حاضر بود.";
-            case LATE -> own ? "امروز با تأخیر آمدی." : "امروز با تأخیر آمد.";
-            case ABSENT -> own ? "امروز غایب بودی." : "امروز غایب بود.";
-            case ABSENT_EXCUSED -> own ? "امروز غایب بودی (موجه)." : "امروز غایب بود (موجه).";
+            case PRESENT -> own ? "امروز حاضر بودید." : "امروز حاضر بود.";
+            case LATE -> own ? "امروز با تأخیر آمدید." : "امروز با تأخیر آمد.";
+            case ABSENT -> own ? "امروز غایب بودید." : "امروز غایب بود.";
+            case ABSENT_EXCUSED -> own ? "غیبت امروز شما موجه ثبت شده است." : "غیبت امروز او موجه ثبت شده است.";
             case PENDING -> ATTENDANCE_PENDING;
             case NOT_SCHOOL_DAY -> NOT_SCHOOL_DAY;
             default -> ATTENDANCE_UNAVAILABLE;
@@ -192,7 +192,7 @@ final class BotTexts {
 
     /** خلاصه‌ی غیبت‌ها. */
     static String attendanceSummary(int absent, int excused, int late) {
-        return "غیبت بدون عذر: " + PersianText.digits(absent) + DASH + "موجه: " + PersianText.digits(excused)
+        return "غیبت غیرموجه: " + PersianText.digits(absent) + DASH + "غیبت موجه: " + PersianText.digits(excused)
                 + DASH + "تأخیر: " + PersianText.digits(late) + ATTENDANCE_SUMMARY_NOTE;
     }
 
@@ -222,22 +222,22 @@ final class BotTexts {
 
     /** «مانده‌ی کل: X». */
     static String invoiceTotal(String amount) {
-        return "مانده‌ی کل: " + amount;
+        return "مجموع مبلغ قابل پرداخت: " + amount;
     }
 
     /** «سررسید گذشته: N فاکتور». */
     static String invoicesOverdue(long count) {
-        return "سررسید گذشته: " + PersianText.digits(count) + " فاکتور";
+        return "تعداد فاکتورهای با سررسید گذشته: " + PersianText.digits(count);
     }
 
     /** «قسط بعدی: Y تا ۲۰ آبان ۱۴۰۵». */
     static String nextInstallment(String amount, String date) {
-        return "قسط بعدی: " + amount + " تا " + date;
+        return "قسط بعدی: " + amount + "، سررسید " + date;
     }
 
     /** «حضور و غیاب این کلاس‌ها هنوز ثبت نشده: …». */
     static String rollPending(java.util.List<String> classNames) {
-        return "حضور و غیاب این کلاس‌ها هنوز ثبت نشده: " + String.join("، ", classNames);
+        return "حضور و غیاب این کلاس‌ها هنوز ثبت نشده است: " + String.join("، ", classNames);
     }
 
     /** یک خط رویداد: «جشن شروع سال — ۱ مهر ۱۴۰۵ (۳ روز دیگر)». */

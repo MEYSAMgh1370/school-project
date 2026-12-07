@@ -233,29 +233,29 @@ document.addEventListener('alpine:init', () => {
             if (!preview || preview.available === false) {
                 return 'سؤال در دسترس نیست';
             }
-            return 'سؤال فقط‌تصویر';
+            return 'سؤال تصویری';
         },
 
         previewMeta(item) {
             const preview = this.previewOf(item);
-            const source = item.source === 'BANK' ? 'بانک سؤال' : 'باکس';
+            const source = item.source === 'BANK' ? 'بانک سؤال' : 'باکس سؤالات';
             if (!preview || preview.available === false) {
                 return source;
             }
-            return source + ' · ' + (preview.type === 'ESSAY' ? 'تشریحی' : 'تستی');
+            return source + ' · ' + (preview.type === 'ESSAY' ? 'تشریحی' : 'چهارگزینه‌ای');
         },
 
         validateDraft() {
             const errors = {};
             if (!this.draft.title.trim()) {
-                errors.title = 'عنوان برگه را بنویسید.';
+                errors.title = 'عنوان برگه را وارد کنید.';
             }
             if (this.draft.sections.length === 0) {
-                errors.sections = 'برگه دست‌کم یک بخش لازم دارد.';
+                errors.sections = 'دست‌کم یک بخش به برگه اضافه کنید.';
             }
             this.draft.sections.forEach((section, index) => {
                 if (!section.title.trim()) {
-                    errors['section' + index] = 'عنوان بخش را بنویسید.';
+                    errors['section' + index] = 'عنوان بخش را وارد کنید.';
                 }
             });
             this.errors = errors;
@@ -315,7 +315,7 @@ document.addEventListener('alpine:init', () => {
         async saveAsCopy() {
             this.draft.id = null;
             this.draft.editable = true;
-            this.draft.title = this.draft.title.trim() + ' (نسخه‌ی من)';
+            this.draft.title = this.draft.title.trim() + ' (نسخهٔ من)';
             await this.saveSheet();
         },
 
@@ -468,7 +468,7 @@ document.addEventListener('alpine:init', () => {
             f.errors = {};
             f.error = '';
             if (!f.name.trim()) {
-                f.errors.name = 'نام سربرگ را بنویسید.';
+                f.errors.name = 'نام سربرگ را وارد کنید.';
                 f.error = 'سربرگ ذخیره نشد؛ فیلدهای مشخص‌شده را اصلاح کنید.';
                 return;
             }

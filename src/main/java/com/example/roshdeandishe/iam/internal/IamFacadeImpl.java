@@ -143,7 +143,7 @@ class IamFacadeImpl implements IamFacade {
         String canonicalPhoneNumber = PhoneNumberCanonicalizer.canonicalize(phoneNumber);
         if (canonicalPhoneNumber == null || canonicalPhoneNumber.isBlank()
                 || canonicalPhoneNumber.length() < 7 || canonicalPhoneNumber.length() > 32) {
-            throw new IamException(new IamError.InvalidPhoneNumber("شماره تلفن باید بین ۷ تا ۳۲ کاراکتر باشد."));
+            throw new IamException(new IamError.InvalidPhoneNumber("شماره تلفن باید بین ۷ تا ۳۲ نویسه داشته باشد."));
         }
 
         Optional<UserEntity> existingClaim = userRepository.findByPhoneNumber(canonicalPhoneNumber);
@@ -246,14 +246,14 @@ class IamFacadeImpl implements IamFacade {
     @Transactional
     public UserId registerUser(String email, String fullName, String password) {
         if (email == null || email.isBlank() || !email.contains("@")) {
-            throw new IamException(new IamError.InvalidRegistration("ایمیل معتبر نیست."));
+            throw new IamException(new IamError.InvalidRegistration("نشانی ایمیل معتبر نیست."));
         }
         if (fullName == null || fullName.isBlank()) {
-            throw new IamException(new IamError.InvalidRegistration("نام و نام خانوادگی الزامی است."));
+            throw new IamException(new IamError.InvalidRegistration("نام و نام خانوادگی را وارد کنید."));
         }
         if (password == null || password.isBlank() || password.length() < MIN_PASSWORD_LENGTH) {
             throw new IamException(new IamError.InvalidPassword(
-                    "رمز عبور باید حداقل " + MIN_PASSWORD_LENGTH + " کاراکتر باشد."
+                    "رمز عبور باید دست‌کم " + MIN_PASSWORD_LENGTH + " نویسه داشته باشد."
             ));
         }
 
@@ -418,7 +418,7 @@ class IamFacadeImpl implements IamFacade {
         }
         if (newPassword == null || newPassword.isBlank() || newPassword.length() < MIN_PASSWORD_LENGTH) {
             throw new IamException(new IamError.InvalidPassword(
-                    "رمز عبور باید حداقل " + MIN_PASSWORD_LENGTH + " کاراکتر باشد."
+                    "رمز عبور باید دست‌کم " + MIN_PASSWORD_LENGTH + " نویسه داشته باشد."
             ));
         }
 
@@ -572,14 +572,14 @@ class IamFacadeImpl implements IamFacade {
     public RoleInfo createCustomRole(Long schoolId, String code, String displayName, List<String> permissionCodes) {
         if (code == null || !ROLE_CODE_PATTERN.matcher(code).matches()) {
             throw new IamException(new IamError.InvalidRoleDefinition(
-                    "کد نقش باید با حرف بزرگ لاتین شروع شود و فقط شامل حروف بزرگ، عدد و _ باشد."
+                    "کد نقش باید با حرف بزرگ لاتین شروع شود و فقط از حروف بزرگ لاتین، رقم و زیرخط (_) تشکیل شود."
             ));
         }
         if (displayName == null || displayName.isBlank()) {
-            throw new IamException(new IamError.InvalidRoleDefinition("عنوان نقش الزامی است."));
+            throw new IamException(new IamError.InvalidRoleDefinition("عنوان نقش را وارد کنید."));
         }
         if (permissionCodes == null || permissionCodes.isEmpty()) {
-            throw new IamException(new IamError.InvalidRoleDefinition("حداقل یک Permission باید انتخاب شود."));
+            throw new IamException(new IamError.InvalidRoleDefinition("دست‌کم یک مجوز انتخاب کنید."));
         }
 
         // تداخل با نقش سیستمی یا نقش سفارشیِ همین مدرسه - نه نقش سفارشیِ

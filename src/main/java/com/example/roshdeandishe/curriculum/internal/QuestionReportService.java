@@ -35,7 +35,7 @@ class QuestionReportService {
     @Transactional
     ReportId create(Long schoolId, Long reporterUserId, Long questionId, ReportType reportType, String comment) {
         if (reportType == null) {
-            throw new CurriculumException(new CurriculumError.InvalidReport("نوع گزارش الزامی است."));
+            throw new CurriculumException(new CurriculumError.InvalidReport("نوع گزارش را انتخاب کنید."));
         }
         String cleanComment = clean(comment, "توضیح گزارش");
         QuestionEntity question = questionRepository.findById(questionId)
@@ -97,7 +97,7 @@ class QuestionReportService {
     private QuestionReportInfo transition(QuestionReportEntity report, QuestionEntity question,
                                           ReportStatus newStatus, String note) {
         if (newStatus == null) {
-            throw new CurriculumException(new CurriculumError.InvalidReport("وضعیت جدید الزامی است."));
+            throw new CurriculumException(new CurriculumError.InvalidReport("وضعیت جدید گزارش را مشخص کنید."));
         }
         String cleanNote = clean(note, "یادداشت نتیجه");
         if (!allowed(report.getStatus(), newStatus)) {

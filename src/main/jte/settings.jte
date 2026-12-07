@@ -9,10 +9,10 @@
     <div class="container">
         @template.layout.page-header(
             title = "تنظیمات مدرسه",
-            subtitle = "تنظیمات هر بخش جداگانه ذخیره می‌شود؛ فقط بخش‌هایی که اجازه‌ی تغییرشان را دارید نمایش داده می‌شود.")
+            subtitle = "بخش‌هایی که می‌توانید تغییر دهید اینجا نمایش داده می‌شوند. تنظیمات هر بخش را جداگانه ذخیره کنید.")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای دیدن تنظیمات، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای دیدن تنظیمات، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             successNotice = false,
             content = @`
 
@@ -31,7 +31,7 @@
                             <p class="title is-3 mb-4" dir="ltr" id="settingsYearCurrent" x-show="current"
                                x-text="current ? Calendar.digits(current.code) : ''"></p>
                             <p class="mb-4" id="settingsYearNone" x-show="!current">
-                                هنوز سال تحصیلی‌ای برای این مدرسه انتخاب نشده است.
+                                هنوز سال تحصیلی جاری انتخاب نشده است.
                             </p>
                             <%-- اولین انتخابِ سالِ جاری دیدِ معلم/دانش‌آموز/ولی را به همان سال محدود می‌کند
                                  (academic-year.md فاز ۱)؛ مدیر باید پیش از ثبت بداند --%>
@@ -66,7 +66,7 @@
                                     شروع و پایانِ هر سال با انتخابِ شما تعیین می‌شود. با تغییرِ سال جاری هیچ داده‌ای
                                     حذف یا تغییر نمی‌کند؛ سالِ پیش‌فرضِ صفحه‌ها عوض می‌شود و معلم، دانش‌آموز و ولی
                                     فقط اطلاعاتِ سالِ جاری را می‌بینند (شما هر سالی را می‌بینید). هر سالِ تحصیلیِ تازه
-                                    خودکار، در تاریخِ تعیین‌شده در تنظیمات سیستم، به این فهرست اضافه می‌شود.
+                                    خودکار، در تاریخِ تعیین شده در تنظیمات سیستم، به این فهرست اضافه می‌شود.
                                 </p>
                             </form>
 
@@ -144,13 +144,13 @@
                                     <input id="settingsAutoPromotionToggle" type="checkbox"
                                            :checked="autoPromotion" :disabled="autoSaving"
                                            @change="askAutoPromotion($event)">
-                                    ارتقای خودکار دانش‌آموزان هنگام تعویض سال تحصیلی
+                                    ارتقای خودکار دانش‌آموزان هنگام تغییر سال تحصیلی
                                 </label>
                                 <p class="help">
-                                    با روشن بودن، هر بار که سالِ جاری به سالی بعدی عوض شود همه‌ی دانش‌آموزان به پایه‌ی بعد می‌روند
-                                    و در «انتظار جا دادن در کلاس» می‌مانند تا کلاس‌های سالِ جدید را بسازید و آن‌ها را جا بدهید؛
-                                    آخرین پایه‌ی مدرسه فارغ‌التحصیل می‌شود. تکرارِ پایه را خودتان تعیین می‌کنید و هر اجرا قابل برگرداندن است.
-                                    خاموش بودن: ارتقا فقط دستی و از صفحه‌ی <a href="/promotion">ارتقای پایه</a>.
+                                    با فعال‌کردن این گزینه، هنگام تغییر سال تحصیلی جاری به سالی بعد، دانش‌آموزان به پایهٔ بعد می‌روند
+                                    و تا انتخاب کلاس مقصد در وضعیت «در انتظار تعیین کلاس» می‌مانند.
+                                    دانش‌آموزان آخرین پایه فارغ‌التحصیل می‌شوند. برای «تکرار پایه» می‌توانید نتیجهٔ ارتقا را از صفحهٔ «ارتقای پایه» تغییر دهید.
+                                    در صورت غیرفعال‌بودن، ارتقا را از صفحهٔ <a href="/promotion">ارتقای پایه</a> ثبت کنید.
                                 </p>
                             </div>
                         </div>
@@ -167,11 +167,10 @@
                                 <div class="field">
                                     <label class="checkbox" for="settingsInstallmentsEnabled">
                                         <input id="settingsInstallmentsEnabled" type="checkbox" x-model="installmentsEnabled">
-                                        تقسیط شهریه در این مدرسه فعال باشد
+                                        اقساط شهریه
                                     </label>
                                     <p class="help">
-                                        وقتی فعال است، می‌توانید شهریه‌ی هر فاکتور را به چند قسط تقسیم کنید. با غیرفعال کردن، اقساطِ
-                                        ثبت‌شده همچنان کار می‌کنند؛ فقط تعریف یا ویرایشِ اقساط بسته می‌شود.
+                                        با فعال‌کردن این گزینه می‌توانید مبلغ فاکتور شهریه را قسط‌بندی کنید. در حالت غیرفعال، اقساط ثبت‌شده همچنان معتبرند و امکان تعریف یا ویرایش اقساط وجود ندارد.
                                     </p>
                                 </div>
                                 <button class="button is-link" type="submit"
@@ -191,7 +190,7 @@
                             <form @submit.prevent="saveReminders" novalidate>
                                 <p class="help mb-3" role="status" x-show="rolesLoading">در حال بارگذاری فهرست نقش‌ها...</p>
                                 <fieldset class="field" x-show="roles.length > 0">
-                                    <legend class="label">گیرندگان یادآوری رویدادها</legend>
+                                    <legend class="label">نقش‌های دریافت‌کنندهٔ یادآوری رویدادها</legend>
                                     <template x-for="(role, index) in roles" :key="role.code">
                                         <div class="control">
                                             <label class="checkbox" :for="'settingsReminderRole-' + index">
@@ -202,13 +201,13 @@
                                         </div>
                                     </template>
                                     <p class="help" id="settingsRemindersAllRoles" x-show="remindersAll()">
-                                        تا وقتی نقش‌ها را انتخاب نکنید، همه‌ی اعضای مدرسه یادآوری می‌گیرند.
+                                        تا پیش از ذخیرهٔ نقش‌ها، یادآوری برای همهٔ نقش‌های مدرسه فعال است.
                                     </p>
                                     <p class="help is-danger" role="alert" id="settingsRemindersFieldError" x-show="remindersFieldError"><span class="app-notice">@template.layout.icon(name = "alert", size = 16)<span x-text="remindersFieldError"></span></span></p>
                                 </fieldset>
                                 <button class="button is-link" type="submit"
                                         :disabled="sec.reminders.saving" :class="{ 'is-loading': sec.reminders.saving }">
-                                    ذخیره‌ی گیرندگان
+                                    ذخیرهٔ گیرندگان یادآوری
                                 </button>
                                 <p class="help" role="status" x-show="sec.reminders.saving">در حال ذخیره...</p>
                             </form>
@@ -216,7 +215,7 @@
 
                         <%-- ------------------------------------------------ بات بله --%>
                         <div class="box" id="settingsBot" x-cloak x-show="hasBot">
-                            <h2 class="title is-5">بات بله</h2>
+                            <h2 class="title is-5">ربات بله</h2>
                             <div class="notification is-danger" role="alert" id="settingsBotError" x-show="sec.bot.error"><span class="app-notice">@template.layout.icon(name = "alert", size = 20)<span x-text="sec.bot.error"></span></span></div>
                             <div class="notification is-success" role="status" id="settingsBotNotice" x-show="sec.bot.notice" x-text="sec.bot.notice"></div>
 
@@ -227,7 +226,7 @@
                                                aria-describedby="settingsBotEnabledHelp">
                                         پرسش و پاسخ
                                     </label>
-                                    <p class="help" id="settingsBotEnabledHelp">پاسخ بات به پرسش‌ها و دکمه‌ها.</p>
+                                    <p class="help" id="settingsBotEnabledHelp">پاسخ‌گویی ربات به پرسش‌ها و انتخاب‌های منو.</p>
                                 </div>
                                 <div class="field">
                                     <label class="checkbox" for="settingsBotNotificationsEnabled">
@@ -235,11 +234,11 @@
                                                aria-describedby="settingsBotNotificationsHelp">
                                         اعلان‌ها
                                     </label>
-                                    <p class="help" id="settingsBotNotificationsHelp">پیام‌های خودکار بات: یادآوری رویداد، اعلان غیبت و فاکتور جدید.</p>
+                                    <p class="help" id="settingsBotNotificationsHelp">ارسال خودکار یادآوری رویداد، اعلان غیبت و فاکتور جدید.</p>
                                 </div>
                                 <p class="help mb-3" role="status" x-show="rolesLoading">در حال بارگذاری فهرست نقش‌ها...</p>
                                 <fieldset class="field" x-show="roles.length > 0">
-                                    <legend class="label">نقش‌هایی که می‌توانند از بات استفاده کنند</legend>
+                                    <legend class="label">نقش‌هایی که می‌توانند از ربات استفاده کنند</legend>
                                     <template x-for="(role, index) in roles" :key="role.code">
                                         <div class="control">
                                             <label class="checkbox" :for="'settingsBotRole-' + index">
@@ -249,12 +248,12 @@
                                             </label>
                                         </div>
                                     </template>
-                                    <p class="help">اگر هیچ نقشی انتخاب نشود، همه‌ی نقش‌ها می‌توانند از بات استفاده کنند.</p>
+                                    <p class="help">اگر هیچ نقشی انتخاب نشود، همه‌ی نقش‌ها می‌توانند از ربات استفاده کنند.</p>
                                     <p class="help" id="settingsBotAllRoles" x-show="botAll()">اکنون همه‌ی نقش‌ها مجازند.</p>
                                 </fieldset>
                                 <button class="button is-link" type="submit"
                                         :disabled="sec.bot.saving" :class="{ 'is-loading': sec.bot.saving }">
-                                    ذخیره‌ی تنظیمات بات
+                                    ذخیرهٔ تنظیمات ربات
                                 </button>
                                 <p class="help" role="status" x-show="sec.bot.saving">در حال ذخیره...</p>
                             </form>
@@ -301,7 +300,7 @@
                     <div class="modal-card">
                         <header class="modal-card-head">
                             <p class="modal-card-title" id="settingsAutoConfirmTitle"
-                               x-text="autoConfirm && autoConfirm.enabled ? 'تأیید روشن کردن ارتقای خودکار' : 'تأیید خاموش کردن ارتقای خودکار'"></p>
+                               x-text="autoConfirm && autoConfirm.enabled ? 'فعال‌کردن ارتقای خودکار' : 'غیرفعال‌کردن ارتقای خودکار'"></p>
                             <button class="delete" type="button" aria-label="بستن" @click="closeAutoConfirm"></button>
                         </header>
                         <section class="modal-card-body">
@@ -309,19 +308,19 @@
                                  x-show="autoConfirm && autoConfirm.error"><span class="app-notice">@template.layout.icon(name = "alert", size = 20)<span x-text="autoConfirm ? autoConfirm.error : ''"></span></span></div>
                             <template x-if="autoConfirm && autoConfirm.enabled">
                                 <div>
-                                    <p class="has-text-weight-semibold">ارتقای خودکار دانش‌آموزان روشن شود؟</p>
+                                    <p class="has-text-weight-semibold">ارتقای خودکار دانش‌آموزان فعال شود؟</p>
                                     <p class="has-text-grey is-size-7">
-                                        از تعویض بعدیِ سالِ جاری، هر بار که سالِ جاری به سالی بعدی عوض شود همه‌ی دانش‌آموزان به پایه‌ی بعد می‌روند
-                                        و در «انتظار جا دادن در کلاس» می‌مانند تا کلاس‌های سالِ جدید را بسازید و آن‌ها را جا بدهید؛
-                                        آخرین پایه‌ی مدرسه فارغ‌التحصیل می‌شود. تا پیش از جا دادن دانش‌آموزان در کلاس، هر اجرا از صفحه‌ی ارتقای پایه قابل برگرداندن است.
+                                        از تغییر بعدی سال تحصیلی جاری به سالی بعد، دانش‌آموزان به پایهٔ بعد می‌روند
+                                        و تا انتخاب کلاس مقصد در وضعیت «در انتظار تعیین کلاس» می‌مانند.
+                                        دانش‌آموزان آخرین پایه فارغ‌التحصیل می‌شوند. تا پیش از تعیین کلاس مقصد یا ثبت نوبت جدیدتر، می‌توانید در صفحهٔ «ارتقای پایه» نوبت را لغو کنید.
                                     </p>
                                 </div>
                             </template>
                             <template x-if="autoConfirm && !autoConfirm.enabled">
                                 <div>
-                                    <p class="has-text-weight-semibold">ارتقای خودکار دانش‌آموزان خاموش شود؟</p>
+                                    <p class="has-text-weight-semibold">ارتقای خودکار دانش‌آموزان غیرفعال شود؟</p>
                                     <p class="has-text-grey is-size-7">
-                                        از این پس با عوض شدنِ سالِ جاری هیچ دانش‌آموزی خودکار ارتقا نمی‌گیرد؛ ارتقا فقط دستی و از صفحه‌ی ارتقای پایه انجام می‌شود.
+                                        پس از تغییر سال تحصیلی جاری، ارتقا را از صفحهٔ «ارتقای پایه» ثبت کنید.
                                         ارتقاهای قبلی تغییر نمی‌کنند.
                                     </p>
                                 </div>
@@ -330,7 +329,7 @@
                         <footer class="modal-card-foot">
                             <button class="button is-link" type="button" id="settingsAutoConfirmButton"
                                     :class="{ 'is-loading': autoSaving }" @click="setAutoPromotion"
-                                    x-text="autoConfirm && autoConfirm.enabled ? 'روشن کردن' : 'خاموش کردن'"></button>
+                                    x-text="autoConfirm && autoConfirm.enabled ? 'فعال‌کردن' : 'غیرفعال‌کردن'"></button>
                             <button class="button" type="button" @click="closeAutoConfirm">انصراف</button>
                         </footer>
                     </div>

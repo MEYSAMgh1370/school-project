@@ -29,8 +29,7 @@
                 </h2>
                 @if(mine.empty())
                     <div class="notification" role="status">
-                        هنوز کلاسی به شما واگذار نشده است. مدیر مدرسه کلاس‌ها را به شما می‌سپارد؛ بعد از آن اینجا
-                        می‌بینید.
+                        هنوز کلاسی برای تدریس ندارید. از مدیر مدرسه بخواهید شما را به کلاس یا برنامهٔ کلاسی اضافه کند.
                     </div>
                 @else
                     <div class="columns is-multiline">
@@ -79,8 +78,7 @@
                 <h2 class="title is-5" id="dashboard-wards-title">فرزندان من</h2>
                 @if(model.wards().isEmpty())
                     <div class="notification is-light">
-                        هنوز فرزندی به حساب شما متصل نشده است. از مدیر مدرسه بخواهید فرزندتان را به این حساب
-                        متصل کند؛ بعد از آن اینجا می‌بینید.
+                        هنوز فرزندی در حساب شما ثبت نشده است. از مدیر مدرسه بخواهید شما را به‌عنوان والد فرزندتان ثبت کند.
                     </div>
                 @else
                     <div class="columns is-multiline is-variable is-3">
@@ -103,7 +101,7 @@
                                             @if(ward.attendance().name().equals("PRESENT"))
                                                 <span class="tag is-success is-light">حاضر</span>
                                             @elseif(ward.attendance().name().equals("LATE"))
-                                                <span class="tag is-warning is-light">دیر آمده</span>
+                                                <span class="tag is-warning is-light">با تأخیر</span>
                                             @elseif(ward.attendance().name().equals("ABSENT"))
                                                 <span class="tag is-danger">غایب</span>
                                             @elseif(ward.attendance().name().equals("ABSENT_EXCUSED"))
@@ -123,11 +121,11 @@
                                         @if(ward.hasNoInvoices())
                                             <span class="tag is-light">فاکتوری صادر نشده</span>
                                         @elseif(ward.isOverdue())
-                                            <span class="tag is-danger"><span x-text="Calendar.digits('${ward.overdueCount()}')">${ward.overdueCount()}</span>&nbsp;فاکتور دیرکرد</span>
+                                            <span class="tag is-danger"><span x-text="Calendar.digits('${ward.overdueCount()}')">${ward.overdueCount()}</span>&nbsp;فاکتور با سررسید گذشته</span>
                                         @elseif(ward.isOpen())
                                             <span class="tag is-warning"><span x-text="Calendar.digits('${ward.openCount()}')">${ward.openCount()}</span>&nbsp;فاکتور در انتظار پرداخت</span>
                                         @else
-                                            <span class="tag is-success">همه‌ی فاکتورها تسویه‌شده</span>
+                                            <span class="tag is-success">همهٔ فاکتورها تسویه شده‌اند</span>
                                         @endif
                                     </p>
                                     <%-- لینک‌های هر فرزند: فقط شناسه‌ی او و شناسه‌ی مدرسه در URL می‌رود
@@ -250,12 +248,12 @@
                     @if(row.hasInvoices())
                         <p class="mb-2">
                             <strong><span x-text="Calendar.digits('${row.percentPaid()}')">${row.percentPaid()}</span>٪</strong>
-                            از شهریه‌ی صادرشده پرداخت شده است.
+                            از مبلغ فاکتورهای شهریه پرداخت شده است.
                         </p>
                         <progress class="progress is-primary" value="${row.percentPaid()}" max="100"
                                   aria-label="درصد پرداخت شهریه">${row.percentPaid()}٪</progress>
                     @else
-                        <p class="mb-0">هنوز فاکتور شهریه‌ای صادر نشده است؛ بعد از صدور، درصد پرداخت اینجا می‌آید.</p>
+                        <p class="mb-0">هنوز فاکتور شهریه‌ای صادر نشده است.</p>
                     @endif
                     <p class="mt-3 mb-0"><a href="/finance">امور مالی</a></p>
                 </div>
@@ -275,9 +273,9 @@
                     <h2 class="title is-5 mb-1" id="dashboard-attendance-title-${attendance.schoolId()}">حضور و غیاب امروز</h2>
                     <p class="is-size-7 has-text-grey mb-3">${attendance.schoolName()}</p>
                     @if(!attendance.schoolDay())
-                        <p class="mb-0">امروز روز درسیِ مدرسه نیست (آخرِ هفته یا تعطیلیِ ثبت‌شده در تقویم مدرسه).</p>
+                        <p class="mb-0">امروز طبق تقویم مدرسه تعطیل است.</p>
                     @elseif(!attendance.hasRoll())
-                        <p class="mb-0">هنوز حضور و غیابی ثبت نشده است؛ بعد از ثبتِ معلم‌ها، رقم اینجا می‌آید.</p>
+                        <p class="mb-0">هنوز حضور و غیابی ثبت نشده است.</p>
                     @else
                         <p class="mb-2">
                             <strong><span x-text="Calendar.digits('${attendance.absent()}')">${attendance.absent()}</span> غایب</strong>
@@ -288,11 +286,11 @@
                                   aria-label="درصد حضور امروز">${attendance.percentValue()}٪</progress>
                         @if(attendance.classesWithoutRoll() > 0)
                             <p class="is-size-7 has-text-grey mb-0">
-                                <span x-text="Calendar.digits('${attendance.classesWithoutRoll()}')">${attendance.classesWithoutRoll()}</span> کلاس بدون ثبت
+                                <span x-text="Calendar.digits('${attendance.classesWithoutRoll()}')">${attendance.classesWithoutRoll()}</span> کلاس بدون حضور و غیاب
                             </p>
                         @endif
                     @endif
-                    <p class="mt-3 mb-0"><a href="/attendance/report">غایبین امروز</a></p>
+                    <p class="mt-3 mb-0"><a href="/attendance/report">غایبان امروز</a></p>
                 </div>
             </section>
           @endif
@@ -335,10 +333,10 @@
 
                 <div x-show="loaded && !error">
                     <p id="dashboardTimetableNotEnrolled" x-show="!enrolled && !isTeacher()">
-                        هنوز در هیچ کلاسی ثبت‌نام نشده‌اید؛ بعد از ثبت‌نام، برنامه‌ی کلاس شما اینجا می‌آید.
+                        هنوز در کلاسی ثبت‌نام نشده‌اید. پس از ثبت‌نام، برنامهٔ کلاس را اینجا می‌بینید.
                     </p>
                     <p id="dashboardTimetableNoYear" x-show="enrolled && academicYear === null">
-                        برنامه‌ی امروز هنوز آماده نیست؛ مدرسه آن را اعلام می‌کند.
+                        برنامهٔ امروز هنوز آماده نیست.
                     </p>
                     <p id="dashboardTimetableHoliday" x-show="enrolled && academicYear !== null && !isSchoolDay()">
                         امروز روز کلاسی نیست (روزهای کلاسی <span x-text="schoolDaysLabel()"></span> است).
@@ -459,8 +457,8 @@
             <div class="box" x-data="schoolEntryLinks()">
                 <h2 class="title is-5">نشانی ورود مدرسه</h2>
                 <p class="is-size-7 has-text-grey mb-3">
-                    این نشانی را بین معلم‌ها، دانش‌آموزان و والدین پخش کنید تا
-                    از درِ اختصاصیِ مدرسه‌ی شما وارد شوند.
+                    این نشانی را برای معلمان، دانش‌آموزان و والدین بفرستید تا
+                    از صفحهٔ ورود مدرسهٔ شما وارد شوند.
                 </p>
                 @for(var entry : model.schoolEntries())
                     <div class="mb-4">
@@ -509,8 +507,8 @@
              x-data="phoneNumberField()" x-init="phoneNumber = $el.dataset.phoneNumber">
             <h2 class="title is-5">شماره تلفن</h2>
             <p class="is-size-7 has-text-grey mb-3">
-                با ثبت شماره تلفن می‌توانید ربات بله را به حساب خود متصل کنید و
-                با کدِ پیامکی (به‌جای رمز عبور) وارد شوید.
+                با ثبت شماره تلفن می‌توانید ربات بله را به حساب خود متصل کنید.
+                اگر ورود پیامکی فعال باشد، می‌توانید با کد پیامکی هم وارد شوید.
             </p>
             <form @submit.prevent="save">
                 <label class="label" for="dashboardPhone">شماره تلفن همراه</label>
@@ -526,7 +524,7 @@
                         </button>
                     </div>
                 </div>
-                <p class="help" id="dashboardPhoneHelp">شماره‌ی موبایلی که با آن در بله هستید، مثلاً ۰۹۱۲۳۴۵۶۷۸۹</p>
+                <p class="help" id="dashboardPhoneHelp">اگر از بله استفاده می‌کنید، همان شمارهٔ حساب بله را وارد کنید. نمونه: ۰۹۱۲۳۴۵۶۷۸۹</p>
             </form>
             <div class="notification is-danger mt-3" role="alert"
                  x-cloak x-show="errorMessage"><span class="app-notice">@template.layout.icon(name = "alert", size = 20)<span x-text="errorMessage"></span></span></div>

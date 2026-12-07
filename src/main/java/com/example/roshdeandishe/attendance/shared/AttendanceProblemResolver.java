@@ -16,7 +16,7 @@ public class AttendanceProblemResolver {
         return switch (error) {
             case AttendanceError.InvalidAttendanceDay e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-attendance-day",
-                    "روز برای حضور و غیاب معتبر نیست",
+                    "ثبت حضور و غیاب در این تاریخ ممکن نیست",
                     e.reason()
             );
             case AttendanceError.ClassNotFound e -> ProblemDetailFactory.problem(
@@ -47,12 +47,12 @@ public class AttendanceProblemResolver {
             );
             case AttendanceError.InvalidMark e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-attendance-mark",
-                    "حضور و غیاب نامعتبر است",
+                    "اطلاعات حضور و غیاب نامعتبر است",
                     e.reason()
             );
             case AttendanceError.InvalidRange e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-attendance-range",
-                    "بازه‌ی گزارش نامعتبر است",
+                    "بازهٔ گزارش نامعتبر است",
                     e.reason()
             );
             case AttendanceError.NotYourClass e -> ProblemDetailFactory.problem(
@@ -63,32 +63,32 @@ public class AttendanceProblemResolver {
             case AttendanceError.PastEditNotAllowed e -> ProblemDetailFactory.problem(
                     HttpStatus.FORBIDDEN, "attendance-past-edit-not-allowed",
                     "ویرایش روزهای گذشته مجاز نیست",
-                    "حضور و غیابِ " + e.day() + " گذشته است و فقط روزِ جاری را می‌توانید ثبت یا ویرایش کنید."
+                    "تاریخ " + e.day() + " گذشته است. شما فقط می‌توانید حضور و غیاب امروز را ثبت یا ویرایش کنید."
             );
             case AttendanceError.NotYourChild e -> ProblemDetailFactory.problem(
                     HttpStatus.FORBIDDEN, "attendance-not-your-child",
-                    "این دانش‌آموز فرزند شما نیست",
-                    "فقط ولیِ لینک‌شده‌ی دانش‌آموز می‌تواند برای غیبتش عذر ثبت کند."
+                    "این دانش‌آموز در فهرست فرزندان شما نیست",
+                    "فقط والدی که به‌عنوان سرپرست این دانش‌آموز در سامانه ثبت شده است می‌تواند دلیل غیبت را بفرستد."
             );
             case AttendanceError.InvalidExcuse e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-excuse",
-                    "عذر نامعتبر است",
+                    "اطلاعات دلیل غیبت نامعتبر است",
                     e.reason()
             );
             case AttendanceError.NoAbsenceToExcuse e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "no-absence-to-excuse",
-                    "غیبتی برای عذر وجود ندارد",
+                    "غیبتی برای این تاریخ ثبت نشده است",
                     "دانش‌آموز " + e.studentId() + " در " + e.day() + " غایب ثبت نشده است."
             );
             case AttendanceError.ExcuseAlreadyDecided e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "excuse-already-decided",
-                    "عذر قبلاً بررسی شده است",
-                    "عذر " + e.excuseId() + " قبلاً تأیید یا رد شده و دیگر تغییر نمی‌کند."
+                    "دلیل غیبت قبلاً بررسی شده است",
+                    "دلیل غیبت با شناسهٔ " + e.excuseId() + " قبلاً تأیید یا رد شده است و دیگر نمی‌توان آن را تغییر داد."
             );
             case AttendanceError.ExcuseNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "excuse-not-found",
-                    "عذر یافت نشد",
-                    "عذری با شناسه " + e.excuseId() + " یافت نشد."
+                    "دلیل غیبت یافت نشد",
+                    "دلیل غیبت با شناسهٔ " + e.excuseId() + " یافت نشد."
             );
         };
     }

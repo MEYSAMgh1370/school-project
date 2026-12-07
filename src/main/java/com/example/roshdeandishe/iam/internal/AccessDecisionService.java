@@ -42,7 +42,7 @@ class AccessDecisionService {
                 .orElseThrow(() -> new IamException(new IamError.ModuleNotFound(moduleCode)));
 
         return switch (module.getScope()) {
-            case PLATFORM -> new AccessDecision.Granted("ماژول در سطح پلتفرم و برای همه باز است.");
+            case PLATFORM -> new AccessDecision.Granted("این ماژول برای همهٔ کاربران سامانه در دسترس است.");
             case SCHOOL -> decideForSchoolScope(module, context);
             case USER -> decideForUserScope(module, userId);
         };
@@ -51,8 +51,8 @@ class AccessDecisionService {
     private AccessDecision decideForSchoolScope(ModuleEntity module, AccessContext context) {
         if (!(context instanceof AccessContext.SchoolContext schoolContext)) {
             return new AccessDecision.Denied(
-                    "ماژول '" + module.getCode() + "' مدرسه‌محور است اما هیچ context مدرسه‌ای ارسال نشده " +
-                    "(هدر X-School-ID موجود نیست)."
+                    "ماژول «" + module.getCode() + "» به شناسهٔ مدرسه نیاز دارد " +
+                    "(هدر X-School-ID ارسال نشده است)."
             );
         }
 
@@ -63,7 +63,7 @@ class AccessDecisionService {
         return active
                 ? new AccessDecision.Granted("مدرسه " + schoolContext.schoolId() + " اشتراک فعال دارد.")
                 : new AccessDecision.Denied(
-                        "مدرسه " + schoolContext.schoolId() + " اشتراک فعالی برای '" + module.getCode() + "' ندارد."
+                        "مدرسه " + schoolContext.schoolId() + " به ماژول «" + module.getCode() + "» دسترسی فعال ندارد."
                   );
     }
 
@@ -75,7 +75,7 @@ class AccessDecisionService {
         return active
                 ? new AccessDecision.Granted("کاربر " + userId + " اشتراک شخصی فعال دارد.")
                 : new AccessDecision.Denied(
-                        "کاربر " + userId + " اشتراک شخصی فعالی برای '" + module.getCode() + "' ندارد."
+                        "کاربر " + userId + " به ماژول «" + module.getCode() + "» دسترسی شخصی فعال ندارد."
                   );
     }
 }

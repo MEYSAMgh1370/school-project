@@ -12,7 +12,7 @@
     <div class="container">
         @template.layout.page-header(
             title = "نمره‌های من",
-            subtitle = "نمره‌های خودتان و فرزندانِ لینک‌شده‌ به شما در این مدرسه.")
+            subtitle = "نمره‌های شما یا فرزندانتان در این مدرسه.")
 
         <%-- نامِ فرزندان از سمت سرور می‌رسد (API نمره‌ها نام نمی‌دهد)؛ به‌صورت
              attribute می‌آید تا escape درست HTML را JTE انجام دهد، نه یک رشته‌ی JSON
@@ -27,7 +27,7 @@
         </div>
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مشاهده‌ی نمرات، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مشاهده‌ی نمرات، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             successNotice = false,
             content = @`
 
@@ -85,7 +85,7 @@
                                     <tr>
                                         <td dir="ltr" x-text="Calendar.digits(grade.academicYear)"></td>
                                         <td x-text="termLabel(grade.term)"></td>
-                                        <td x-text="grade.courseName || 'نمره‌ی کل'" :class="{ 'has-text-grey': !grade.courseName }"></td>
+                                        <td x-text="grade.courseName || 'نمرهٔ کل'" :class="{ 'has-text-grey': !grade.courseName }"></td>
                                         <td x-text="gradeValue(grade)"></td>
                                         <td x-text="grade.comment || '—'"></td>
                                         <td dir="ltr" x-text="Calendar.formatDate(grade.recordedAt)"></td>

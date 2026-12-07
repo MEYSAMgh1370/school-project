@@ -12,7 +12,7 @@
             title = "کلاس‌های مدرسه")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مدیریت کلاس‌ها، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مدیریت کلاس‌ها، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                 <%-- فرمِ ساخت کلاس فقط برای نقشی با CLASS_MANAGE دیده می‌شود؛ به معلم نشان‌دادنِ فرمی که ثبتش همیشه ۴۰۳
@@ -74,7 +74,7 @@
                                 <button class="button is-light" type="button"
                                         @click="toggleRoster(classItem.id)"
                                         :aria-expanded="selectedClassId === classItem.id ? 'true' : 'false'">
-                                    <span x-text="selectedClassId === classItem.id ? 'بستن فهرست' : 'مشاهده دانش‌آموزان'"></span>
+                                    <span x-text="selectedClassId === classItem.id ? 'بستن فهرست' : 'مشاهدهٔ دانش‌آموزان'"></span>
                                     <span class="tag is-light app-inline-gap" x-text="Calendar.digits(rosterFor(classItem.id).length)"></span>
                                 </button>
                             </div>

@@ -56,7 +56,7 @@ public class SchoolSettingsController {
         if (!(year || finance || plan || bot)) {
             // بدون هیچ‌کدام از چهار مجوز چیزی برای نشان‌دادن نیست
             throw new IamException(new IamError.PermissionDenied(SCHOOL_SETTINGS_MANAGE, schoolId,
-                    "هیچ‌یک از مجوزهای تنظیمات مدرسه را ندارید."));
+                    "شما به هیچ بخشی از تنظیمات این مدرسه دسترسی ندارید."));
         }
         SchoolId school = new SchoolId(schoolId);
         AcademicYearResponse currentYear = !year ? null : schoolFacade.findCurrentAcademicYear(school)
@@ -77,7 +77,7 @@ public class SchoolSettingsController {
     public BotSection setBot(@PathVariable Long schoolId, @RequestBody(required = false) SetBotSettingsRequest request) {
         TenantContext.requireMatches(schoolId);
         if (request == null || request.enabled() == null) {
-            throw new SchoolException(new SchoolError.InvalidSetting("مقدار روشن/خاموش الزامی است."));
+            throw new SchoolException(new SchoolError.InvalidSetting("مشخص کنید «پرسش و پاسخ» ربات فعال باشد یا غیرفعال."));
         }
         Set<String> roles = SchoolRoleCodes.validate(iamFacade, schoolId,
                 request.roles() == null ? List.<String>of() : request.roles());

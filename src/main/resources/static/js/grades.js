@@ -137,7 +137,7 @@ document.addEventListener('alpine:init', () => {
                 return true;
             }
             this.filter[key] = this.loadedFor[key];
-            this.error = 'نمره‌های ثبت‌نشده دارید. اول «ثبت همه» را بزنید یا آن‌ها را پاک کنید، سپس انتخاب را عوض کنید.';
+            this.error = 'نمره‌های ثبت‌نشده دارید. «ثبت همه» را بزنید یا مقادیر ویرایش‌شده را به حالت قبلی برگردانید، سپس انتخاب را تغییر دهید.';
             return true;
         },
 
@@ -231,7 +231,7 @@ document.addEventListener('alpine:init', () => {
         courseLabel() {
             const id = this.filter.courseId ? parseInt(this.filter.courseId, 10) : null;
             const course = this.courses.find(c => c.id === id);
-            return course ? course.name : 'نمره‌ی کل';
+            return course ? course.name : 'نمرهٔ کل';
         },
 
         // همان تفکیک دولایه‌ی §5 که finance.js/expenses.js دارند - ACADEMIC
@@ -242,10 +242,10 @@ document.addEventListener('alpine:init', () => {
                 const body = await response.json();
                 const type = body.type || '';
                 if (type.endsWith('module-not-entitled')) {
-                    return { blocking: true, message: 'این مدرسه ماژول آموزشی را فعال ندارد. برای فعال‌سازی با پشتیبانی تماس بگیرید.' };
+                    return { blocking: true, message: 'بخش آموزش برای این مدرسه فعال نیست. برای فعال‌سازی با پشتیبانی تماس بگیرید.' };
                 }
                 if (type.endsWith('permission-denied')) {
-                    return { blocking: true, message: 'نقش انتخاب‌شده‌ی شما اجازه‌ی مدیریت نمرات را ندارد.' };
+                    return { blocking: true, message: 'با نقش فعلی نمی‌توانید نمره‌ها را مدیریت کنید.' };
                 }
                 return { blocking: false, message: body.detail || body.title || 'خطایی رخ داد.' };
             } catch (e) {
@@ -365,7 +365,7 @@ document.addEventListener('alpine:init', () => {
             }
             // «بارگذاری» جدول را از سرور دوباره می‌سازد و نمره‌های تایپ‌شده‌ی ثبت‌نشده را دور می‌ریزد
             if (this.dirtyRows().length > 0) {
-                this.error = 'نمره‌های ثبت‌نشده دارید. اول «ثبت همه» را بزنید، سپس دوباره بارگذاری کنید.';
+                this.error = 'نمره‌های ثبت‌نشده دارید. «ثبت همه» را بزنید و دوباره بارگذاری کنید.';
                 return;
             }
             const seq = ++this.loadSeq;
@@ -776,7 +776,7 @@ document.addEventListener('alpine:init', () => {
 
         async saveGrade(row) {
             if (!this.validateRow(row)) {
-                this.error = 'برخی نمرات نامعتبرند - قبل از ثبت آن‌ها را اصلاح کنید.';
+                this.error = 'نمره‌های مشخص‌شده را اصلاح کنید و دوباره تلاش کنید.';
                 return;
             }
 
@@ -792,7 +792,7 @@ document.addEventListener('alpine:init', () => {
                     this.error = result.message;
                     return;
                 }
-                this.notice = `نمره‌ی ${row.name} (${submittedCourseLabel}) با موفقیت ثبت شد.`;
+                this.notice = `نمرهٔ ${row.name} (${submittedCourseLabel}) ثبت شد.`;
             } catch (e) {
                 this.error = 'ارتباط با سرور برقرار نشد.';
             } finally {
@@ -812,7 +812,7 @@ document.addEventListener('alpine:init', () => {
             const pending = this.dirtyRows();
             // ردیفِ نیمه‌پُرنشده (مقدارِ پاک‌شده) ثبت نمی‌شود و خطا هم نیست
             if (pending.length === 0) {
-                this.notice = 'نمره‌ی تازه‌ای برای ثبت نیست.';
+                this.notice = 'نمره‌ای برای ثبت وجود ندارد.';
                 return;
             }
             this.savingAll = true;
@@ -848,7 +848,7 @@ document.addEventListener('alpine:init', () => {
             this.reviewIds = failedIds;
             if (failedIds.length === 0) {
                 this.chip = 'all';
-                this.notice = `نمره‌ی ${this.fa(saved)} دانش‌آموز (${courseLabel}) با موفقیت ثبت شد.`;
+                this.notice = `نمرهٔ ${this.fa(saved)} دانش‌آموز (${courseLabel}) ثبت شد.`;
                 return;
             }
             this.chip = 'fix';

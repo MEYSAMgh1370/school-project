@@ -57,7 +57,7 @@ document.addEventListener('alpine:init', () => {
             if (!this.school) {
                 return '';
             }
-            return `پایه‌ی مجاز برای این مدرسه: ${this.school.minGrade} تا ${this.school.maxGrade}`;
+            return `پایه‌های مجاز این مدرسه: ${this.school.minGrade} تا ${this.school.maxGrade}`;
         },
 
         // نام معلم از iam.MembershipController گرفته می‌شود - ماژول academic
@@ -77,7 +77,7 @@ document.addEventListener('alpine:init', () => {
 
         teacherName(teacherId) {
             if (!teacherId) {
-                return 'تخصیص‌نشده';
+                return 'بدون معلم';
             }
             const teacher = this.teachers.find(t => t.userId === teacherId);
             return teacher ? teacher.fullName : 'نام معلم در دسترس نیست';

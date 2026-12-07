@@ -80,7 +80,7 @@ class LoginDashboardFlowIntegrationTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "data-post-authentication-destination=\"/schools/new\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("ساخت حساب مدیر مدرسه")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("قدم ۱ از ۲")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("مرحلهٔ ۱ از ۲")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "href=\"/login?next=/schools/new\"")));
 
@@ -241,7 +241,7 @@ class LoginDashboardFlowIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("data-phone-number=\"\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
-                        "شماره‌ی موبایلی که با آن در بله هستید، مثلاً ۰۹۱۲۳۴۵۶۷۸۹")));
+                        "اگر از بله استفاده می‌کنید، همان شمارهٔ حساب بله را وارد کنید. نمونه: ۰۹۱۲۳۴۵۶۷۸۹")));
 
         mockMvc.perform(put("/api/me/phone")
                         .with(csrf())

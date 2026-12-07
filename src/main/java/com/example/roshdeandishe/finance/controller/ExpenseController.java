@@ -243,7 +243,7 @@ public class ExpenseController {
             case "paymentMethod" -> expenseFacade.summaryByMethod(schoolId, from, to).stream()
                     .map(ExpenseController::toResponse).toList();
             default -> throw new FinanceException(new FinanceError.InvalidExpense(
-                    "groupBy باید یکی از category، vendor یا paymentMethod باشد."));
+                    "برای گروه‌بندی گزارش، groupBy باید یکی از این مقادیر باشد: category (دسته)، vendor (طرف حساب) یا paymentMethod (روش پرداخت)."));
         };
     }
 

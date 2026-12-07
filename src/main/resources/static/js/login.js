@@ -72,9 +72,9 @@ document.addEventListener('alpine:init', () => {
                 });
                 if (!response.ok) {
                     if (response.status === 404) {
-                        this.otpErrorMessage = 'شماره تلفن ثبت نشده است. ابتدا با ایمیل و رمز عبور وارد شوید و شماره خود را در پیشخوان ثبت کنید.';
+                        this.otpErrorMessage = 'این شمارهٔ تلفن ثبت نشده است. با ایمیل و رمز عبور وارد شوید و شمارهٔ همراهتان را در بخش «شماره تلفن» پیشخوان ثبت کنید.';
                     } else if (response.status === 503) {
-                        this.otpErrorMessage = 'ارسال پیامک الان ممکن نیست. با ایمیل و رمز عبور وارد شوید یا بعداً دوباره تلاش کنید.';
+                        this.otpErrorMessage = 'فعلاً امکان ارسال پیامک وجود ندارد. با ایمیل و رمز عبور وارد شوید یا بعداً دوباره تلاش کنید.';
                     } else {
                         this.otpErrorMessage = 'خطایی رخ داد. دوباره تلاش کنید.';
                     }
@@ -105,9 +105,9 @@ document.addEventListener('alpine:init', () => {
                     return;
                 }
                 if (response.status === 410) {
-                    this.otpErrorMessage = 'کد تأیید منقضی شده است. یک کد جدید درخواست کنید.';
+                    this.otpErrorMessage = 'اعتبار کد تأیید تمام شده است. «تغییر شماره یا درخواست کد جدید» را بزنید.';
                 } else if (response.status === 400) {
-                    this.otpErrorMessage = 'کد وارد‌شده صحیح نیست.';
+                    this.otpErrorMessage = 'کد تأیید نادرست است.';
                 } else {
                     this.otpErrorMessage = 'خطایی رخ داد. دوباره تلاش کنید.';
                 }

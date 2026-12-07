@@ -210,7 +210,7 @@ public class FinanceController {
     ) {
         TenantContext.requireMatches(schoolId);
         if (request.count() == null) {
-            throw new FinanceException(new FinanceError.InvalidInstallments("تعداد اقساط الزامی است."));
+            throw new FinanceException(new FinanceError.InvalidInstallments("تعداد اقساط را مشخص کنید."));
         }
 
         // فاصله‌ی خالی = ۱ ماه؛ تاریخِ خالی را خودِ facade فقط وقتی مانده‌ای هست رد می‌کند
@@ -255,7 +255,7 @@ public class FinanceController {
                                                    @RequestBody(required = false) SetInstallmentsRequest request) {
         TenantContext.requireMatches(schoolId);
         if (request == null || request.enabled() == null) {
-            throw new FinanceException(new FinanceError.InvalidSetting("مقدار روشن/خاموش الزامی است."));
+            throw new FinanceException(new FinanceError.InvalidSetting("مشخص کنید تقسیط شهریه فعال باشد یا غیرفعال."));
         }
         financeFacade.setInstallmentsEnabled(schoolId, request.enabled());
         return new FinanceSettingsResponse(schoolFacade.isInstallmentsEnabled(new SchoolFacade.SchoolId(schoolId)));

@@ -36,7 +36,7 @@ import static org.mockito.Mockito.when;
 
 class BaleUpdateHandlerTest {
 
-    private static final String NOT_LINKED = "حساب شما هنوز متصل نشده است. لطفاً ابتدا /start را ارسال کنید.";
+    private static final String NOT_LINKED = "حساب شما هنوز به ربات متصل نیست. برای شروع اتصال، /start را بفرستید.";
 
     private BaleLinkRepository links;
     private BaleClient client;
@@ -313,7 +313,7 @@ class BaleUpdateHandlerTest {
         handler.handle(BotRef.SHARED, textUpdate(42L, "فرزندان من"));
 
         verify(client).sendMessage("tok", 42L,
-                "- سارا (مدرسه #10): 0 فاکتور صادرشده\n- دانش‌آموز #2000 (مدرسه #10): 0 فاکتور صادرشده");
+                "- سارا (مدرسه #10): 0 فاکتور صادر شده است\n- دانش‌آموز #2000 (مدرسه #10): 0 فاکتور صادر شده است");
     }
 
     @Test
@@ -352,7 +352,7 @@ class BaleUpdateHandlerTest {
 
     // ---------------------------------------------------------------- تنظیمات بات مدرسه
 
-    private static final String BOT_OFF = "بات برای مدرسه‌ی شما فعال نیست.";
+    private static final String BOT_OFF = "پرسش و پاسخ ربات برای مدرسه یا نقش شما فعال نیست.";
 
     private void parentOfDisabledSchool() {
         link(42L, 7L);

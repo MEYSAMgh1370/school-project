@@ -49,7 +49,7 @@ class PlatformHolidaysPageRenderTest {
         String html = render();
 
         assertThat(html).contains("x-data=\"platformHolidaysPage()\"").contains("<title>تعطیلی‌های سراسری - ");
-        assertThat(html).contains("این روزها در برنامه‌ی سالانه‌ی همه‌ی مدرسه‌ها می‌آیند و روز را در همه‌ی مدرسه‌ها تعطیل می‌کنند");
+        assertThat(html).contains("تعطیلی‌های سراسری برای همهٔ مدرسه‌ها اعمال می‌شوند و در برنامهٔ سالانهٔ آن‌ها نمایش داده می‌شوند");
         assertThat(html).contains("id=\"platformHolidaysAdd\"").contains("افزودن تعطیلی</button>");
         // سرصفحه + «افزودن» داخل modal؛ اقدامِ اصلیِ صفحه فقط یکی است
         assertThat(count(html, "button is-link")).isEqualTo(2);
@@ -69,8 +69,8 @@ class PlatformHolidaysPageRenderTest {
     void theEmptyStatesTeachAndErrorsAndSuccessShareOneNoticeArea() {
         String html = render();
 
-        assertThat(html).contains("تعطیلی‌های ملی و مذهبی را اینجا با «افزودن تعطیلی» ثبت کنید")
-                .contains("هر مدرسه آن‌ها را خودکار در برنامه‌ی سالانه‌اش می‌بیند");
+        assertThat(html).contains("برای این سال تعطیلی سراسری ثبت نشده است")
+                .contains("برای ثبت تعطیلی ملی یا مذهبی «افزودن تعطیلی» را بزنید");
         // `&&` در صفت escape می‌شود؛ مرورگر قبل از Alpine دوباره decode می‌کند
         assertThat(html).contains("items.length === 0");
         assertThat(html).contains("هنوز هیچ سال تحصیلی‌ای تعریف نشده است");
@@ -101,7 +101,7 @@ class PlatformHolidaysPageRenderTest {
 
         // layout/school-scope (هشدارِ «مدرسه انتخاب کنید» و x-if="schoolId") نیست
         assertThat(html).doesNotContain("schoolId").doesNotContain("x-if=\"schoolId\"")
-                .doesNotContain("مدرسه‌ای انتخاب نشده").doesNotContain("از سوییچر بالا");
+                .doesNotContain("مدرسه‌ای انتخاب نشده").doesNotContain("از فهرست بالای صفحه");
         assertThat(html).doesNotContain("/js/school-api.js");
         String js = resource("/static/js/platform-holidays.js");
         assertThat(js).doesNotContain("X-School-ID").doesNotContain("SchoolApi").doesNotContain("selectedSchoolId")

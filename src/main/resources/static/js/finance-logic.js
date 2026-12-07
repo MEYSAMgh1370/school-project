@@ -66,9 +66,9 @@ window.FinanceLogic = (function () {
             case 'PENDING':
                 return formattedDeadline ? 'مشروط تا ' + formattedDeadline : 'مشروط';
             case 'EARNED':
-                return 'حاصل شد';
+                return 'قطعی شد';
             case 'LAPSED':
-                return 'ساقط شد';
+                return 'لغو شد';
             default:
                 return 'دائمی';
         }

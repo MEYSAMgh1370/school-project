@@ -42,8 +42,8 @@ public class AcademicExceptionHandler {
             );
             case AcademicError.GuardianNotEligible e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "guardian-not-eligible",
-                    "کاربر واجد شرایط ولی نیست",
-                    "کاربر " + e.guardianUserId() + " عضویت ولیِ فعالی در این مدرسه ندارد."
+                    "عضویت فعال با نقش والد لازم است",
+                    "کاربر " + e.guardianUserId() + " در این مدرسه عضویت فعال با نقش والد ندارد."
             );
             case AcademicError.StudentNotInClass e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "student-not-in-class",
@@ -52,8 +52,8 @@ public class AcademicExceptionHandler {
             );
             case AcademicError.GradingSchemeMismatch e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "grading-scheme-mismatch",
-                    "عدم تطابق با شِمای نمره‌دهی",
-                    "این کلاس شِمای " + e.expectedScheme() + " دارد؛ فیلد متناظر با همین شِما را پر کنید."
+                    "نمره با شیوهٔ نمره‌دهی کلاس سازگار نیست",
+                    "شیوهٔ نمره‌دهی این کلاس " + e.expectedScheme() + " است. نمره را فقط با فیلد مربوط به همین شیوه ارسال کنید."
             );
             case AcademicError.InvalidGrade e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-grade",
@@ -72,13 +72,13 @@ public class AcademicExceptionHandler {
             );
             case AcademicError.CourseNotForClass e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "course-not-for-class",
-                    "درس مربوط به پایه‌ی این کلاس نیست",
-                    "درس " + e.courseId() + " برای پایه‌ی کلاس " + e.classId() + " تعریف نشده است."
+                    "درس برای پایهٔ این کلاس تعریف نشده است",
+                    "درس " + e.courseId() + " برای پایهٔ کلاس " + e.classId() + " تعریف نشده است."
             );
             case AcademicError.AcademicYearNotAllowed e -> ProblemDetailFactory.problem(
                     HttpStatus.FORBIDDEN, "academic-year-not-allowed",
                     "دسترسی به این سال تحصیلی مجاز نیست",
-                    "فقط مدیر مدرسه سال‌های غیرجاری را می‌بیند؛ سالِ «" + e.academicYear() + "» جاری نیست."
+                    "شما اجازهٔ مشاهدهٔ اطلاعات سال تحصیلی درخواستی («" + e.academicYear() + "») را ندارید."
             );
             case AcademicError.CourseNotValidForYear e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "course-not-valid-for-year",
@@ -88,7 +88,7 @@ public class AcademicExceptionHandler {
             case AcademicError.CourseNotGradable e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "course-not-gradable",
                     "این درس در کارنامه نمی‌آید",
-                    "درس " + e.courseId() + " فقط در برنامهٔ کلاسی هست و نمره‌پذیر نیست."
+                    "درس " + e.courseId() + " فقط در برنامهٔ کلاسی دیده می‌شود و نمی‌توان برای آن نمره ثبت کرد."
             );
             case AcademicError.InvalidAcademicYear e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-academic-year",
@@ -98,11 +98,11 @@ public class AcademicExceptionHandler {
             case AcademicError.YearNotChosen e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "year-not-chosen",
                     "سال تحصیلی جاری انتخاب نشده است",
-                    "اول در صفحه‌ی «سال تحصیلی» سالِ جاری مدرسه را انتخاب کنید."
+                    "سال تحصیلی جاری را در بخش «سال تحصیلی» صفحهٔ «تنظیمات مدرسه» انتخاب کنید."
             );
             case AcademicError.InvalidRollover e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-rollover",
-                    "درخواست ارتقا یا انتساب نامعتبر است",
+                    "درخواست ارتقا یا ثبت اطلاعات در سال تحصیلی نامعتبر است",
                     e.reason()
             );
             case AcademicError.ClassNotInYear e -> ProblemDetailFactory.problem(
@@ -112,29 +112,29 @@ public class AcademicExceptionHandler {
             );
             case AcademicError.ClassGradeMismatch e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "class-grade-mismatch",
-                    "پایه‌ی کلاس با پایه‌ی دانش‌آموز نمی‌خواند",
-                    "کلاس " + e.classId() + " پایه‌ی " + e.classGrade() + " است ولی این دانش‌آموز پایه‌ی " + e.expectedGrade() + " می‌شود."
+                    "پایهٔ کلاس با پایهٔ دانش‌آموز یکی نیست",
+                    "کلاس " + e.classId() + " برای پایهٔ " + e.classGrade() + " است. برای این دانش‌آموز کلاسی در پایهٔ " + e.expectedGrade() + " انتخاب کنید."
             );
             case AcademicError.InvalidTrack e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-track",
                     "رشته نامعتبر است",
-                    "رشته‌ی «" + e.track() + "» نامعتبر است؛ فقط ریاضی، تجربی یا انسانی."
+                    "رشتهٔ «" + e.track() + "» نامعتبر است. یکی از رشته‌های ریاضی، تجربی یا انسانی را انتخاب کنید."
             );
             case AcademicError.TrackNeedsCurrentYear e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "track-needs-current-year",
                     "مدرسه سال تحصیلی جاری ندارد",
-                    "رشته روی ثبت‌نامِ سالِ جاری ذخیره می‌شود؛ اول در صفحه‌ی «سال تحصیلی» سالِ جاری مدرسه را انتخاب کنید."
+                    "رشته در ثبت‌نام سال جاری ذخیره می‌شود. ابتدا سال تحصیلی جاری را در صفحهٔ «تنظیمات مدرسه» انتخاب کنید."
             );
             case AcademicError.StudentNotEnrolledInYear e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "student-not-enrolled-in-year",
                     "دانش‌آموز در این سال تحصیلی ثبت‌نام نشده است",
                     "دانش‌آموز " + e.studentId() + " در سال تحصیلی «" + e.academicYear()
-                            + "» ثبت‌نام ندارد؛ اول او را در همین سال ثبت‌نام کنید."
+                            + "» ثبت‌نام نشده است. ابتدا او را در همین سال ثبت‌نام کنید."
             );
             case AcademicError.NoAcademicYearForDate e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "no-academic-year-for-date",
                     "برای این تاریخ سال تحصیلی تعریف نشده است",
-                    "هیچ سال تحصیلی‌ای شامل تاریخ " + e.date() + " نیست."
+                    "تاریخ " + e.date() + " در محدودهٔ هیچ سال تحصیلی تعریف‌شده‌ای نیست."
             );
             case AcademicError.NoCurrentAcademicYear e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "no-current-academic-year",
@@ -143,12 +143,12 @@ public class AcademicExceptionHandler {
             );
             case AcademicError.PromotionRunNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "promotion-run-not-found",
-                    "اجرای ارتقا یافت نشد",
-                    "اجرای ارتقای " + e.runId() + " یافت نشد."
+                    "نوبت ارتقا یافت نشد",
+                    "نوبت ارتقا با شناسهٔ " + e.runId() + " یافت نشد."
             );
             case AcademicError.PromotionRunNotUndoable e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "promotion-run-not-undoable",
-                    "این اجرای ارتقا برگشت‌پذیر نیست",
+                    "این نوبت ارتقا قابل لغو نیست",
                     e.reason()
             );
             case AcademicError.PeriodNotFound e -> ProblemDetailFactory.problem(
@@ -163,13 +163,13 @@ public class AcademicExceptionHandler {
             );
             case AcademicError.PeriodOverlaps e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "period-overlaps",
-                    "زنگ هم‌پوشانی دارد",
+                    "زمان زنگ با زنگ دیگری هم‌پوشانی دارد",
                     "این زنگ با زنگ " + e.otherPeriodId() + " همان مدرسه و سال هم‌پوشانی دارد."
             );
             case AcademicError.PeriodHasEntries e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "period-has-entries",
                     "زنگ در برنامه به کار رفته است",
-                    "زنگ " + e.periodId() + " خانه‌ی برنامه دارد؛ اول آن خانه‌ها را خالی کنید."
+                    "زنگ " + e.periodId() + " در برنامهٔ کلاسی استفاده شده است. پیش از حذف زنگ، خانه‌های مربوط به آن را در برنامه خالی کنید."
             );
             case AcademicError.ActivityNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "activity-not-found",
@@ -179,32 +179,32 @@ public class AcademicExceptionHandler {
             case AcademicError.ActivityNameTaken e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "activity-name-taken",
                     "نام فعالیت تکراری است",
-                    "فعالیتی با نام «" + e.name() + "» از قبل هست."
+                    "فعالیتی با نام «" + e.name() + "» قبلاً ثبت شده است."
             );
             case AcademicError.ActivityNotEditable e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "activity-not-editable",
-                    "فعالیتِ پیش‌فرضِ پلتفرم قابل تغییر نیست",
-                    "فعالیت " + e.activityId() + " پیش‌فرضِ پلتفرم است؛ فقط فعالیت‌های خودِ مدرسه قابل تغییرند."
+                    "فعالیت پیش‌فرض قابل تغییر نیست",
+                    "فعالیت " + e.activityId() + " فعالیت پیش‌فرض سامانه است. فقط می‌توانید فعالیت‌های مدرسهٔ خود را تغییر دهید."
             );
             case AcademicError.ActivityInUse e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "activity-in-use",
                     "فعالیت در برنامه به کار رفته است",
-                    "فعالیت " + e.activityId() + " در برنامه هست؛ اول آن خانه‌ها را خالی کنید."
+                    "فعالیت " + e.activityId() + " در برنامهٔ کلاسی استفاده شده است. پیش از حذف فعالیت، خانه‌های مربوط به آن را در برنامه خالی کنید."
             );
             case AcademicError.InvalidTimetableEntry e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-timetable-entry",
-                    "خانه‌ی برنامه نامعتبر است",
+                    "اطلاعات خانهٔ برنامهٔ کلاسی نامعتبر است",
                     e.reason()
             );
             case AcademicError.TeacherNotEligible e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "teacher-not-eligible",
-                    "کاربر معلمِ فعالِ این مدرسه نیست",
-                    "کاربر " + e.teacherUserId() + " عضویت معلمِ فعالی در این مدرسه ندارد."
+                    "کاربر در این مدرسه نقش معلم فعال ندارد",
+                    "کاربر " + e.teacherUserId() + " در این مدرسه عضویت فعال با نقش معلم ندارد."
             );
             case AcademicError.TeacherDoubleBooked e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "teacher-double-booked",
                     "معلم در همین زمان کلاس دیگری دارد",
-                    "این معلم در همین روز و زنگ در کلاس دیگری حضور دارد."
+                    "این معلم در همین روز و زنگ کلاس دیگری دارد."
             );
             case AcademicError.SchoolNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "school-not-found",
@@ -213,19 +213,19 @@ public class AcademicExceptionHandler {
             );
             case AcademicError.InvalidGradeLevel e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-grade-level",
-                    "پایه‌ی تحصیلی نامعتبر",
-                    "پایه‌ی " + e.gradeLevel() + " در بازه‌ی مقطع تحصیلی این مدرسه ("
-                            + e.minGrade() + " تا " + e.maxGrade() + ") نیست."
+                    "پایهٔ تحصیلی نامعتبر است",
+                    "پایهٔ " + e.gradeLevel() + " خارج از محدودهٔ پایه‌های این مدرسه ("
+                            + e.minGrade() + " تا " + e.maxGrade() + ") است."
             );
             case AcademicError.InvalidCourse e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-course",
-                    "درس نامعتبر",
+                    "درس نامعتبر است",
                     e.reason()
             );
             case AcademicError.InvalidCourseGradeLevel e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-course-grade-level",
-                    "پایه‌ی درس نامعتبر",
-                    "پایه‌ی درس باید بین ۱ تا ۱۲ باشد، نه " + e.gradeLevel() + "."
+                    "پایهٔ درس نامعتبر است",
+                    "پایهٔ درس باید بین ۱ تا ۱۲ باشد. پایهٔ واردشده: " + e.gradeLevel() + "."
             );
         };
     }

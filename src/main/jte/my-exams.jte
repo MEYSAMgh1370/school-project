@@ -9,10 +9,10 @@
     <div class="container">
         @template.layout.page-header(
             title = "آزمون‌های من",
-            subtitle = "آزمون‌های هفتگیِ خودتان و آزمون‌های تألیفی‌ای که به شما تخصیص داده شده.")
+            subtitle = "آزمون‌های هفتگی و آزمون‌های تألیفی که برای شما در نظر گرفته شده‌اند.")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مشاهده‌ی آزمون‌ها، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مشاهده‌ی آزمون‌ها، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             successNotice = false,
             content = @`
 
@@ -49,7 +49,7 @@
                             <template x-if="results[exam.id]">
                                 <div class="mt-3">
                                     <p class="mb-2">
-                                        نمره‌ی کل: <strong dir="ltr" x-text="Calendar.digits(results[exam.id].overallScore)"></strong>
+                                        نمرهٔ کل: <strong dir="ltr" x-text="Calendar.digits(results[exam.id].overallScore)"></strong>
                                     </p>
                                     <div class="table-container">
                                     <table class="table is-fullwidth is-narrow">
@@ -97,7 +97,7 @@
                                 «<span x-text="confirm ? examLabel(confirm.exam) : ''"></span>» همین حالا شروع شود؟
                             </p>
                             <p class="has-text-grey is-size-7">
-                                با شروع آزمون، زمان‌سنج هم شروع می‌شود؛ مدت آزمون
+                                زمان‌سنج با شروع آزمون فعال می‌شود. مدت آزمون
                                 <span x-text="confirm ? Calendar.digits(confirm.exam.durationMinutes) : ''"></span> دقیقه است.
                                 وقتی آماده‌اید شروع کنید.
                             </p>

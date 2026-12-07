@@ -6,7 +6,7 @@
 <%-- «برگه‌ی حضور و غیابِ دانش‌آموز» (openspec/changes/attendance-reports.md): صفحه‌ی چاپ، عمداً بدون ناوبار تا فقط
      خودِ برگه روی کاغذ بیاید (مثل question-sheet-print.jte). بازه از آدرس می‌آید و روی سیم ISO است؛ نمایش جلالی با
      ارقام فارسی. کنترل‌ها با no-print در چاپ پنهان‌اند. navbar فقط برای نامِ مدرسه‌ها (data-attribute) است. --%>
-@template.layout.main(title = "برگه‌ی حضور و غیاب",
+@template.layout.main(title = "برگهٔ حضور و غیاب",
         scripts = java.util.List.of("/js/jalali.js", "/js/calendar.js", "/js/date-input.js", "/js/school-api.js", "/js/attendance-sheet-logic.js", "/js/attendance-sheet-print.js"),
         styles = java.util.List.of("/css/attendance-print.css"), content = @`
 <main id="main-content" role="main" tabindex="-1" class="section app-sheet-page" x-data="attendanceSheetPage()" data-student-id="${studentId}">
@@ -17,13 +17,13 @@
     <div class="app-sheet-toolbar no-print">
         <div>
             <p class="mb-1" x-show="range" x-cloak>بازه: <strong x-text="rangeText()"></strong></p>
-            <p class="help">بازه از صفحه‌ی گزارش می‌آید؛ برای تغییر آن به گزارش برگردید و دوباره «برگه‌ی حضور» را بزنید.
-                برای ذخیره به‌صورت PDF، در پنجره‌ی چاپ مقصد را «Save as PDF» بگذارید.</p>
+            <p class="help">برای تغییر بازه، به صفحهٔ «گزارش حضور و غیاب» برگردید و پس از انتخاب بازه، «برگهٔ حضور و غیاب» را بزنید.
+                برای ذخیره، در پنجرهٔ چاپ «ذخیره به‌صورت PDF» (Save as PDF) را انتخاب کنید.</p>
         </div>
         <div class="buttons">
             <a class="button is-light" id="sheetBack" href="/attendance/report">بازگشت به گزارش</a>
             <button type="button" class="button is-link" id="sheetPrint" :disabled="!sheet"
-                    :class="{ 'is-loading': loading }" @click="printSheet">چاپ / ذخیره PDF</button>
+                    :class="{ 'is-loading': loading }" @click="printSheet">چاپ یا ذخیرهٔ PDF</button>
         </div>
     </div>
 
@@ -35,7 +35,7 @@
     <template x-if="sheet">
         <article class="box app-sheet" id="attendanceSheet">
             <header>
-                <h1 class="title is-4 mb-1">برگه‌ی حضور و غیاب</h1>
+                <h1 class="title is-4 mb-1">برگهٔ حضور و غیاب</h1>
                 <p class="subtitle is-6 mb-2" x-show="schoolName" x-text="schoolName"></p>
             </header>
             <p class="mb-1">دانش‌آموز: <strong x-text="sheet.studentName"></strong></p>
@@ -51,7 +51,7 @@
 
                 <div class="table-container mt-3" x-show="classRows.length > 0">
                     <table class="table is-fullwidth" id="sheetClassTable">
-                        <caption class="is-sr-only">خلاصه‌ی حضور و غیاب به تفکیک کلاس</caption>
+                        <caption class="is-sr-only">خلاصهٔ حضور و غیاب به تفکیک کلاس</caption>
                         <thead>
                         <tr>
                             <th scope="col">کلاس</th>

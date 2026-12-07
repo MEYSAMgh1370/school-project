@@ -27,7 +27,7 @@
         </div>
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای دیدن برنامه‌ی سالانه، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای دیدن برنامه‌ی سالانه، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                 <%-- خطِ سال با بازه‌ی مؤثر؛ «تنظیم بازه‌ی سال» اقدامِ ثانویه است و برای همه‌ی نقش‌ها دیده می‌شود
@@ -35,10 +35,10 @@
                 <div class="level is-mobile is-flex-wrap-wrap is-gap-2" x-show="year">
                     <div class="level-left is-flex-wrap-wrap is-gap-2">
                         <p class="has-text-weight-semibold" id="yearlyPlanYearLine" x-text="yearLine()"></p>
-                        <span class="tag is-info is-light" id="yearlyPlanCustomTag" x-show="isCustomRange()">بازه‌ی سفارشی</span>
+                        <span class="tag is-info is-light" id="yearlyPlanCustomTag" x-show="isCustomRange()">بازهٔ سفارشی</span>
                     </div>
                     <div class="level-right is-flex-wrap-wrap is-gap-2">
-                        <button class="button is-light" type="button" id="yearlyPlanRange" @click="openRange">تنظیم بازه‌ی سال</button>
+                        <button class="button is-light" type="button" id="yearlyPlanRange" @click="openRange">تنظیم بازهٔ سال تحصیلی</button>
                         <%-- گیرندگان یادآوری به «تنظیمات مدرسه» رفته‌اند؛ فقط برای مدیر یا دارنده‌ی YEARLY_PLAN_MANAGE --%>
                         <a class="button is-light" id="yearlyPlanRolesLink" href="/settings" x-cloak
                            x-show="['SCHOOL_ADMIN'].includes($store.nav.selectedRole) || $store.nav.permissions.includes('YEARLY_PLAN_MANAGE')">تنظیم گیرندگان یادآوری در تنظیمات مدرسه</a>
@@ -157,7 +157,7 @@
                                             </select>
                                         </div>
                                     </div>
-                                    <p class="help" id="yearlyPlanRemindHelp">اعضای انتخاب‌شده در پیام بله و پیشخوان یادآوری می‌گیرند.</p>
+                                    <p class="help" id="yearlyPlanRemindHelp">اعضای انتخاب شده در پیام بله و پیشخوان یادآوری می‌گیرند.</p>
                                 </div>
                             </section>
                             <footer class="modal-card-foot">
@@ -177,7 +177,7 @@
                     <template x-if="rangeForm">
                         <form class="modal-card" @submit.prevent="submitRange(false)" novalidate>
                             <header class="modal-card-head">
-                                <p class="modal-card-title" id="yearlyPlanRangeTitle">تنظیم بازه‌ی سال</p>
+                                <p class="modal-card-title" id="yearlyPlanRangeTitle">تنظیم بازهٔ سال تحصیلی</p>
                                 <button class="delete" type="button" aria-label="بستن" @click="closeRange"></button>
                             </header>
                             <section class="modal-card-body">
@@ -233,7 +233,7 @@
                                 (<span x-text="confirm ? dayShort(confirm.day) : ''"></span>) مطمئن هستید؟
                             </p>
                             <p class="has-text-grey is-size-7">
-                                بعد از حذف، این رویداد از برنامه‌ی سالانه‌ی همه‌ی اعضای مدرسه برداشته می‌شود.
+                                این رویداد از برنامهٔ سالانهٔ همهٔ اعضای مدرسه حذف می‌شود.
                             </p>
                         </section>
                         <footer class="modal-card-foot">

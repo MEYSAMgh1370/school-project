@@ -39,7 +39,7 @@
                 </p>
             @else
                 <h1 class="title is-2">مدرسه‌ای با این نشانی یافت نشد</h1>
-                <p class="subtitle is-5 mt-3">نشانی را بررسی کنید، یا نشانی درست را از مدیر مدرسه‌تان بگیرید.</p>
+                <p class="subtitle is-5 mt-3">نشانی را بررسی کنید یا از مدیر مدرسه نشانی درست را بخواهید.</p>
 
                 <div class="buttons is-centered mt-6">
                     <a class="button is-white is-medium" href="/">صفحه‌ی اصلی رشدِاندیشه</a>

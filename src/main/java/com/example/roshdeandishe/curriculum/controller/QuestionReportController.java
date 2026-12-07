@@ -40,7 +40,7 @@ public class QuestionReportController {
                                                @RequestBody CreateQuestionReportRequest request) {
         TenantContext.requireMatches(schoolId);
         if (request == null) {
-            throw new CurriculumException(new CurriculumError.InvalidReport("نوع گزارش الزامی است."));
+            throw new CurriculumException(new CurriculumError.InvalidReport("نوع گزارش را انتخاب کنید."));
         }
 
         ReportId id = curriculumFacade.createReport(
@@ -69,7 +69,7 @@ public class QuestionReportController {
                                                @RequestBody UpdateQuestionReportStatusRequest request) {
         TenantContext.requireMatches(schoolId);
         if (request == null) {
-            throw new CurriculumException(new CurriculumError.InvalidReport("وضعیت جدید الزامی است."));
+            throw new CurriculumException(new CurriculumError.InvalidReport("وضعیت جدید گزارش را مشخص کنید."));
         }
 
         return QuestionReportResponse.from(curriculumFacade.updateSchoolReport(

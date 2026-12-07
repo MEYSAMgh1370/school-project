@@ -175,7 +175,7 @@ class EventReminderJob {
                 }
             }
         }
-        log.info("یادآوری رویدادها برای مدرسه {}: رویداد={}, گیرنده={}, ارسال‌شده={}, ارسال‌نشده={}, بدون‌حساب={}, "
+        log.info("یادآوری رویدادها برای مدرسه {}: رویداد={}, گیرنده={}, ارسال شده={}, ارسال نشده={}, بدون حساب={}, "
                         + "تلاش‌مجدد={}, خطا={}",
                 schoolId.value(), events.size(), recipients.size(), sent, notDelivered, notLinked, retryLater, failed);
     }

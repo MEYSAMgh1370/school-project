@@ -186,7 +186,7 @@ document.addEventListener('alpine:init', () => {
         openAdd() {
             this.notice = '';
             if (!this.year) {
-                this.error = this.error || 'سال تحصیلی‌ای برای افزودنِ تعطیلی در دسترس نیست.';
+                this.error = this.error || 'برای افزودن تعطیلی، ابتدا سال تحصیلی باید در سامانه تعریف شده باشد.';
                 return;
             }
             this.error = '';
@@ -208,7 +208,7 @@ document.addEventListener('alpine:init', () => {
             if (iso === null) {
                 form.dateError = 'تاریخ را به شکل سال/ماه/روز بنویسید، مثل ' + this.exampleDate() + '.';
             } else if (!Logic.inRange(iso, this.year)) {
-                form.dateError = 'تاریخ باید داخل بازه‌ی سال تحصیلی باشد: ' + DateInput.formatLong(this.year.startDate)
+                form.dateError = 'تاریخ باید در این بازهٔ سال تحصیلی باشد: ' + DateInput.formatLong(this.year.startDate)
                     + ' تا ' + DateInput.formatLong(this.year.endDate) + '.';
             }
             const title = form.title.trim();
@@ -218,7 +218,7 @@ document.addEventListener('alpine:init', () => {
                 form.titleError = 'عنوان نباید بیشتر از ۱۲۸ نویسه باشد.';
             }
             if (form.dateError || form.titleError) {
-                form.error = 'فرم را کامل و درست پر کنید.';
+                form.error = 'موارد مشخص‌شده را اصلاح کنید.';
                 return null;
             }
             return { day: iso, title };

@@ -11,10 +11,10 @@
     <div class="container">
         @template.layout.page-header(
             title = "برنامه‌ی کلاسی",
-            subtitle = "زنگ‌ها، فعالیت‌های فوق‌برنامه و برنامه‌ی هفتگیِ هر کلاس.")
+            subtitle = "زنگ‌ها، فعالیت‌های فوق‌برنامه و برنامهٔ هفتگی هر کلاس.")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مدیریت برنامه‌ی کلاسی، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مدیریت برنامه‌ی کلاسی، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                 <p x-show="loading">در حال بارگذاری...</p>
@@ -37,11 +37,11 @@
                                 </div>
                                 <div class="control app-control-align-end" x-show="year">
                                     <span class="tag is-success is-light" id="ttYearCurrent" x-show="isCurrentYear()">سال تحصیلی جاری</span>
-                                    <span class="tag is-warning is-light" id="ttYearOther" x-show="!isCurrentYear()">سالِ جاری نیست</span>
+                                    <span class="tag is-warning is-light" id="ttYearOther" x-show="!isCurrentYear()">سال تحصیلی غیرجاری</span>
                                 </div>
                             </div>
                             <p class="help" x-show="year && !isCurrentYear()">
-                                دانش‌آموزان، والدین و معلم‌ها فقط برنامه‌ی سالِ تحصیلیِ جاری را می‌بینند.
+                                دانش‌آموزان، والدین و معلمان فقط برنامهٔ سال تحصیلی جاری را می‌بینند.
                             </p>
                             @template.layout.empty-state(
                                 show = "years.length === 0",
@@ -149,7 +149,7 @@
                         <%-- ------------------------------------------------ زنگ‌ها --%>
                         <div x-show="year && tab === 'periods'" id="ttPanelPeriods">
                             <div class="box">
-                                <h2 class="title is-6" x-text="periodForm.id === null ? 'زنگ تازه' : 'ویرایش زنگ'"></h2>
+                                <h2 class="title is-6" x-text="periodForm.id === null ? 'زنگ جدید' : 'ویرایش زنگ'"></h2>
                                 <form @submit.prevent="savePeriod" novalidate>
                                     <div class="field is-grouped is-grouped-multiline">
                                         <div class="control">
@@ -226,7 +226,7 @@
                         <%-- ------------------------------------------------ فعالیت‌ها --%>
                         <div x-show="year && tab === 'activities'" id="ttPanelActivities">
                             <div class="box">
-                                <h2 class="title is-6" x-text="activityForm.id === null ? 'فعالیتِ تازه' : 'ویرایش فعالیت'"></h2>
+                                <h2 class="title is-6" x-text="activityForm.id === null ? 'فعالیت جدید' : 'ویرایش فعالیت'"></h2>
                                 <form @submit.prevent="saveActivity" novalidate>
                                     <div class="field is-grouped is-grouped-multiline">
                                         <div class="control is-expanded">
@@ -245,7 +245,7 @@
                                         </div>
                                     </div>
                                     <p class="help">
-                                        فعالیت‌ها فقط در برنامه‌ی کلاسی می‌آیند و هیچ‌وقت در کارنامه نمره نمی‌گیرند
+                                        فعالیت‌های فوق‌برنامه در برنامهٔ کلاسی نمایش داده می‌شوند و در کارنامه نمره ندارند.
                                         (مثل ورزش یا نقاشی). فعالیت‌های «پیش‌فرض» را پلتفرم برای همه‌ی مدرسه‌ها نگه می‌دارد.
                                     </p>
                                 </form>
@@ -254,7 +254,7 @@
                             @template.layout.empty-state(
                                 show = "activities.length === 0",
                                 art = "list",
-                                message = @`هنوز فعالیتی ندارید. با فرمِ بالا اولین فعالیتِ فوق‌برنامه را بسازید.`)
+                                message = @`هنوز فعالیتی ثبت نشده است. از فرم «فعالیت جدید» استفاده کنید.`)
 
                             <div class="table-container" x-show="activities.length > 0">
                                 <table class="table is-fullwidth is-striped" id="ttActivitiesTable">
@@ -333,7 +333,7 @@
                                         </select>
                                     </div>
                                     <p class="help" x-show="courses.length === 0">
-                                        برای پایه‌ی این کلاس هنوز درسی تعریف نشده است؛ فقط فعالیت‌ها قابل انتخاب‌اند.
+                                        برای پایهٔ این کلاس هنوز درسی تعریف نشده است. می‌توانید از بخش «فعالیت فوق‌برنامه» انتخاب کنید.
                                     </p>
                                 </div>
 
@@ -363,7 +363,7 @@
                                             </template>
                                         </select>
                                     </div>
-                                    <p class="help">یک معلم در یک روز و زنگ فقط در یک کلاس می‌تواند باشد.</p>
+                                    <p class="help">هر معلم در یک زنگ فقط می‌تواند در یک کلاس تدریس کند.</p>
                                 </div>
                             </section>
                         </template>
@@ -371,7 +371,7 @@
                             <button class="button is-link" type="button" id="ttCellSave"
                                     :class="{ 'is-loading': saving }" @click="saveCell">ذخیره</button>
                             <button class="button is-danger is-light" type="button" id="ttCellClear"
-                                    x-show="cell && cell.hasEntry" @click="clearCell">خالی کردن خانه</button>
+                                    x-show="cell && cell.hasEntry" @click="clearCell">حذف این مورد از برنامه</button>
                             <button class="button" type="button" @click="closeCell">انصراف</button>
                         </footer>
                     </div>
@@ -394,7 +394,7 @@
                                 آیا از حذف «<span x-text="confirm ? confirm.name : ''"></span>» مطمئن هستید؟
                             </p>
                             <p class="has-text-grey is-size-7">
-                                زنگ یا فعالیتی که در برنامه‌ی کلاسی به کار رفته حذف نمی‌شود؛ اول خانه‌هایش را خالی کنید.
+                                اگر زنگ یا فعالیت در برنامهٔ کلاسی استفاده شده است، ابتدا موارد مربوط را از برنامه حذف کنید.
                             </p>
                         </section>
                         <footer class="modal-card-foot">

@@ -69,10 +69,10 @@ class DashboardViewModel @Inject constructor(
                 if (e.code() == 401 || e.code() == 403) {
                     logout()
                 } else {
-                    _uiState.update { it.copy(isLoading = false, error = "خطایی رخ داد. دوباره تلاش کنید.") }
+                    _uiState.update { it.copy(isLoading = false, error = "اطلاعات پیشخوان دریافت نشد.") }
                 }
             } catch (e: IOException) {
-                _uiState.update { it.copy(isLoading = false, error = "اتصال به سرور برقرار نشد.") }
+                _uiState.update { it.copy(isLoading = false, error = "دریافت اطلاعات پیشخوان کامل نشد. اتصال اینترنت را بررسی کنید.") }
             }
         }
     }

@@ -27,13 +27,13 @@ public final class AttendanceException extends RuntimeException {
             case AttendanceError.InvalidRange e -> e.reason();
             case AttendanceError.NotYourClass e -> "کلاس " + e.classId() + " از کلاس‌های شما نیست.";
             case AttendanceError.PastEditNotAllowed e ->
-                    "ثبت یا ویرایشِ حضور و غیابِ روزِ گذشته (" + e.day() + ") مجاز نیست.";
-            case AttendanceError.NotYourChild e -> "دانش‌آموز " + e.studentId() + " فرزندِ شما نیست.";
+                    "شما اجازهٔ ثبت یا ویرایش حضور و غیاب در تاریخ " + e.day() + " را ندارید.";
+            case AttendanceError.NotYourChild e -> "دانش‌آموز " + e.studentId() + " به‌عنوان فرزند شما در سامانه ثبت نشده است.";
             case AttendanceError.InvalidExcuse e -> e.reason();
             case AttendanceError.NoAbsenceToExcuse e ->
-                    "دانش‌آموز " + e.studentId() + " در " + e.day() + " غیبتی ندارد که عذر داشته باشد.";
-            case AttendanceError.ExcuseAlreadyDecided e -> "عذر " + e.excuseId() + " قبلاً بررسی شده است.";
-            case AttendanceError.ExcuseNotFound e -> "عذری با شناسه " + e.excuseId() + " یافت نشد.";
+                    "دانش‌آموز " + e.studentId() + " در تاریخ " + e.day() + " غایب ثبت نشده است.";
+            case AttendanceError.ExcuseAlreadyDecided e -> "دلیل غیبت با شناسهٔ " + e.excuseId() + " قبلاً بررسی شده است.";
+            case AttendanceError.ExcuseNotFound e -> "دلیل غیبت با شناسهٔ " + e.excuseId() + " یافت نشد.";
         };
     }
 }

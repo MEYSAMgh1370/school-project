@@ -38,17 +38,17 @@
                 <div class="columns is-variable is-8 is-vcentered">
                     <div class="column is-5-desktop">
                         <span class="tag is-light mb-4">برای مدرسه‌هایی که با دقت رشد می‌کنند</span>
-                        <h1 class="title is-4">مدرسه را با یک <span class="app-landing-emphasis">تصویر روشن</span> از امروز و فردا اداره کنید.</h1>
+                        <h1 class="title is-4"><span class="app-landing-emphasis">کارهای روزانهٔ مدرسه</span> را یک‌جا مدیریت کنید.</h1>
                         <p class="app-landing-intro">
-                            رشدِاندیشه، کارهای روزمره‌ی مدرسه را از اعضا و کلاس‌ها تا امور مالی و مسیر آموزشی،
-                            در یک فضای منظم کنار هم می‌آورد.
+                            در رشدِاندیشه می‌توانید اعضا و کلاس‌ها، حضور و غیاب، نمره‌ها و شهریه را
+                            در یک سامانه پیگیری کنید.
                         </p>
                         <div class="buttons mt-5">
                             <a class="button is-primary is-medium" href="/register?next=/schools/new">شروع رایگان</a>
                             <a class="app-landing-text-link" href="#landing-steps-title">مراحل شروع را ببینید</a>
                         </div>
                         <p class="is-size-7 has-text-grey mt-4">
-                            ساخت مدرسه رایگان است؛ بعد از ساخت حساب، مستقیم به ثبت مدرسه می‌روید.
+                            ثبت مدرسه رایگان است. پس از ساخت حساب می‌توانید مدرسه را ثبت کنید.
                             حساب دارید؟ <a href="/login?next=/schools/new">ثبت مدرسه</a>
                         </p>
                         <ul class="app-landing-facts">
@@ -137,8 +137,8 @@
         <section class="section app-landing-section" aria-labelledby="landing-slider-title">
             <div class="container">
                 <div class="app-landing-section-heading">
-                    <p class="is-size-7 has-text-grey mb-2">یک دور کوتاه در محصول</p>
-                    <h2 class="title is-5 mb-0" id="landing-slider-title">بخش‌های رشدِاندیشه، یکی‌یکی</h2>
+                    <p class="is-size-7 has-text-grey mb-2">آشنایی با سامانه</p>
+                    <h2 class="title is-5 mb-0" id="landing-slider-title">بخش‌های رشدِاندیشه</h2>
                 </div>
 
                 <div class="app-landing-slider mt-5"
@@ -156,8 +156,8 @@
                         <article class="app-landing-slide" x-show="active === 0"
                                  role="group" aria-roledescription="اسلاید" aria-label="۱ از ۴">
                             <p class="is-size-7 has-text-grey mb-2">افراد و نقش‌ها</p>
-                            <h3 class="title is-6">هر کس سر جای خودش</h3>
-                            <p>عضوها را دعوت کنید، نقششان را مشخص کنید و کلاس‌ها و ثبت‌نام دانش‌آموزان را سامان دهید.</p>
+                            <h3 class="title is-6">مدیریت اعضا و نقش‌ها</h3>
+                            <p>اعضای مدرسه را دعوت کنید، نقششان را مشخص کنید و ثبت‌نام دانش‌آموزان در کلاس‌ها را مدیریت کنید.</p>
                             <ul class="app-landing-slide-list">
                                 <li>دعوت عضو و فعال‌سازی حساب</li>
                                 <li>نقش مدیر، معلم، مسئول مالی، دانش‌آموز و والد</li>
@@ -168,8 +168,8 @@
                         <article class="app-landing-slide" x-show="active === 1"
                                  role="group" aria-roledescription="اسلاید" aria-label="۲ از ۴">
                             <p class="is-size-7 has-text-grey mb-2">امور مالی</p>
-                            <h3 class="title is-6">پول مدرسه، بدون پراکندگی</h3>
-                            <p>شهریه و صورت‌حساب‌ها، پرداخت‌ها و هزینه‌ها در یک جا ثبت می‌شوند و کنار هم دیده می‌شوند.</p>
+                            <h3 class="title is-6">ثبت شهریه، پرداخت و هزینه</h3>
+                            <p>شهریه را تعیین کنید، فاکتور صادر کنید و پرداخت‌ها و هزینه‌ها را ثبت کنید.</p>
                             <ul class="app-landing-slide-list">
                                 <li>صورت‌حساب و پیگیری پرداخت</li>
                                 <li>هزینه‌ها، طرف‌حساب‌ها و پیوست سند</li>
@@ -181,7 +181,7 @@
                                  role="group" aria-roledescription="اسلاید" aria-label="۳ از ۴">
                             <p class="is-size-7 has-text-grey mb-2">آموزش و ارزیابی</p>
                             <h3 class="title is-6">از برنامه تا نمره</h3>
-                            <p>برنامه‌ی درسی، برنامه‌ی مطالعه، آزمون‌ها و نمره‌ها در امتداد هم قرار می‌گیرند.</p>
+                            <p>برنامهٔ کلاسی و مطالعه را تنظیم کنید و آزمون‌ها و نمره‌ها را پیگیری کنید.</p>
                             <ul class="app-landing-slide-list">
                                 <li>سرفصل‌های درسی و برنامه‌ی مطالعه</li>
                                 <li>آزمون و برگزاری آن برای دانش‌آموز</li>
@@ -193,7 +193,7 @@
                                  role="group" aria-roledescription="اسلاید" aria-label="۴ از ۴">
                             <p class="is-size-7 has-text-grey mb-2">دانش‌آموز و والد</p>
                             <h3 class="title is-6">خانواده هم در جریان است</h3>
-                            <p>دانش‌آموز و والد هرکدام صفحه‌های خودشان را دارند و هیچ‌کس بیرون از دایره‌ی خودش را نمی‌بیند.</p>
+                            <p>دانش‌آموز اطلاعات خودش را می‌بیند و والد می‌تواند اطلاعات فرزندانش را پیگیری کند.</p>
                             <ul class="app-landing-slide-list">
                                 <li>دانش‌آموز: نمره‌ها، صورت‌حساب‌ها، آزمون‌ها و برنامه‌ی مطالعه‌ی خودش</li>
                                 <li>والد: نمره‌ها و صورت‌حساب‌های فرزندانِ متصل به حسابش</li>
@@ -231,7 +231,7 @@
                         <article class="card app-landing-feature-card">
                             <div class="card-content">
                                 <h3 class="title is-6">افراد و کلاس‌ها</h3>
-                                <p>عضوها، نقش‌ها، کلاس‌ها و ثبت‌نام دانش‌آموزان را با ساختاری روشن مدیریت کنید.</p>
+                                <p>اعضا، نقش‌ها، کلاس‌ها و ثبت‌نام دانش‌آموزان را مدیریت کنید.</p>
                             </div>
                         </article>
                     </div>
@@ -239,7 +239,7 @@
                         <article class="card app-landing-feature-card">
                             <div class="card-content">
                                 <h3 class="title is-6">امور مالی شفاف</h3>
-                                <p>شهریه، پرداخت، هزینه و گزارش‌های مالی را بدون پراکندگی پیگیری کنید.</p>
+                                <p>شهریه، پرداخت‌ها و هزینه‌ها را در گزارش‌های مالی پیگیری کنید.</p>
                             </div>
                         </article>
                     </div>
@@ -247,7 +247,7 @@
                         <article class="card app-landing-feature-card">
                             <div class="card-content">
                                 <h3 class="title is-6">پیگیری آموزش</h3>
-                                <p>برنامه‌ی درسی، آزمون‌ها، نمره‌ها و برنامه‌های مطالعه را در امتداد هم ببینید.</p>
+                                <p>برنامهٔ درسی، آزمون‌ها، نمره‌ها و برنامه‌های مطالعه را پیگیری کنید.</p>
                             </div>
                         </article>
                     </div>
@@ -260,8 +260,8 @@
                 <div class="columns is-variable is-8 is-vcentered">
                     <div class="column is-4-desktop">
                         <p class="is-size-7 has-text-grey mb-2">شروع کردن، مرحله‌به‌مرحله</p>
-                        <h2 class="title is-5" id="landing-steps-title">از ایده تا مدرسه‌ی آماده برای کار</h2>
-                        <p>مسیر آغاز کار کوتاه است و هر مرحله، شما را به گام بعدی می‌رساند.</p>
+                        <h2 class="title is-5" id="landing-steps-title">شروع کار با رشدِاندیشه</h2>
+                        <p>پس از ساخت حساب، مدرسه را ثبت کنید و اعضا و کلاس‌ها را اضافه کنید.</p>
                     </div>
                     <div class="column is-8-desktop">
                         <ol class="app-landing-steps">
@@ -269,14 +269,14 @@
                                 <span class="app-landing-step-number">۱</span>
                                 <div>
                                     <h3 class="title is-6 mb-2">حساب کاربری بسازید</h3>
-                                    <p>با یک حساب کاربری، آماده‌ی ساخت یا پیوستن به مدرسه می‌شوید.</p>
+                                    <p>با یک حساب می‌توانید مدرسه‌ای ثبت کنید یا عضو مدرسه شوید.</p>
                                 </div>
                             </li>
                             <li>
                                 <span class="app-landing-step-number">۲</span>
                                 <div>
                                     <h3 class="title is-6 mb-2">مدرسه‌تان را ثبت کنید</h3>
-                                    <p>نام و اطلاعات پایه‌ی مدرسه را وارد کنید تا فضای کاری‌تان آماده شود.</p>
+                                    <p>نام و مقطع تحصیلی مدرسه‌تان را وارد کنید.</p>
                                 </div>
                             </li>
                             <li>
@@ -298,12 +298,12 @@
             <div class="container">
                 <div class="app-landing-section-heading">
                     <p class="is-size-7 has-text-grey mb-2">پیش از شروع</p>
-                    <h2 class="title is-5 mb-0" id="landing-faq-title">چند پرسش که معمولاً می‌پرسند</h2>
+                    <h2 class="title is-5 mb-0" id="landing-faq-title">پرسش‌های متداول</h2>
                 </div>
                 <div class="app-landing-faq mt-5">
                     <article class="box app-landing-faq-item">
                         <h3 class="title is-6">شروع کار چه هزینه‌ای دارد؟</h3>
-                        <p>ساخت مدرسه رایگان است و بخش‌های «آموزش» و «مالی» از همان ابتدا فعال‌اند. بخش‌های برنامه‌ی درسی، برنامه‌ی مطالعه و آزمون در این نسخه به‌صورت خودکار فعال نمی‌شوند.</p>
+                        <p>ثبت مدرسه رایگان است. بخش‌های «آموزش»، «مالی» و «حضور و غیاب» از ابتدا فعال‌اند. «برنامهٔ درسی»، «برنامهٔ مطالعه» و «آزمون» به‌طور خودکار فعال نمی‌شوند.</p>
                     </article>
                     <article class="box app-landing-faq-item">
                         <h3 class="title is-6">با یک حساب، چند مدرسه؟</h3>
@@ -311,11 +311,11 @@
                     </article>
                     <article class="box app-landing-faq-item">
                         <h3 class="title is-6">دانش‌آموز و والد هم وارد می‌شوند؟</h3>
-                        <p>بله. دانش‌آموز نمره‌ها، صورت‌حساب‌ها، آزمون‌ها و برنامه‌ی مطالعه‌ی خودش را می‌بیند، و والد نمره‌ها و صورت‌حساب‌های فرزندانِ متصل به حسابش را.</p>
+                        <p>بله. دانش‌آموز نمره‌ها، فاکتورها، آزمون‌ها و برنامهٔ مطالعهٔ خودش را می‌بیند. والد به نمره‌ها و فاکتورهای فرزندانی که به حسابش متصل‌اند دسترسی دارد.</p>
                     </article>
                     <article class="box app-landing-faq-item">
                         <h3 class="title is-6">تاریخ‌ها و اعداد چطور نمایش داده می‌شوند؟</h3>
-                        <p>تقویم جلالی و اعداد فارسی، و هفته از شنبه آغاز می‌شود.</p>
+                        <p>در تنظیمات فارسی، تاریخ‌ها با تقویم شمسی و عددها با رقم فارسی نمایش داده می‌شوند. شروع هفتهٔ درسی در تنظیمات مدرسه تعیین می‌شود.</p>
                     </article>
                 </div>
             </div>
@@ -325,8 +325,8 @@
             <div class="container">
                 <div class="box app-landing-cta">
                     <div>
-                        <h2 class="title is-5">برای یک شروع منظم آماده‌اید؟</h2>
-                        <p>مدرسه‌تان را ثبت کنید و فضای کاری‌تان را گام‌به‌گام بسازید.</p>
+                        <h2 class="title is-5">ثبت مدرسه در رشدِاندیشه</h2>
+                        <p>پس از ثبت مدرسه می‌توانید اعضا و کلاس‌ها را اضافه کنید.</p>
                     </div>
                     <a class="button is-primary" href="/login?next=/schools/new">ثبت مدرسه</a>
                 </div>
@@ -340,7 +340,7 @@
                 <div class="app-landing-footer-brand">
                     <a class="app-landing-brand" href="/">رشدِاندیشه</a>
                     <p class="is-size-7 has-text-grey mt-2">
-                        سامانه‌ی مدیریت مدرسه: اعضا و کلاس‌ها، امور مالی و مسیر آموزشی، در یک فضای منظم.
+                        سامانهٔ مدیریت اعضا و کلاس‌ها، امور مالی و آموزش مدرسه.
                     </p>
                 </div>
                 <nav class="app-landing-footer-column" aria-labelledby="landing-footer-start">

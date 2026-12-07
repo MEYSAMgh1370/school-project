@@ -149,7 +149,7 @@ class ExpenseAttachmentFlowIntegrationTest {
                         .session(session))
                 .andExpect(status().isOk());
 
-        MockMultipartFile file = new MockMultipartFile("file", "دیرشده.jpg", "image/jpeg", "data".getBytes());
+        MockMultipartFile file = new MockMultipartFile("file", "دیر شده.jpg", "image/jpeg", "data".getBytes());
         mockMvc.perform(MockMvcRequestBuilders
                         .multipart("/api/admin/schools/1/expenses/" + expenseId + "/attachments")
                         .file(file)

@@ -65,7 +65,7 @@ class MyAttendancePageRenderTest {
         String html = render();
 
         assertThat(html).contains("id=\"myAttFrom\"", "id=\"myAttTo\"", "x-model=\"fromText\"", "x-model=\"toText\"", "dir=\"ltr\"");
-        assertThat(html).contains("x-show=\"fromError\"", "x-show=\"toError\"", "بازه حداکثر ۳۶۶ روز است");
+        assertThat(html).contains("x-show=\"fromError\"", "x-show=\"toError\"", "حداکثر بازهٔ گزارش ۳۶۶ روز است");
     }
 
     @Test
@@ -74,7 +74,7 @@ class MyAttendancePageRenderTest {
 
         assertThat(html).contains("id=\"myAttendanceList\"", "x-for=\"student in students\"", "x-for=\"day in student.days\"");
         assertThat(html).contains(">خودم</span>", "x-show=\"student.own\"");
-        assertThat(html).contains(">روز</th>", ">وضعیت</th>", ">عذر</th>");
+        assertThat(html).contains(">روز</th>", ">وضعیت</th>", ">دلیل غیبت</th>");
         assertThat(html).contains("x-text=\"statusLabel(day.status)\"", ">موجه</span>", "x-show=\"day.excused\"");
         assertThat(html).contains("x-text=\"excuseLabel(day.excuse.status)\"", "x-text=\"day.excuse.note\"");
     }
@@ -89,7 +89,7 @@ class MyAttendancePageRenderTest {
                 "window.ModalFocus.trap($event, $el)", "/js/modal-focus.js");
         assertThat(html).contains("id=\"myAttNote\"", "<textarea", "x-model=\"excuse.note\"", "x-show=\"excuse.noteError\"",
                 "x-show=\"excuse.error\"", "id=\"myAttNoteCounter\"");
-        assertThat(html).contains("id=\"myAttExcuseSubmit\"").contains(">ارسال عذر</button>");
+        assertThat(html).contains("id=\"myAttExcuseSubmit\"").contains(">ارسال دلیل غیبت</button>");
         assertThat(html).contains(":class=\"{ 'is-loading': saving }\"");
         // یک modal بیشتر نیست (modal در modal صفحه است)
         assertThat(count(html, "class=\"modal\"")).isEqualTo(1);
@@ -100,7 +100,7 @@ class MyAttendancePageRenderTest {
         String html = render();
 
         // خالی: راه را نشان می‌دهد
-        assertThat(html).contains("در این بازه غیبت یا تأخیری ثبت نشده است").contains("بازه را بزرگ‌تر کنید");
+        assertThat(html).contains("در این بازه غیبت یا تأخیری ثبت نشده است").contains("بازه را تغییر دهید و «نمایش» را بزنید");
         assertThat(HtmlUtils.htmlUnescape(html)).contains("loaded && !loading && !hasAnyDay()");
         // بارگذاری
         assertThat(html).contains("در حال بارگذاری");
@@ -134,7 +134,7 @@ class MyAttendancePageRenderTest {
 
         assertThat(script).contains("/api/me/schools/${this.schoolId}/attendance?from=${range.from}&to=${range.to}",
                 "/api/me/schools/${schoolId}/attendance/excuses", "{ studentId: form.studentId, day: form.day, note }");
-        assertThat(script).contains("'عذر ارسال شد.'", "'ارسال عذر'", "'ویرایش عذر'", "'در انتظار بررسی'", "'تأیید شد'", "'رد شد'");
+        assertThat(script).contains("'دلیل غیبت برای بررسی ارسال شد.'", "'ارسال دلیل غیبت'", "'ویرایش دلیل غیبت'", "'در انتظار بررسی'", "'تأیید شد'", "'رد شد'");
         // دکمه‌ی عذر فقط روی ردیفِ فرزند، فقط غایب، و فقط تا پیش از تصمیم
         assertThat(script).contains("!student.own && day.status === 'ABSENT'", "day.excuse.status === 'PENDING'");
         assertThat(script).contains("MAX_DAYS = 366", "MAX_NOTE = 500");

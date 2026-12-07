@@ -42,7 +42,7 @@ class TimetablePagesRenderTest {
         assertThat(html).contains("id=\"ttGrid\"", "id=\"ttPeriodsTable\"", "id=\"ttActivitiesTable\"");
         assertThat(html).contains("id=\"ttClass\"").contains("@change=\"onClassChange()\"");
         // مدیر هر سالی را می‌بیند ولی فقط سالِ جاری برای بقیه نمایش داده می‌شود
-        assertThat(html).contains("id=\"ttYearOther\"").contains("فقط برنامه‌ی سالِ تحصیلیِ جاری را می‌بینند");
+        assertThat(html).contains("id=\"ttYearOther\"").contains("فقط برنامهٔ سال تحصیلی جاری را می‌بینند");
     }
 
     @Test
@@ -61,7 +61,7 @@ class TimetablePagesRenderTest {
         assertThat(html).contains("هنوز کلاسی ندارید. از صفحه‌ی <a href=\"/classes\">کلاس‌ها</a>");
         assertThat(html).contains("id=\"ttNoPeriods\"").contains("زنگ‌ها را بسازید");
         assertThat(html).contains("با فرمِ بالا اولین زنگ را بسازید");
-        assertThat(html).contains("با فرمِ بالا اولین فعالیتِ فوق‌برنامه را بسازید");
+        assertThat(html).contains("هنوز فعالیتی ثبت نشده است. از فرم «فعالیت جدید» استفاده کنید.");
     }
 
     @Test
@@ -106,7 +106,7 @@ class TimetablePagesRenderTest {
 
         assertThat(html).contains("id=\"dashboardTimetable\"").contains("x-data=\"dashboardTimetable()\"");
         assertThat(html).contains("x-show=\"applies()\"").contains("امروز کلاسی برای تدریس ندارید.");
-        assertThat(html).contains("برنامه‌ی امروز").contains("href=\"/my-timetable\">برنامه‌ی کل هفته</a>");
+        assertThat(html).contains("برنامهٔ امروز").contains("href=\"/my-timetable\">برنامه‌ی کل هفته</a>");
         // کم‌اثر نبودنِ شکست: هر وضعیتِ خالی پیامِ خودش را دارد
         assertThat(html).contains("id=\"dashboardTimetableNoYear\"", "id=\"dashboardTimetableHoliday\"",
                 "id=\"dashboardTimetableNone\"", "id=\"dashboardTimetableNotEnrolled\"");

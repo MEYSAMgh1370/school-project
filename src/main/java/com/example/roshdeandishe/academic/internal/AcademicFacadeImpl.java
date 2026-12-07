@@ -129,7 +129,7 @@ class AcademicFacadeImpl implements AcademicFacade {
             throw new AcademicException(new AcademicError.InvalidCourseGradeLevel(gradeLevel));
         }
         if (name == null || name.isBlank() || name.strip().length() > 128) {
-            throw new AcademicException(new AcademicError.InvalidCourse("نام درس باید بین ۱ تا ۱۲۸ نویسه باشد."));
+            throw new AcademicException(new AcademicError.InvalidCourse("نام درس باید ۱ تا ۱۲۸ نویسه داشته باشد."));
         }
         EnrollmentLedger.requireValidTrack(track);
         String stripped = name.strip();
@@ -359,7 +359,7 @@ class AcademicFacadeImpl implements AcademicFacade {
             throw new AcademicException(new AcademicError.StudentNotInClass(studentId, classId));
         }
         if (academicYear == null || academicYear.isBlank()) {
-            throw new AcademicException(new AcademicError.InvalidGrade("سال تحصیلی الزامی است"));
+            throw new AcademicException(new AcademicError.InvalidGrade("سال تحصیلی را مشخص کنید."));
         }
         // سال کلید است: یک شکل canonical و حتماً از فهرستِ سال‌ها (academic-year.md فاز ۱)
         academicYear = AcademicYearCodes.canonical(academicYear);
@@ -391,7 +391,7 @@ class AcademicFacadeImpl implements AcademicFacade {
                     throw new AcademicException(new AcademicError.GradingSchemeMismatch(classId, scheme));
                 }
                 if (numericScore.compareTo(BigDecimal.ZERO) < 0 || numericScore.compareTo(MAX_NUMERIC_SCORE) > 0) {
-                    throw new AcademicException(new AcademicError.InvalidGrade("نمره باید بین ۰ تا ۲۰ باشد"));
+                    throw new AcademicException(new AcademicError.InvalidGrade("نمره باید بین ۰ تا ۲۰ باشد."));
                 }
             }
         }

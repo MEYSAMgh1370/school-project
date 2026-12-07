@@ -16,56 +16,56 @@ public final class IamException extends RuntimeException {
     private static String describe(IamError error) {
         return switch (error) {
             case IamError.ModuleNotEntitled e ->
-                    "ماژول '" + e.moduleCode() + "' برای context داده‌شده فعال نیست: " + e.reason();
+                    "ماژول «" + e.moduleCode() + "» برای دسترسی درخواستی فعال نیست: " + e.reason();
             case IamError.ModuleNotFound e ->
-                    "ماژول '" + e.moduleCode() + "' در سیستم تعریف نشده است.";
+                    "ماژول «" + e.moduleCode() + "» در سامانه تعریف نشده است.";
             case IamError.PermissionDenied e ->
-                    "Permission '" + e.permissionCode() + "' برای کاربر در این context مجاز نیست: " + e.reason();
+                    "کاربر مجوز «" + e.permissionCode() + "» را برای این درخواست ندارد: " + e.reason();
             case IamError.PermissionNotFound e ->
-                    "Permission '" + e.permissionCode() + "' در سیستم تعریف نشده است.";
+                    "مجوز «" + e.permissionCode() + "» در سامانه تعریف نشده است.";
             case IamError.MembershipNotFound e ->
                     "کاربر " + e.userId() + " عضویتی در مدرسه " + e.schoolId() + " ندارد.";
             case IamError.MembershipIdNotFound e ->
                     "عضویتی با شناسه " + e.membershipId() + " یافت نشد.";
             case IamError.RoleNotFound e ->
-                    "نقشی با کد '" + e.roleCode() + "' در سیستم تعریف نشده است.";
+                    "نقشی با کد «" + e.roleCode() + "» در سامانه تعریف نشده است.";
             case IamError.ModuleScopeMismatch e ->
-                    "ماژول '" + e.moduleCode() + "' از نوع " + e.actualScope() +
-                    " است، نه " + e.expectedScope() + " - عملیات نامعتبر است.";
+                    "ماژول «" + e.moduleCode() + "» از نوع " + e.actualScope() +
+                    " است. این عملیات به ماژولی از نوع " + e.expectedScope() + " نیاز دارد.";
             case IamError.UserNotFound e ->
                     "کاربر یافت نشد" + (e.userId() != null ? " (شناسه: " + e.userId() + ")" : ".");
             case IamError.InviteTokenNotFound e ->
-                    "توکن دعوت نامعتبر است یا وجود ندارد.";
+                    "لینک فعال‌سازی حساب نامعتبر است.";
             case IamError.InviteTokenExpired e ->
-                    "توکن دعوت منقضی شده است.";
+                    "اعتبار لینک فعال‌سازی حساب تمام شده است.";
             case IamError.InviteTokenAlreadyRedeemed e ->
-                    "این توکن دعوت قبلاً استفاده شده است.";
+                    "از این لینک قبلاً برای فعال‌سازی حساب استفاده شده است.";
             case IamError.InvalidPassword e ->
                     "رمز عبور نامعتبر است: " + e.reason();
             case IamError.InvalidRegistration e ->
                     "اطلاعات ثبت‌نام نامعتبر است: " + e.reason();
             case IamError.EmailAlreadyRegistered e ->
-                    "کاربری با ایمیل '" + e.email() + "' از قبل ثبت شده است.";
+                    "حسابی با ایمیل «" + e.email() + "» قبلاً ثبت شده است.";
             case IamError.InvalidPhoneNumber e ->
                     "شماره تلفن نامعتبر است: " + e.reason();
             case IamError.PhoneNumberAlreadyClaimed e ->
-                    "شماره '" + e.phoneNumber() + "' قبلاً برای حساب کاربری دیگری ثبت شده است.";
+                    "شماره تلفن «" + e.phoneNumber() + "» قبلاً برای حساب دیگری ثبت شده است.";
             case IamError.InvalidCredentials e ->
                     "ورود ناموفق: " + e.reason();
             case IamError.InvalidRoleDefinition e ->
                     "تعریف نقش نامعتبر است: " + e.reason();
             case IamError.InvalidPermissionCode e ->
-                    "Permission ای با کد '" + e.permissionCode() + "' در سیستم تعریف نشده است.";
+                    "مجوز «" + e.permissionCode() + "» در سامانه تعریف نشده است.";
             case IamError.RoleCodeAlreadyExists e ->
-                    "کد نقش '" + e.code() + "' تکراری است.";
+                    "کد نقش «" + e.code() + "» تکراری است.";
             case IamError.PhoneNotRegistered e ->
-                    "هیچ کاربری با شماره تلفن '" + e.phoneNumber() + "' ثبت نشده است.";
+                    "حسابی با شماره تلفن «" + e.phoneNumber() + "» ثبت نشده است.";
             case IamError.OtpIncorrect e ->
-                    "کد تأیید وارد‌شده برای شماره '" + e.phoneNumber() + "' نادرست است.";
+                    "کد تأیید شمارهٔ «" + e.phoneNumber() + "» نادرست است.";
             case IamError.OtpExpired e ->
-                    "کد تأیید فعالی برای شماره '" + e.phoneNumber() + "' وجود ندارد یا منقضی شده است.";
+                    "کد تأیید شمارهٔ «" + e.phoneNumber() + "» صادر نشده است یا اعتبار آن تمام شده است.";
             case IamError.OtpDeliveryUnavailable e ->
-                    "ارسال کد تأیید برای شماره '" + e.phoneNumber() + "' در حال حاضر ممکن نیست.";
+                    "در حال حاضر نمی‌توان کد تأیید را به شمارهٔ «" + e.phoneNumber() + "» فرستاد.";
             case IamError.PasswordResetTokenInvalid e ->
                     "لینک بازیابی رمز عبور نامعتبر است یا منقضی شده است.";
         };

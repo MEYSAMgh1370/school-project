@@ -63,7 +63,7 @@ class MembershipManagementFlowIntegrationTest {
                 // لینک‌های ناوبری navbar روی همه‌ی صفحه‌های مدیریتی هستند
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/dashboard\"")))
                 // نشانگر وضعیت فعال‌سازی (UX_ROADMAP.md §6.3)
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("فعال‌سازی شده")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("حساب فعال است")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("در انتظار فعال‌سازی")));
     }
 
@@ -251,7 +251,7 @@ class MembershipManagementFlowIntegrationTest {
                         .header("X-School-ID", "1")
                         .session(session)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"fullName\":\"کاربر ردشده\","
+                        .content("{\"email\":\"" + email + "\",\"fullName\":\"کاربر رد شده\","
                                 + "\"roleCode\":\"" + roleCode + "\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.type").value(org.hamcrest.Matchers.endsWith("role-not-found")));
@@ -260,7 +260,7 @@ class MembershipManagementFlowIntegrationTest {
         mockMvc.perform(post("/api/auth/register")
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"" + email + "\",\"fullName\":\"کاربر ردشده\","
+                        .content("{\"email\":\"" + email + "\",\"fullName\":\"کاربر رد شده\","
                                 + "\"password\":\"password123\"}"))
                 .andExpect(status().isOk());
     }

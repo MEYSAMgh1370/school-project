@@ -30,8 +30,8 @@ public class CurriculumExceptionHandler {
             );
             case CurriculumError.ParentTopicNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "parent-topic-not-found",
-                    "سرفصل والد یافت نشد",
-                    "سرفصل پلتفرمی با کد منبع «" + e.parentSourceCode() + "» یافت نشد."
+                    "سرفصل بالادست یافت نشد",
+                    "سرفصل عمومی با کد منبع «" + e.parentSourceCode() + "» یافت نشد."
             );
             case CurriculumError.InvalidTopic e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-topic",
@@ -61,11 +61,11 @@ public class CurriculumExceptionHandler {
             case CurriculumError.InvalidReportTransition e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "invalid-report-transition",
                     "تغییر وضعیت گزارش مجاز نیست",
-                    "گزارش از وضعیت " + e.from() + " به " + e.to() + " نمی‌رود."
+                    "نمی‌توان وضعیت گزارش را از " + e.from() + " به " + e.to() + " تغییر داد."
             );
             case CurriculumError.InvalidMoshavereBundle e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "moshavere-bundle-invalid",
-                    "بسته‌ی مشاوره نامعتبر",
+                    "بستهٔ مشاوره نامعتبر است",
                     e.reason()
             );
         };

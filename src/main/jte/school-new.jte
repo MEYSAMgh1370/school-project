@@ -13,7 +13,7 @@
     <div class="container app-narrow-container">
         <div class="box" x-data="createSchoolForm">
             <h1 class="title is-4">ثبت مدرسه‌ی جدید</h1>
-            <p class="subtitle is-6">شما بلافاصله مدیر این مدرسه می‌شوید.</p>
+            <p class="subtitle is-6">پس از ثبت مدرسه، نقش «مدیر مدرسه» به حساب شما داده می‌شود.</p>
 
             <form @submit.prevent="submit">
                 <div class="field">
@@ -45,12 +45,12 @@
                                dir="ltr" placeholder="tizhooshan" autocomplete="off">
                     </div>
                     <p class="help" x-show="!slug.trim() || slugValid">
-                        حروف کوچک انگلیسی، رقم و خط تیره (۳ تا ۶۳ نویسه). درِ ورودی مدرسه‌تان می‌شود:
+                        نشانی باید ۳ تا ۶۳ نویسه داشته باشد. از حروف کوچک انگلیسی، رقم یا خط تیره استفاده کنید. نشانی صفحهٔ ورود مدرسه:
                         <span dir="ltr" x-text="slugPreview"></span>
                     </p>
                     <p class="help"><strong>بعد از ساخت مدرسه قابل تغییر نیست.</strong>
                         اگر خالی بگذارید، مدرسه نشانی اختصاصی نخواهد داشت.</p>
-                    <p class="help is-danger" role="alert" x-show="slug.trim() && !slugValid"><span class="app-notice">@template.layout.icon(name = "alert", size = 16)<span>فقط حروف کوچک انگلیسی، رقم و خط تیره (نه در ابتدا/انتها)، بین ۳ تا ۶۳ نویسه.</span></span></p>
+                    <p class="help is-danger" role="alert" x-show="slug.trim() && !slugValid"><span class="app-notice">@template.layout.icon(name = "alert", size = 16)<span>نشانی باید ۳ تا ۶۳ نویسه باشد. از حروف کوچک انگلیسی، رقم یا خط تیره استفاده کنید. خط تیره در ابتدا و انتها مجاز نیست.</span></span></p>
                 </div>
 
                 <details class="app-advanced-settings mb-4">
@@ -76,7 +76,7 @@
                             <input class="input" id="schoolTimezone" type="text" x-model="timezone" required dir="ltr">
                         </div>
                         <div class="control is-expanded">
-                            <label class="label" for="schoolLocale">زبان/منطقه</label>
+                            <label class="label" for="schoolLocale">زبان و منطقه</label>
                             <input class="input" id="schoolLocale" type="text" x-model="locale" required dir="ltr">
                         </div>
                     </div>

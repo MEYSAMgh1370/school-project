@@ -50,7 +50,7 @@ public class MyQuestionReportController {
                                            @RequestBody ReportQuestionRequest request) {
         TenantContext.requireMatches(schoolId);
         if (request == null) {
-            throw new CurriculumException(new CurriculumError.InvalidReport("نوع گزارش الزامی است."));
+            throw new CurriculumException(new CurriculumError.InvalidReport("نوع گزارش را انتخاب کنید."));
         }
         Long userId = iamFacade.currentUserId().value();
         // غیرِ دانش‌آموز هم همان QuestionNotFound را می‌گیرد: وجود/عدم وجود سؤال لو نمی‌رود

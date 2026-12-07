@@ -27,7 +27,7 @@ public class PlatformTopicController {
     @RequiresPermission("PLATFORM_HOLIDAY_MANAGE")
     public TopicResponse upsert(@RequestBody UpsertPlatformTopicRequest request) {
         if (request == null) {
-            throw new CurriculumException(new CurriculumError.InvalidTopic("کد منبع و نام سرفصل الزامی است."));
+            throw new CurriculumException(new CurriculumError.InvalidTopic("کد منبع و نام سرفصل را وارد کنید."));
         }
         TopicInfo info = curriculumFacade.upsertPlatformTopic(
                 request.sourceCode(), request.parentSourceCode(), request.name(),

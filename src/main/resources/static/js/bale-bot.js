@@ -4,8 +4,8 @@
 // از پاسخ GET دوباره نمایش داده نمی‌شود.
 document.addEventListener('alpine:init', () => {
     const MESSAGES = {
-        entitled: 'این مدرسه ماژول مورد نیاز را فعال ندارد. برای فعال‌سازی با پشتیبانی تماس بگیرید.',
-        denied: 'نقش انتخاب‌شده‌ی شما اجازه‌ی مدیریت بات بله‌ی مدرسه را ندارد.'
+        entitled: 'مدیریت ربات بله برای این مدرسه فعال نیست. برای فعال‌سازی با پشتیبانی تماس بگیرید.',
+        denied: 'با نقش فعلی نمی‌توانید ربات بلهٔ مدرسه را مدیریت کنید.'
     };
     const URL = (schoolId) => `/api/admin/schools/${schoolId}/bale-bot`;
 
@@ -132,7 +132,7 @@ document.addEventListener('alpine:init', () => {
                 this.token = '';
                 this.bot = bot;
                 this.replacing = false;
-                this.notice = wasReplacing ? 'توکن بات تعویض شد.' : 'بات ثبت شد.';
+                this.notice = wasReplacing ? 'توکن ربات تغییر کرد.' : 'ربات ثبت شد.';
             } catch (e) {
                 if (seq === this.seq) {
                     this.blocked = !!e.blocking;
@@ -175,7 +175,7 @@ document.addEventListener('alpine:init', () => {
                 this.bot = null;
                 this.replacing = false;
                 this.confirming = false;
-                this.notice = 'بات حذف شد.';
+                this.notice = 'ربات حذف شد.';
             } catch (e) {
                 if (seq === this.seq) {
                     this.confirmError = SchoolApi.messageOf(e);

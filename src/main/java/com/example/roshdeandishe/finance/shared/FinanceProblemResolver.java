@@ -20,8 +20,8 @@ public class FinanceProblemResolver {
         return switch (error) {
             case FinanceError.TuitionFeeNotSet e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "tuition-fee-not-set",
-                    "شهریه تنظیم نشده است",
-                    "برای مدرسه‌ی با شناسه " + e.schoolId() + " هنوز شهریه‌ای تنظیم نشده است."
+                    "شهریه تعریف نشده است",
+                    "برای مدرسه‌ای با شناسهٔ " + e.schoolId() + " هنوز شهریه‌ای تعریف نشده است."
             );
             case FinanceError.InvalidAcademicYear e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-academic-year",
@@ -30,12 +30,12 @@ public class FinanceProblemResolver {
             );
             case FinanceError.UnattributedInvoicesExist e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "unattributed-invoices-exist",
-                    "فاکتورِ بدون سال وجود دارد",
-                    "اول اطلاعاتِ مالیِ قبلی را به یک سال نسبت دهید؛ وگرنه دانش‌آموزی که فاکتورِ قدیمی دارد دوباره فاکتور می‌گیرد."
+                    "فاکتور بدون سال تحصیلی وجود دارد",
+                    "پیش از صدور فاکتور، از بخش «سال تحصیلی» در «تنظیمات مدرسه» سال فاکتورهای قبلی را مشخص کنید تا فاکتور تکراری صادر نشود."
             );
             case FinanceError.AttributionConflict e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "attribution-conflict",
-                    "نسبت دادن به این سال ممکن نیست",
+                    "ثبت اطلاعات مالی در این سال تحصیلی ممکن نیست",
                     e.reason()
             );
             case FinanceError.InvalidTuitionFee e -> ProblemDetailFactory.problem(
@@ -55,8 +55,8 @@ public class FinanceProblemResolver {
             );
             case FinanceError.PaymentExceedsBalance e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "payment-exceeds-balance",
-                    "پرداخت از مانده‌ی فاکتور بیشتر است",
-                    "مانده‌ی قابل پرداخت فاکتور " + e.invoiceId() + " برابر " + e.remaining() + " است."
+                    "پرداخت از ماندهٔ فاکتور بیشتر است",
+                    "ماندهٔ قابل پرداخت فاکتور " + e.invoiceId() + " برابر " + e.remaining() + " است."
             );
             case FinanceError.InvalidDiscount e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-discount",
@@ -65,9 +65,9 @@ public class FinanceProblemResolver {
             );
             case FinanceError.DiscountExceedsBalance e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "discount-exceeds-balance",
-                    "تخفیف از مانده‌ی فاکتور بیشتر است",
+                    "تخفیف از ماندهٔ فاکتور بیشتر است",
                     "حداکثر تخفیف قابل ثبت برای فاکتور " + e.invoiceId() + " برابر " + e.maxDiscount()
-                            + " است؛ مبلغ پرداخت‌شده را نمی‌شود تخفیف داد."
+                            + " است؛ نمی‌توان برای مبلغ پرداخت‌شده تخفیف ثبت کرد."
             );
             case FinanceError.InvalidAuditFilter e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-audit-filter",
@@ -86,8 +86,8 @@ public class FinanceProblemResolver {
             );
             case FinanceError.InstallmentsNotEnabled e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "installments-not-enabled",
-                    "اقساط برای مدرسه روشن نیست",
-                    "اول اقساط شهریه را در تنظیمات مالی روشن کنید."
+                    "تقسیط شهریه برای مدرسه فعال نیست",
+                    "در بخش «مالی» صفحهٔ «تنظیمات مدرسه»، گزینهٔ تقسیط شهریه را فعال کنید."
             );
             case FinanceError.InvalidInstallments e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-installments",
@@ -96,8 +96,8 @@ public class FinanceProblemResolver {
             );
             case FinanceError.InstallmentsSumMismatch e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "installments-sum-mismatch",
-                    "جمعِ اقساط با مانده برابر نیست",
-                    "جمعِ مبلغِ اقساطِ پرداخت‌نشده باید دقیقاً برابر " + e.expected() + " باشد."
+                    "جمع مبلغ اقساط با ماندهٔ فاکتور برابر نیست",
+                    "جمع مبلغ اقساط پرداخت‌نشده باید دقیقاً برابر " + e.expected() + " باشد."
             );
             case FinanceError.ExpenseNotFound e ->ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "expense-not-found",
@@ -106,7 +106,7 @@ public class FinanceProblemResolver {
             );
             case FinanceError.ExpenseCategoryNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "expense-category-not-found",
-                    "دسته‌ی هزینه یافت نشد",
+                    "دستهٔ هزینه یافت نشد",
                     "دسته‌ای با شناسه " + e.categoryId() + " در این مدرسه وجود ندارد."
             );
             case FinanceError.VendorNotFound e -> ProblemDetailFactory.problem(
@@ -116,19 +116,19 @@ public class FinanceProblemResolver {
             );
             case FinanceError.InvalidExpense e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-expense",
-                    "داده‌ی هزینه نامعتبر است",
+                    "اطلاعات هزینه نامعتبر است",
                     e.reason()
             );
             case FinanceError.ExpenseNotEditable e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "expense-not-editable",
                     "هزینه قابل ویرایش نیست",
-                    "هزینه‌ی " + e.expenseId() + " در وضعیت " + e.status() +
-                            " است - فقط پیش‌نویس (DRAFT) قابل ویرایش است."
+                    "هزینهٔ " + e.expenseId() + " در وضعیت " + e.status() +
+                            " است. فقط هزینه‌ای که در وضعیت پیش‌نویس (DRAFT) باشد قابل ویرایش است."
             );
             case FinanceError.InvalidExpenseStatusTransition e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "invalid-expense-status-transition",
-                    "گذار وضعیت هزینه نامعتبر است",
-                    "هزینه‌ی " + e.expenseId() + " را نمی‌توان از " + e.from() + " به " + e.to() + " برد."
+                    "تغییر وضعیت هزینه مجاز نیست",
+                    "هزینهٔ " + e.expenseId() + " را نمی‌توان از وضعیت " + e.from() + " به " + e.to() + " تغییر داد."
             );
             case FinanceError.AttachmentNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "attachment-not-found",

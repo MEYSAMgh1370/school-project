@@ -44,7 +44,7 @@ public class PlatformExceptionHandler {
     public ProblemDetail handleNoResourceFound(NoResourceFoundException ex) {
         return ProblemDetailFactory.problem(
                 HttpStatus.NOT_FOUND, "resource-not-found",
-                "منبع یافت نشد", "فایلی در مسیر '" + ex.getResourcePath() + "' وجود ندارد."
+                "منبع یافت نشد", "فایلی در مسیر «" + ex.getResourcePath() + "» یافت نشد."
         );
     }
 
@@ -59,8 +59,8 @@ public class PlatformExceptionHandler {
     public ProblemDetail handleUnreadableBody(HttpMessageNotReadableException ex) {
         return ProblemDetailFactory.problem(
                 HttpStatus.BAD_REQUEST, "malformed-request-body",
-                "بدنه‌ی درخواست نامعتبر است",
-                "بدنه‌ی درخواست خوانده نشد؛ قالب JSON و مقدار فیلدها را بررسی کنید."
+                "بدنهٔ درخواست نامعتبر است",
+                "خواندن بدنهٔ درخواست ممکن نشد. قالب JSON و مقدار فیلدها را بررسی کنید."
         );
     }
 
@@ -74,7 +74,7 @@ public class PlatformExceptionHandler {
         return ProblemDetailFactory.problem(
                 HttpStatus.PAYLOAD_TOO_LARGE, "upload-too-large",
                 "فایل بیش از حد بزرگ است",
-                "حجم فایل بیش از حد مجاز است؛ فایل را کوچک‌تر کنید (حداکثر ۵ مگابایت)."
+                "حجم فایل از ۵ مگابایت بیشتر است. فایل کوچک‌تری انتخاب کنید."
         );
     }
 
@@ -92,7 +92,7 @@ public class PlatformExceptionHandler {
         return ProblemDetailFactory.problem(
                 HttpStatus.BAD_REQUEST, "missing-parameter",
                 "پارامتر الزامی ارسال نشده است",
-                "پارامتر «" + ex.getParameterName() + "» الزامی است."
+                "پارامتر «" + ex.getParameterName() + "» را ارسال کنید."
         );
     }
 
@@ -103,7 +103,7 @@ public class PlatformExceptionHandler {
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).headers(ex.getHeaders()).body(
                 ProblemDetailFactory.problem(
                         HttpStatus.METHOD_NOT_ALLOWED, "method-not-allowed",
-                        "متد درخواست مجاز نیست", "این مسیر متد " + ex.getMethod() + " را نمی‌پذیرد."));
+                        "روش درخواست مجاز نیست", "این مسیر روش " + ex.getMethod() + " را نمی‌پذیرد."));
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
@@ -111,7 +111,7 @@ public class PlatformExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE).headers(ex.getHeaders()).body(
                 ProblemDetailFactory.problem(
                         HttpStatus.UNSUPPORTED_MEDIA_TYPE, "unsupported-media-type",
-                        "نوع محتوا پشتیبانی نمی‌شود", "Content-Type این درخواست پذیرفته نمی‌شود."));
+                        "نوع محتوا پشتیبانی نمی‌شود", "نوع محتوای اعلام‌شده در هدر Content-Type پذیرفته نمی‌شود."));
     }
 
     @ExceptionHandler(Exception.class)

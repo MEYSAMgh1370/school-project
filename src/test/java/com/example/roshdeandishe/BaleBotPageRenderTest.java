@@ -40,21 +40,21 @@ class BaleBotPageRenderTest {
     void pageHasTokenFieldAndPrimaryAction() {
         String html = render();
 
-        assertThat(html).contains("x-data=\"baleBotPage()\"").contains("<title>بات بله‌ی مدرسه - ");
+        assertThat(html).contains("x-data=\"baleBotPage()\"").contains("<title>ربات بلهٔ مدرسه - ");
         assertThat(html).contains("type=\"password\"").contains("autocomplete=\"off\"");
-        assertThat(html).contains("id=\"baleBotRegister\"").contains("ثبت بات</button>");
+        assertThat(html).contains("id=\"baleBotRegister\"").contains("ثبت ربات</button>");
         // اقدامِ اصلیِ صفحه فقط یکی است (modal حذف از is-danger استفاده می‌کند)
         assertThat(count(html, "button is-link")).isEqualTo(1);
         // چهار حالت در Alpine
         assertThat(html).contains("id=\"baleBotNone\"").contains("id=\"baleBotActive\"")
                 .contains("id=\"baleBotDisabled\"").contains("x-show=\"error\"");
         assertThat(html).contains("@botfather");
-        assertThat(html).contains("توکن بات نامعتبر شده است؛ تا اصلاح آن، اولیا از بات کلی سرویس می‌گیرند");
-        assertThat(html).contains("تعویض توکن").contains("حذف بات");
-        assertThat(html).contains("id=\"baleBotDeleteTitle\"").contains("با بات کلی سرویس پیام می‌گیرد")
-                .contains("باید خودشان بات کلی را در بله باز کنند")
+        assertThat(html).contains("توکن ربات دیگر معتبر نیست. تا زمان ثبت توکن معتبر، اعضا از ربات عمومی رشداندیشه استفاده می‌کنند");
+        assertThat(html).contains("تعویض توکن").contains("حذف ربات");
+        assertThat(html).contains("id=\"baleBotDeleteTitle\"").contains("پیام‌های مدرسه دوباره از ربات عمومی رشداندیشه ارسال می‌شود")
+                .contains("باید ربات عمومی را در بله باز کنند")
                 .doesNotContain("به اعضای متصل خبر می‌دهد");
-        // «حذف بات» در حالت غیرفعال هم هست (همان تأیید)
+        // «حذف ربات» در حالت غیرفعال هم هست (همان تأیید)
         assertThat(html).contains("id=\"baleBotDeleteDisabled\"");
         assertThat(count(html, "@click=\"askRemove()\"")).isEqualTo(2);
         // کنترل بر اساس Permission پنهان یا غیرفعال نمی‌شود؛ سوییچ business در PR 1 نیست
@@ -67,12 +67,12 @@ class BaleBotPageRenderTest {
         String html = render();
 
         assertThat(html).contains("id=\"baleBotRelinkWarning\"")
-                .contains("هیچ پیامی از این مدرسه (غیبت، فاکتور، یادآوری) دریافت نمی‌کنند")
-                .contains("شماره‌ی خود را به اشتراک بگذارند");
-        assertThat(html).contains("id=\"baleBotReplaceWarning\"").contains("اگر بات دیگری ثبت کنید");
+                .contains("اعلان غیبت، فاکتور و یادآوری پس از اتصال برایشان ارسال می‌شود")
+                .contains("شمارهٔ همراهشان را به اشتراک بگذارند");
+        assertThat(html).contains("id=\"baleBotReplaceWarning\"").contains("اگر ربات دیگری ثبت کنید");
         // هشدار داخل فرمِ توکن و پیش از دکمه‌ی submit (که در هدر است) دیده می‌شود
         assertThat(html.indexOf("id=\"baleBotRelinkWarning\"")).isGreaterThan(html.indexOf("id=\"baleBotForm\""));
-        assertThat(html).contains("این لینک را برای اولیا بفرستید");
+        assertThat(html).contains("این لینک را برای اعضای مدرسه بفرستید");
         assertThat(html).doesNotContain("همه‌چیز مثل قبل");
     }
 

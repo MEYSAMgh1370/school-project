@@ -276,7 +276,7 @@ class SchoolFacadeImpl implements SchoolFacade {
     public List<CalendarEntryInfo> listCalendar(SchoolId schoolId, LocalDate from, LocalDate to) {
         if (from == null || to == null || from.isAfter(to)) {
             throw new SchoolException(new SchoolError.InvalidCalendarEntry(
-                    "بازه‌ی تقویم باید با «از» و «تا» مشخص شود و «از» بعد از «تا» نباشد."));
+                    "تاریخ شروع و پایان بازهٔ تقویم را مشخص کنید. تاریخ شروع نباید بعد از تاریخ پایان باشد."));
         }
         requireSchool(schoolId);
         return calendarEntryRepository.findBySchoolIdAndDayBetweenOrderByDayAscIdAsc(schoolId.value(), from, to)
@@ -289,7 +289,7 @@ class SchoolFacadeImpl implements SchoolFacade {
     @Transactional
     public CalendarEntryInfo addCalendarEntry(SchoolId schoolId, LocalDate day, CalendarKind kind, String title) {
         if (day == null || kind == null) {
-            throw new SchoolException(new SchoolError.InvalidCalendarEntry("روز و نوع ورودی تقویم الزامی است."));
+            throw new SchoolException(new SchoolError.InvalidCalendarEntry("تاریخ و نوع مورد تقویم را مشخص کنید."));
         }
         String normalizedTitle = normalizeTitle(title);
         requireSchool(schoolId);
@@ -336,26 +336,26 @@ class SchoolFacadeImpl implements SchoolFacade {
         requireSchool(schoolId);
         AcademicYearInfo year = requireYear(academicYearId);
         if (startDate == null || endDate == null) {
-            throw new SchoolException(new SchoolError.InvalidYearRange("تاریخ شروع و پایان بازه الزامی است."));
+            throw new SchoolException(new SchoolError.InvalidYearRange("تاریخ شروع و پایان برنامهٔ سالانه را مشخص کنید."));
         }
         if (endDate.isBefore(startDate)) {
             throw new SchoolException(new SchoolError.InvalidYearRange("تاریخ پایان نباید پیش از تاریخ شروع باشد."));
         }
         if (startDate.isAfter(year.startDate()) || endDate.isBefore(year.endDate())) {
             throw new SchoolException(new SchoolError.InvalidYearRange(
-                    "بازه‌ی پیش‌فرضِ سال «" + year.code() + "» از " + SolarCalendar.format(year.startDate()) + " تا "
-                            + SolarCalendar.format(year.endDate()) + " است و حداقلِ بازه‌ی برنامه‌ی سالانه است؛ "
-                            + "فقط می‌توان آن را گسترش داد (شروع در یا پیش از شروعِ پیش‌فرض و پایان در یا پس از "
-                            + "پایانِ پیش‌فرض)."));
+                    "بازهٔ پیش‌فرض سال تحصیلی «" + year.code() + "» از " + SolarCalendar.format(year.startDate()) + " تا "
+                            + SolarCalendar.format(year.endDate()) + " است. بازهٔ برنامهٔ سالانه باید همهٔ این تاریخ‌ها را در بر بگیرد. "
+                            + "تاریخ شروع را زودتر یا برابر با تاریخ شروع پیش‌فرض و تاریخ پایان را دیرتر یا برابر با "
+                            + "تاریخ پایان پیش‌فرض انتخاب کنید."));
         }
         // سقفِ گسترش: حداکثر یک ماهِ جلالی از هر طرف، یعنی از ۱ شهریور تا ۳۱ تیر (بازه‌ی پیش‌فرض ۱ مهر تا ۳۱ خرداد)
         LocalDate earliestStart = SolarCalendar.toGregorian(year.startYear(), 6, 1);
         LocalDate latestEnd = SolarCalendar.toGregorian(year.startYear() + 1, 4, 31);
         if (startDate.isBefore(earliestStart) || endDate.isAfter(latestEnd)) {
             throw new SchoolException(new SchoolError.InvalidYearRange(
-                    "بازه را فقط تا یک ماه از هر طرف می‌توان گسترش داد: شروع نه پیش از "
-                            + SolarCalendar.format(earliestStart) + " و پایان نه پس از "
-                            + SolarCalendar.format(latestEnd) + " (بازه‌ی پیش‌فرض از "
+                    "بازهٔ برنامهٔ سالانه را می‌توانید از هر طرف تا یک ماه گسترش دهید. زودترین تاریخ شروع "
+                            + SolarCalendar.format(earliestStart) + " و دیرترین تاریخ پایان "
+                            + SolarCalendar.format(latestEnd) + " است (بازهٔ پیش‌فرض از "
                             + SolarCalendar.format(year.startDate()) + " تا " + SolarCalendar.format(year.endDate()) + ")."));
         }
         Optional<SchoolYearRangeEntity> existing = schoolYearRangeRepository
@@ -382,19 +382,19 @@ class SchoolFacadeImpl implements SchoolFacade {
     public YearlyPlanItem addYearlyPlanEvent(SchoolId schoolId, AcademicYearId academicYearId, LocalDate day,
                                              String title, Integer remindDaysBefore) {
         if (day == null || academicYearId == null) {
-            throw new SchoolException(new SchoolError.InvalidCalendarEntry("روز و سال تحصیلی الزامی است."));
+            throw new SchoolException(new SchoolError.InvalidCalendarEntry("تاریخ و سال تحصیلی را مشخص کنید."));
         }
         String normalizedTitle = normalizeTitle(title);
         if (remindDaysBefore != null && (remindDaysBefore < MIN_REMIND_DAYS || remindDaysBefore > MAX_REMIND_DAYS)) {
             throw new SchoolException(new SchoolError.InvalidCalendarEntry(
-                    "زمان یادآوری باید بین ۰ تا ۳۰ روز پیش از رویداد باشد."));
+                    "یادآوری می‌تواند در روز رویداد یا حداکثر ۳۰ روز پیش از آن ارسال شود."));
         }
         requireSchool(schoolId);
         AcademicYearInfo year = requireYear(academicYearId);
         YearlyPlanRange range = effectiveRange(schoolId, year);
         if (day.isBefore(range.startDate()) || day.isAfter(range.endDate())) {
             throw new SchoolException(new SchoolError.InvalidCalendarEntry(
-                    "روز باید در بازه‌ی برنامه‌ی سالانه‌ی سال «" + year.code() + "» (از "
+                    "تاریخ رویداد باید در بازهٔ برنامهٔ سالانهٔ سال تحصیلی «" + year.code() + "» (از "
                             + SolarCalendar.format(range.startDate()) + " تا "
                             + SolarCalendar.format(range.endDate()) + ") باشد."));
         }
@@ -432,7 +432,7 @@ class SchoolFacadeImpl implements SchoolFacade {
     public void setReminderRoleCodes(SchoolId schoolId, Set<String> roleCodes) {
         if (roleCodes == null || roleCodes.isEmpty()) {
             throw new SchoolException(new SchoolError.InvalidSetting(
-                    "دست‌کم یک نقش برای دریافت یادآوری باید انتخاب شود."));
+                    "برای دریافت یادآوری، دست‌کم یک نقش را انتخاب کنید."));
         }
         Set<String> wanted = new java.util.HashSet<>();
         for (String code : roleCodes) {
@@ -481,7 +481,7 @@ class SchoolFacadeImpl implements SchoolFacade {
     @Transactional
     public PlatformHolidayInfo addPlatformHoliday(AcademicYearId academicYearId, LocalDate day, String title) {
         if (day == null || academicYearId == null) {
-            throw new SchoolException(new SchoolError.InvalidCalendarEntry("روز و سال تحصیلی الزامی است."));
+            throw new SchoolException(new SchoolError.InvalidCalendarEntry("تاریخ و سال تحصیلی را مشخص کنید."));
         }
         String normalizedTitle = normalizeTitle(title);
         requireDayInYear(requireYear(academicYearId), day);
@@ -510,7 +510,7 @@ class SchoolFacadeImpl implements SchoolFacade {
         String normalizedTitle = title == null ? "" : title.trim();
         if (normalizedTitle.isEmpty() || normalizedTitle.length() > 128) {
             throw new SchoolException(new SchoolError.InvalidCalendarEntry(
-                    "عنوان ورودی تقویم الزامی است و حداکثر ۱۲۸ نویسه می‌تواند باشد."));
+                    "عنوان را وارد کنید. عنوان می‌تواند حداکثر ۱۲۸ نویسه داشته باشد."));
         }
         return normalizedTitle;
     }
@@ -525,7 +525,7 @@ class SchoolFacadeImpl implements SchoolFacade {
     private static void requireDayInYear(AcademicYearInfo year, LocalDate day) {
         if (day.isBefore(year.startDate()) || day.isAfter(year.endDate())) {
             throw new SchoolException(new SchoolError.InvalidCalendarEntry(
-                    "روز باید در بازه‌ی سال تحصیلی «" + year.code() + "» (۱ مهر تا ۳۱ خرداد) باشد."));
+                    "تاریخ تعطیلی باید در بازهٔ سال تحصیلی «" + year.code() + "» (۱ مهر تا ۳۱ خرداد) باشد."));
         }
     }
 

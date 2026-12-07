@@ -94,9 +94,9 @@ class AttendancePagesRenderTest {
 
         // گرفته شده / هنوز نه / روزِ غیردرسی / روزِ آینده
         assertThat(html).contains("id=\"attTaken\"", "id=\"attNotTaken\"", "id=\"attNotSchoolDay\"", "id=\"attFutureDay\"");
-        assertThat(html).contains("حضور و غیابِ این کلاس در این روز ثبت شده است");
-        assertThat(html).contains("هنوز ثبت نشده؛ تا غایب‌ها را علامت نزنید همه حاضر ثبت می‌شوند");
-        assertThat(html).contains("روز درسیِ مدرسه نیست");
+        assertThat(html).contains("حضور و غیاب این کلاس در این روز ثبت شده است");
+        assertThat(html).contains("دانش‌آموزانی که غیبت یا تأخیرشان را مشخص نکنید، حاضر ثبت می‌شوند");
+        assertThat(html).contains("این روز طبق تقویم مدرسه تعطیل است.");
     }
 
     @Test
@@ -138,7 +138,7 @@ class AttendancePagesRenderTest {
         assertThat(html).contains("x-data=\"attendanceReportPage()\"");
         assertThat(html).contains("id=\"attTabDay\"", "id=\"attTabRange\"", "id=\"attTabExcuses\"",
                 "id=\"attPanelDay\"", "id=\"attPanelRange\"", "id=\"attPanelExcuses\"");
-        assertThat(html).contains("غایبین روز", "گزارش بازه‌ای", "عذرخواهی‌ها");
+        assertThat(html).contains("غایبان روز", "گزارش بازه‌ای", "درخواست‌های موجه‌کردن غیبت");
         assertThat(html).contains("id=\"attendanceRun\"").contains("نمایش گزارش</button>");
         assertThat(count(html, "button is-link")).isEqualTo(1);
         assertThat(html.indexOf("id=\"attendanceRun\"")).isLessThan(html.indexOf("id=\"attTabDay\""));
@@ -151,10 +151,10 @@ class AttendancePagesRenderTest {
         String html = render("attendance-report.jte");
 
         assertThat(html).contains("id=\"attExcStatus\"", "x-model=\"excStatus\"", "value=\"PENDING\"", "value=\"APPROVED\"",
-                "value=\"REJECTED\"", "در انتظار", "تأیید شده", "رد شده");
+                "value=\"REJECTED\"", "در انتظار", "تأییدشده", "ردشده");
         assertThat(html).contains("id=\"attExcFrom\"", "id=\"attExcTo\"", "x-model=\"excFromText\"", "x-model=\"excToText\"");
         assertThat(html).contains("id=\"attExcTable\"");
-        assertThat(html).contains(">دانش‌آموز</th>", ">روزِ غیبت</th>", ">یادداشت</th>", ">وضعیت</th>");
+        assertThat(html).contains(">دانش‌آموز</th>", ">تاریخ غیبت</th>", ">دلیل غیبت</th>", ">وضعیت</th>");
         // «تأیید» و «رد» مستقیم و بدونِ modal، هر دو روی ردیفِ در انتظار، با is-loading؛ هیچ modalی در صفحه نیست
         assertThat(html).contains("@click=\"decide(row, 'APPROVED')\">تأیید</button>", "@click=\"decide(row, 'REJECTED')\">رد</button>");
         assertThat(html).contains("x-if=\"row.status === 'PENDING'\"", "'is-loading': isDeciding(row, 'APPROVED')");
@@ -171,8 +171,8 @@ class AttendancePagesRenderTest {
     void theExcusesTabScriptSendsTheDecisionAndShowsTheSuccessWording() throws IOException {
         String script = resource("/static/js/attendance-report.js");
 
-        assertThat(script).contains("/excuses/${row.id}/decision", "{ decision }", "'عذر تأیید شد.'", "'عذر رد شد.'",
-                "عذر در انتظاری وجود ندارد.");
+        assertThat(script).contains("/excuses/${row.id}/decision", "{ decision }", "'درخواست تأیید شد و غیبت موجه ثبت شد.'", "'درخواست موجه‌کردن غیبت رد شد.'",
+                "درخواستی در انتظار بررسی نیست.");
         assertThat(script).contains("status=${encodeURIComponent(status)}");
     }
 
@@ -183,12 +183,12 @@ class AttendancePagesRenderTest {
         assertThat(html).contains("id=\"attSummaryBox\"", "id=\"attSummaryFigure\"", "id=\"attSummaryEmpty\"", "id=\"attSummaryClosed\"");
         assertThat(html).contains("class=\"progress is-primary\"").contains("درصد حضور");
         assertThat(html).contains("هنوز حضور و غیابی ثبت نشده است");
-        assertThat(html).contains("id=\"attClassesWithoutRoll\"").contains("کلاس بدون ثبت");
+        assertThat(html).contains("id=\"attClassesWithoutRoll\"").contains("کلاس بدون حضور و غیاب");
         // کارتِ کلاس: ثبت شد / ثبت نشده، جمع‌ها، موجه
         assertThat(html).contains("id=\"attCards\"", "app-att-class", "ثبت شد", "ثبت نشده", "همه حاضر بودند.");
         assertThat(html).contains("غایب:", "موجه:", "تأخیر:");
         // روزِ غیردرسی پیامِ خودش را دارد و به تقویمِ مدرسه می‌برد
-        assertThat(html).contains("روز درسیِ مدرسه نیست").contains("href=\"/calendar\"");
+        assertThat(html).contains("تعطیل است و گزارشی ندارد").contains("href=\"/calendar\"");
     }
 
     @Test
@@ -197,7 +197,7 @@ class AttendancePagesRenderTest {
 
         assertThat(html).contains("id=\"attFrom\"", "id=\"attTo\"", "id=\"attClassFilter\"", "id=\"attName\"");
         assertThat(html).contains("x-model=\"fromText\"", "x-model=\"toText\"");
-        assertThat(html).contains("همه‌ی کلاس‌ها", "نام دانش‌آموز");
+        assertThat(html).contains("همهٔ کلاس‌ها", "نام دانش‌آموز");
         assertThat(html).contains("id=\"attRangeTable\"");
         assertThat(html).contains(">دانش‌آموز</th>", ">کلاس</th>", ">روزهای غیبت</th>", ">روزهای تأخیر</th>", ">روزهای حضور</th>");
         // صفحه‌بندیِ سمت‌مرورگر برای بیش از ۲۵ ردیف
@@ -209,7 +209,7 @@ class AttendancePagesRenderTest {
         String html = render("attendance-report.jte");
 
         assertThat(html).contains("در این بازه حضور و غیابی ثبت نشده است");
-        assertThat(html).contains("بازه را بزرگ‌تر کنید").contains("href=\"/attendance\"");
+        assertThat(html).contains("بازهٔ دیگری انتخاب کنید").contains("href=\"/attendance\"");
         assertThat(HtmlUtils.htmlUnescape(html)).contains("rangeLoaded && !rangeLoading && rows.length === 0");
     }
 
@@ -220,7 +220,7 @@ class AttendancePagesRenderTest {
         assertThat(html).contains(">درصد حضور</th>", "x-text=\"pct(row.presentPercent)\"");
         assertThat(html).contains(":aria-label=\"'درصد حضور ' + row.studentName\"", ":value=\"bar(row.presentPercent)\"");
         // برگه‌ی چاپی در برگه‌ی تازه، با بازه‌ی ISO از state
-        assertThat(html).contains(":href=\"sheetHref(row)\"", "target=\"_blank\"", "rel=\"noopener\"", "برگه‌ی حضور");
+        assertThat(html).contains(":href=\"sheetHref(row)\"", "target=\"_blank\"", "rel=\"noopener\"", "برگهٔ حضور و غیاب");
         assertThat(html).contains("class=\"table-container\"");
     }
 
@@ -230,7 +230,7 @@ class AttendancePagesRenderTest {
 
         assertThat(html).contains("id=\"attTabClasses\"", "id=\"attPanelClasses\"", "id=\"attClassList\"");
         assertThat(html).contains("x-for=\"item in classRows\"", "x-text=\"pct(item.presentPercent)\"");
-        assertThat(html).contains("کلاس‌هایی که در این بازه حضور و غیابشان ثبت نشده در فهرست نیستند.");
+        assertThat(html).contains("فقط کلاس‌هایی در فهرست‌اند که در این بازه برایشان حضور و غیاب ثبت شده است.");
         assertThat(html).contains("@click.prevent=\"showClassStudents(item)\">دانش‌آموزان</a>");
         assertThat(HtmlUtils.htmlUnescape(html)).contains("classReportLoaded && !classReportLoading && classRows.length === 0");
         assertThat(html).contains("در این بازه حضور و غیابی ثبت نشده است");
@@ -244,7 +244,7 @@ class AttendancePagesRenderTest {
         String html = render("attendance-report.jte");
 
         assertThat(html).contains("id=\"attTabTeachers\"", "id=\"attPanelTeachers\"", "id=\"attTeacherNote\"");
-        assertThat(html).contains("اگر یک کلاس چند معلم داشته باشد، در فهرست هر کدام جداگانه می‌آید؛ جمع ردیف‌ها با جمع مدرسه برابر نیست.");
+        assertThat(html).contains("کلاس مشترک در گزارش هر معلم تکرار می‌شود. بنابراین مجموع ردیف‌ها ممکن است از آمار مدرسه بیشتر باشد.");
         assertThat(html).contains("x-for=\"item in teacherRows\"", "x-text=\"teacherLabel(item)\"", "x-for=\"cls in item.classes\"");
         assertThat(html).contains(":aria-expanded=\"isExpanded(item) ? 'true' : 'false'\"", "@click=\"toggleTeacher(item)\">کلاس‌ها</button>");
         assertThat(HtmlUtils.htmlUnescape(html)).contains("teacherLoaded && !teacherLoading && teacherRows.length === 0");
@@ -254,7 +254,7 @@ class AttendancePagesRenderTest {
 
     @Test
     void theReportPageLoadsItsScriptsAndStyles() {
-        // (بخشِ عذرخواهی‌ها هم از همین فایل‌ها می‌خواند و فایلِ تازه‌ای نمی‌خواهد)
+        // (بخشِ درخواست‌های موجه‌کردن غیبت هم از همین فایل‌ها می‌خواند و فایلِ تازه‌ای نمی‌خواهد)
         String html = render("attendance-report.jte");
 
         assertThat(html).contains("/js/date-input.js", "/js/school-api.js", "/js/attendance-report-logic.js",
@@ -281,9 +281,9 @@ class AttendancePagesRenderTest {
     void theCalendarEmptyStateTeachesAndTheDateInputIsATypedJalaliField() {
         String html = render("calendar.jte");
 
-        assertThat(html).contains("در این ماه روز تعطیلی ثبت نشده است").contains("با «افزودن روز تعطیل»");
+        assertThat(html).contains("برای این ماه تعطیلی‌ای ثبت نشده است").contains("«افزودن روز تعطیل» را بزنید");
         assertThat(html).contains("id=\"calendarDate\"", "x-model=\"add.date\"", "dir=\"ltr\"");
-        assertThat(html).contains("ارقام فارسی هم پذیرفته می‌شود");
+        assertThat(html).contains("رقم‌های فارسی هم پذیرفته می‌شوند");
         assertThat(html).contains("id=\"calendarTitleInput\"", "maxlength=\"128\"");
         // اعتبارسنجی: کنارِ فیلد و خلاصه در modal
         assertThat(html).contains("x-show=\"add.dateError\"", "x-show=\"add.titleError\"", "x-show=\"add.error\"");

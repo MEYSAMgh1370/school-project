@@ -93,7 +93,7 @@ class SchoolAnswersTest {
         when(finance.listInvoicesForStudents(5L, List.of(11L))).thenReturn(List.of(
                 invoice(1, "10000000", "1000000", "2000000", InvoiceStatus.PARTIAL)));
         String text = answers.answer(BotIntent.INVOICES, ctx, ward);
-        assertThat(text).startsWith("«علی رضایی — مدرسه‌ی نمونه»\n").contains("مانده‌ی کل: ۷٬۰۰۰٬۰۰۰ ریال")
+        assertThat(text).startsWith("«علی رضایی — مدرسه‌ی نمونه»\n").contains("مجموع مبلغ قابل پرداخت: ۷٬۰۰۰٬۰۰۰ ریال")
                 .doesNotContain("سررسید گذشته");
     }
 
@@ -102,21 +102,21 @@ class SchoolAnswersTest {
         when(finance.listInvoicesForStudents(5L, List.of(11L))).thenReturn(List.of(
                 invoice(1, "10000000", "0", "10000000", InvoiceStatus.PAID),
                 invoice(2, "3000000", "0", "0", InvoiceStatus.UNPAID)));
-        assertThat(answers.answer(BotIntent.INVOICES, ctx, ward)).contains("مانده‌ی کل: ۳٬۰۰۰٬۰۰۰ ریال");
+        assertThat(answers.answer(BotIntent.INVOICES, ctx, ward)).contains("مجموع مبلغ قابل پرداخت: ۳٬۰۰۰٬۰۰۰ ریال");
     }
 
     @Test
     void onlyPaidInvoicesMeansNoOpenInvoices() {
         when(finance.listInvoicesForStudents(5L, List.of(11L))).thenReturn(List.of(
                 invoice(1, "10000000", "0", "10000000", InvoiceStatus.PAID)));
-        assertThat(answers.answer(BotIntent.INVOICES, ctx, ward)).contains("فاکتور بازی ندارد.");
+        assertThat(answers.answer(BotIntent.INVOICES, ctx, ward)).contains("فاکتور پرداخت‌نشده‌ای وجود ندارد.");
     }
 
     @Test
     void remainingNeverGoesNegative() {
         when(finance.listInvoicesForStudents(5L, List.of(11L))).thenReturn(List.of(
                 invoice(1, "1000000", "1500000", "0", InvoiceStatus.UNPAID)));
-        assertThat(answers.answer(BotIntent.INVOICES, ctx, ward)).contains("مانده‌ی کل: ۰ ریال");
+        assertThat(answers.answer(BotIntent.INVOICES, ctx, ward)).contains("مجموع مبلغ قابل پرداخت: ۰ ریال");
     }
 
     @Test
@@ -126,7 +126,7 @@ class SchoolAnswersTest {
                 invoice(2, "1000000", "0", "0", InvoiceStatus.OVERDUE),
                 invoice(3, "1000000", "0", "0", InvoiceStatus.UNPAID)));
         assertThat(answers.answer(BotIntent.INVOICES, ctx, ward))
-                .contains("مانده‌ی کل: ۳٬۰۰۰٬۰۰۰ ریال").contains("سررسید گذشته: ۲ فاکتور");
+                .contains("مجموع مبلغ قابل پرداخت: ۳٬۰۰۰٬۰۰۰ ریال").contains("تعداد فاکتورهای با سررسید گذشته: ۲");
     }
 
     @Test
@@ -138,7 +138,7 @@ class SchoolAnswersTest {
                 installment(3, 1, "2000000", "0", LocalDate.of(2026, 12, 1), InstallmentStatus.UNPAID),
                 installment(2, 1, "3000000", "0", LocalDate.of(2026, 11, 1), InstallmentStatus.UNPAID))));
         assertThat(answers.answer(BotIntent.INVOICES, ctx, ward))
-                .contains("قسط بعدی: ۳٬۰۰۰٬۰۰۰ ریال تا تاریخ:2026-11-01");
+                .contains("قسط بعدی: ۳٬۰۰۰٬۰۰۰ ریال، سررسید تاریخ:2026-11-01");
     }
 
     @Test
@@ -152,7 +152,7 @@ class SchoolAnswersTest {
     @Test
     void eventsRespectReminderRoles() {
         when(school.reminderRoleCodes(SCHOOL_ID)).thenReturn(Optional.of(Set.of("PARENT")));
-        assertThat(answers.answer(BotIntent.EVENTS, ctx, target)).contains("رویداد نزدیکی نیست.");
+        assertThat(answers.answer(BotIntent.EVENTS, ctx, target)).contains("رویداد نزدیکی برای نمایش وجود ندارد.");
     }
 
     @Test
@@ -176,14 +176,14 @@ class SchoolAnswersTest {
                 installment(10, 1, "3000000", "1000000", LocalDate.of(2026, 11, 1), InstallmentStatus.PARTIAL),
                 installment(11, 1, "3000000", "0", LocalDate.of(2026, 12, 1), InstallmentStatus.UNPAID))));
         assertThat(answers.answer(BotIntent.INVOICES, ctx, ward))
-                .contains("قسط بعدی: ۲٬۰۰۰٬۰۰۰ ریال تا تاریخ:2026-11-01");
+                .contains("قسط بعدی: ۲٬۰۰۰٬۰۰۰ ریال، سررسید تاریخ:2026-11-01");
     }
 
     @Test
     void eventsWithoutSelectionAreForEveryRoleAndEmptyListSaysNone() {
         when(school.reminderRoleCodes(SCHOOL_ID)).thenReturn(Optional.empty());
         when(school.dueReminderEvents(SCHOOL_ID, TODAY)).thenReturn(List.of());
-        assertThat(answers.answer(BotIntent.EVENTS, ctx, target)).contains("رویداد نزدیکی نیست.");
+        assertThat(answers.answer(BotIntent.EVENTS, ctx, target)).contains("رویداد نزدیکی برای نمایش وجود ندارد.");
     }
 
     @Test
@@ -193,7 +193,7 @@ class SchoolAnswersTest {
                 new RecordableClass(2L, "هشتم", "ب", 8, true),
                 new RecordableClass(3L, "نهم", "ج", 9, false)));
         String text = answers.answer(BotIntent.TEACHER_ROLL, ctx, target);
-        assertThat(text).contains("حضور و غیاب این کلاس‌ها هنوز ثبت نشده: هفتم الف، نهم ج")
+        assertThat(text).contains("حضور و غیاب این کلاس‌ها هنوز ثبت نشده است: هفتم الف، نهم ج")
                 .doesNotContain("هشتم");
     }
 
@@ -211,7 +211,7 @@ class SchoolAnswersTest {
         when(attendance.listRecordableClasses(5L, 7L, false, TODAY)).thenReturn(List.of(
                 new RecordableClass(2L, "هشتم", "ب", 8, true)));
         assertThat(answers.answer(BotIntent.TEACHER_ROLL, ctx, target))
-                .contains("حضور و غیاب همه‌ی کلاس‌های امروز ثبت شده است.");
+                .contains("حضور و غیاب همهٔ کلاس‌های امروز ثبت شده است.");
     }
 
     @Test

@@ -37,8 +37,8 @@ class GradesCoursePickerRenderTest {
 
         assertThat(html).contains("<label class=\"label\" for=\"gradeCourse\">درس</label>");
         assertThat(html).contains("id=\"gradeCourse\"").contains("x-model=\"filter.courseId\"");
-        // گزینه‌ی پیش‌فرض خالی = «نمره‌ی کل» (رفتار پیش از نمره‌ی هر درس)
-        assertThat(html).contains("<option value=\"\">نمره‌ی کل</option>");
+        // گزینه‌ی پیش‌فرض خالی = «نمرهٔ کل» (رفتار پیش از نمره‌ی هر درس)
+        assertThat(html).contains("<option value=\"\">نمرهٔ کل</option>");
         assertThat(html).contains("x-for=\"course in courses\"");
     }
 
@@ -56,7 +56,7 @@ class GradesCoursePickerRenderTest {
 
         assertThat(html).contains("id=\"gradeCourseHelp\"")
                 .contains("filter.classId && courses.length === 0")
-                .contains("برای پایه‌ی این کلاس هنوز درسی تعریف نشده است؛ فقط «نمره‌ی کل» قابل ثبت است.");
+                .contains("برای پایهٔ این کلاس هنوز درسی تعریف نشده است. در فهرست «درس» گزینهٔ «نمرهٔ کل» را انتخاب کنید.");
         assertThat(html).contains("aria-describedby=\"gradeCourseHelp\"");
     }
 
@@ -72,7 +72,7 @@ class GradesCoursePickerRenderTest {
         String html = render("my-grades.jte", Map.of("navbar", NAVBAR, "wards", List.of()));
 
         assertThat(html).contains("<th scope=\"col\">درس</th>");
-        assertThat(html).contains("x-text=\"grade.courseName || 'نمره‌ی کل'\"");
+        assertThat(html).contains("x-text=\"grade.courseName || 'نمرهٔ کل'\"");
         // ستون درس بین نوبت و نمره است
         assertThat(html.indexOf("<th scope=\"col\">نوبت</th>"))
                 .isLessThan(html.indexOf("<th scope=\"col\">درس</th>"));

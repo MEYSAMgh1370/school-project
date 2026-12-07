@@ -123,10 +123,10 @@ document.addEventListener('alpine:init', () => {
                 const body = await response.json();
                 const type = body.type || '';
                 if (type.endsWith('module-not-entitled')) {
-                    return { blocking: true, message: 'این مدرسه ماژول آموزشی را فعال ندارد. برای فعال‌سازی با پشتیبانی تماس بگیرید.' };
+                    return { blocking: true, message: 'بخش آموزش برای این مدرسه فعال نیست. برای فعال‌سازی با پشتیبانی تماس بگیرید.' };
                 }
                 if (type.endsWith('permission-denied')) {
-                    return { blocking: true, message: 'نقش انتخاب‌شده‌ی شما اجازه‌ی مدیریت برنامه‌ی کلاسی را ندارد.' };
+                    return { blocking: true, message: 'با نقش فعلی نمی‌توانید برنامهٔ کلاسی را مدیریت کنید.' };
                 }
                 return { blocking: false, message: body.detail || body.title || 'خطایی رخ داد.' };
             } catch (e) {
@@ -401,7 +401,7 @@ document.addEventListener('alpine:init', () => {
             const errors = {};
             const form = this.periodForm;
             if (!form.label.trim()) {
-                errors.label = 'برچسب زنگ را بنویسید.';
+                errors.label = 'نام زنگ را وارد کنید.';
             }
             if (!form.start) {
                 errors.start = 'ساعت شروع را انتخاب کنید.';
@@ -410,7 +410,7 @@ document.addEventListener('alpine:init', () => {
                 errors.end = 'ساعت پایان را انتخاب کنید.';
             }
             if (form.start && form.end && form.end <= form.start) {
-                errors.end = 'ساعت پایان باید بعد از شروع باشد.';
+                errors.end = 'ساعت پایان باید بعد از ساعت شروع باشد.';
             }
             this.periodErrors = errors;
             return Object.keys(errors).length === 0;
@@ -418,7 +418,7 @@ document.addEventListener('alpine:init', () => {
 
         async savePeriod() {
             if (!this.validatePeriod()) {
-                this.error = 'فرم زنگ را کامل و درست پر کنید.';
+                this.error = 'موارد مشخص‌شده در فرم زنگ را اصلاح کنید.';
                 return;
             }
             const editing = this.periodForm.id !== null;
@@ -461,8 +461,8 @@ document.addEventListener('alpine:init', () => {
         async saveActivity() {
             const name = this.activityForm.name.trim();
             if (!name) {
-                this.activityError = 'نام فعالیت را بنویسید.';
-                this.error = 'نام فعالیت را بنویسید.';
+                this.activityError = 'نام فعالیت را وارد کنید.';
+                this.error = 'نام فعالیت را وارد کنید.';
                 return;
             }
             this.activityError = '';
@@ -595,7 +595,7 @@ document.addEventListener('alpine:init', () => {
             };
             await this.mutate(async () => {
                 await this.send('PUT', `/classes/${cell.classId}/entries`, body);
-            }, 'خانه‌ی برنامه ذخیره شد.', () => {
+            }, 'برنامهٔ این زنگ ثبت شد.', () => {
                 this.cell = null;
                 this.cellError = '';
                 this.loadEntries(true);
@@ -612,7 +612,7 @@ document.addEventListener('alpine:init', () => {
             await this.mutate(async () => {
                 await this.send('DELETE',
                     `/classes/${cell.classId}/entries?periodId=${cell.periodId}&weekday=${cell.weekday}`);
-            }, 'خانه‌ی برنامه خالی شد.', () => {
+            }, 'برنامهٔ این زنگ حذف شد.', () => {
                 this.cell = null;
                 this.cellError = '';
                 this.loadEntries(true);

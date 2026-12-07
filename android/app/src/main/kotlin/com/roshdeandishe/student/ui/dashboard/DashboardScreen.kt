@@ -46,7 +46,7 @@ fun DashboardScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("داشبورد") },
+                title = { Text("پیشخوان") },
                 actions = {
                     TextButton(onClick = viewModel::logout) {
                         Text("خروج")
@@ -115,7 +115,7 @@ private fun DashboardContent(
             Card(modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(RoleLabels.forCode(membership.roleCode), style = MaterialTheme.typography.bodyLarge)
-                    Text("مدرسه #${membership.schoolId}", style = MaterialTheme.typography.bodySmall)
+                    Text("شناسهٔ مدرسه: ${membership.schoolId}", style = MaterialTheme.typography.bodySmall)
                     if (!membership.active) {
                         Text("غیرفعال", color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
                     }

@@ -50,7 +50,7 @@ class QuestionBoxPagesRenderTest {
         assertThat(html).contains("افزودن سؤال", "id=\"qbType\"", "id=\"qbFormType\"", "id=\"qbFormMode\"",
                 "id=\"qbCorrect\"", "x-qbimg=\"{ kind: 'question', id: image.id }\"");
         // حالت خالی راه را نشان می‌دهد
-        assertThat(html).contains("باکس هنوز سؤالی ندارد", "با «افزودن سؤال»");
+        assertThat(html).contains("هنوز سؤالی ثبت نشده است", "«افزودن سؤال» را بزنید");
         // حذف با modal تأیید، نه confirm()
         assertThat(html).contains("id=\"qbDeleteTitle\"").doesNotContain("confirm(");
     }
@@ -60,8 +60,8 @@ class QuestionBoxPagesRenderTest {
         String html = render("question-sheets.jte", Map.of("navbar", NAVBAR));
 
         assertThat(html).contains("x-data=\"questionSheetsPage()\"", "/js/question-sheets.js");
-        assertThat(html).contains("id=\"sheetNew\"", "id=\"headerNew\"", "id=\"sheetSave\"", "ذخیره‌ی برگه");
-        assertThat(html).contains("افزودن بخش", "عنوان برگه", "id=\"sheetHeader\"", "چاپ پاسخنامه در صفحه‌ی جدا");
+        assertThat(html).contains("id=\"sheetNew\"", "id=\"headerNew\"", "id=\"sheetSave\"", "ذخیرهٔ برگه");
+        assertThat(html).contains("افزودن بخش", "عنوان برگه", "id=\"sheetHeader\"", "چاپ پاسخ‌نامه در صفحه‌ای جداگانه");
         assertThat(html).contains("باکس سؤالات</a></li>", "بانک سؤال</a></li>", "id=\"pickerTopic\"");
         assertThat(html).contains("id=\"headerMode\"", "id=\"headerLayout\"", "x-model=\"headerForm.fields\"");
         assertThat(html).contains("هنوز برگه‌ای نساخته‌اید", "هنوز سربرگی ندارید");
@@ -85,10 +85,10 @@ class QuestionBoxPagesRenderTest {
     @Test
     void aColleaguesQuestionOrSheetShowsAWarningAndTheSheetCanBeSavedAsMyOwnCopy() {
         String box = render("question-box.jte", Map.of("navbar", NAVBAR));
-        assertThat(box).contains("سؤال همکار شماست", "فقط سازنده یا مدیر");
+        assertThat(box).contains("سؤال همکار", "فقط معلمی که سؤال را ثبت کرده یا مدیر مدرسه");
 
         String sheets = render("question-sheets.jte", Map.of("navbar", NAVBAR));
-        assertThat(sheets).contains("این برگه از همکار شماست", "id=\"sheetCopy\"", "ذخیره به‌عنوان نسخه‌ی جدید");
+        assertThat(sheets).contains("فقط معلمی که این برگه را ثبت کرده یا مدیر مدرسه", "id=\"sheetCopy\"", "ذخیره به‌عنوان نسخهٔ جدید");
     }
 
     @Test

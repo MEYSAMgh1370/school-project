@@ -12,23 +12,23 @@
                 <div>
                     @template.layout.page-header(
                     title = "برگه‌های سؤال",
-                    subtitle = "سؤال‌های باکس و بانک را در بخش‌های عنوان‌دار کنار هم بگذارید و با سربرگ مدرسه چاپ کنید.")
+                    subtitle = "از «باکس سؤالات» و «بانک سؤال» برای ساخت برگهٔ سؤال استفاده کنید و آن را با سربرگ مدرسه چاپ کنید.")
                 </div>
             </div>
             <div class="qb-page-head__actions">
                 <div class="buttons">
                 <a class="button is-light" href="/question-box" x-show="view === 'list'">باکس سؤالات</a>
                 <button type="button" class="button is-light" x-show="view === 'builder'" @click="backToList">بازگشت به فهرست</button>
-                <button type="button" class="button is-link" id="sheetNew" x-show="view === 'list' && tab === 'sheets'" @click="newSheet">برگه‌ی تازه</button>
-                <button type="button" class="button is-link" id="headerNew" x-show="view === 'list' && tab === 'headers'" @click="openHeaderCreate($event)">سربرگ تازه</button>
+                <button type="button" class="button is-link" id="sheetNew" x-show="view === 'list' && tab === 'sheets'" @click="newSheet">برگهٔ جدید</button>
+                <button type="button" class="button is-link" id="headerNew" x-show="view === 'list' && tab === 'headers'" @click="openHeaderCreate($event)">سربرگ جدید</button>
                 <button type="button" class="button is-link" id="sheetSave" x-show="view === 'builder'"
-                        :class="{ 'is-loading': saving }" @click="saveSheet">ذخیره‌ی برگه</button>
+                        :class="{ 'is-loading': saving }" @click="saveSheet">ذخیرهٔ برگه</button>
                 </div>
             </div>
         </div>
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای ساختن برگه‌ی سؤال، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای ساختن برگه‌ی سؤال، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
                 <template x-if="!blocked">
                     <div>
@@ -58,7 +58,7 @@
                                 @template.layout.empty-state(
                                     show = "!loading && sheets.length === 0",
                                     art = "exam",
-                                    message = @`هنوز برگه‌ای نساخته‌اید. با «برگه‌ی تازه» شروع کنید؛ اگر سربرگ ندارید، اول در تب «سربرگ‌ها» یکی بسازید.`)
+                                    message = @`هنوز برگه‌ای نساخته‌اید. «برگهٔ جدید» را بزنید. برای ساخت سربرگ به زبانهٔ «سربرگ‌ها» بروید.`)
                             </div>
 
                             <div x-show="tab === 'headers'">
@@ -78,14 +78,14 @@
                                 @template.layout.empty-state(
                                     show = "!loading && headers.length === 0",
                                     art = "list",
-                                    message = @`هنوز سربرگی ندارید. با «سربرگ تازه» یک سربرگ قالبی بسازید یا عکس سربرگ خودتان را بارگذاری کنید.`)
+                                    message = @`هنوز سربرگی ندارید. با «سربرگ جدید» یک سربرگ از روی قالب بسازید یا تصویر سربرگ خود را بارگذاری کنید.`)
                             </div>
                         </div>
 
                         <%-- ------------------------------------------------ سازنده‌ی برگه --%>
                         <div x-show="view === 'builder'" x-cloak>
                             <div class="notification is-warning" role="status" x-show="draft.id && !draft.editable">
-                                این برگه از همکار شماست؛ فقط سازنده یا مدیر مدرسه می‌تواند آن را ذخیره کند. اگر می‌خواهید روی آن کار کنید، «ذخیره به‌عنوان نسخه‌ی جدید» را بزنید.
+                                فقط معلمی که این برگه را ثبت کرده یا مدیر مدرسه می‌تواند تغییرات آن را ذخیره کند. برای تهیهٔ نسخهٔ خودتان، «ذخیره به‌عنوان نسخهٔ جدید» را بزنید.
                             </div>
                             <div class="box">
                                 <div class="field">
@@ -117,7 +117,7 @@
                                     <label class="checkbox"><input type="checkbox" x-model="draft.showEssayAnswerSpace"> جای پاسخ زیر سؤال‌های تشریحی</label>
                                 </div>
                                 <div class="field">
-                                    <label class="checkbox"><input type="checkbox" x-model="draft.includeAnswerKey"> چاپ پاسخنامه در صفحه‌ی جدا</label>
+                                    <label class="checkbox"><input type="checkbox" x-model="draft.includeAnswerKey"> چاپ پاسخ‌نامه در صفحه‌ای جداگانه</label>
                                 </div>
                                 <p class="help is-danger" x-show="errors.sections" x-text="errors.sections"></p>
                             </div>
@@ -153,7 +153,7 @@
                                             </div>
                                         </template>
                                     </div>
-                                    <p class="has-text-grey" x-show="section.items.length === 0">این بخش هنوز سؤالی ندارد؛ با «افزودن سؤال» از باکس یا بانک بردارید.</p>
+                                    <p class="has-text-grey" x-show="section.items.length === 0">این بخش هنوز سؤالی ندارد. «افزودن سؤال» را بزنید و از باکس سؤالات یا بانک سؤال انتخاب کنید.</p>
 
                                     <div class="buttons mt-3">
                                         <button type="button" class="button is-light" @click="openPicker(si, $event)">افزودن سؤال</button>
@@ -167,7 +167,7 @@
                             <div class="buttons">
                                 <button type="button" class="button is-light" @click="addSection">افزودن بخش</button>
                                 <a class="button is-light" x-show="draft.id" :href="'/question-sheets/' + draft.id + '/print'">پیش‌نمایش و چاپ</a>
-                                <button type="button" class="button is-light" id="sheetCopy" x-show="draft.id" @click="saveAsCopy">ذخیره به‌عنوان نسخه‌ی جدید</button>
+                                <button type="button" class="button is-light" id="sheetCopy" x-show="draft.id" @click="saveAsCopy">ذخیره به‌عنوان نسخهٔ جدید</button>
                             </div>
                         </div>
                     </div>
@@ -217,9 +217,9 @@
                             <div class="app-question-row__main">
                                 <span class="app-question-row__name">
                                     <span class="qb-prewrap" x-show="row.text" x-math="row.text"></span>
-                                    <span class="has-text-grey" x-show="!row.text">سؤال فقط‌تصویر</span>
+                                    <span class="has-text-grey" x-show="!row.text">سؤال تصویری</span>
                                 </span>
-                                <span class="is-size-7 has-text-grey" x-text="row.type === 'ESSAY' ? 'تشریحی' : 'تستی'"></span>
+                                <span class="is-size-7 has-text-grey" x-text="row.type === 'ESSAY' ? 'تشریحی' : 'چهارگزینه‌ای'"></span>
                             </div>
                             <span class="tag is-light" x-show="isPicked(row)">افزوده شد</span>
                             <button type="button" class="button is-light" :disabled="isPicked(row) || !row.complete" @click="pick(row)">افزودن</button>
@@ -242,7 +242,7 @@
         <div class="modal-background" @click="closeHeaderForm"></div>
         <div class="modal-card">
             <header class="modal-card-head">
-                <p class="modal-card-title" id="headerFormTitle" x-text="headerForm && headerForm.id ? 'ویرایش سربرگ' : 'سربرگ تازه'"></p>
+                <p class="modal-card-title" id="headerFormTitle" x-text="headerForm && headerForm.id ? 'ویرایش سربرگ' : 'سربرگ جدید'"></p>
                 <button class="delete" type="button" aria-label="بستن" @click="closeHeaderForm"></button>
             </header>
             <template x-if="headerForm">
@@ -259,8 +259,8 @@
                     <label class="label" for="headerMode">نوع سربرگ</label>
                     <div class="select is-fullwidth">
                         <select id="headerMode" x-model="headerForm.mode" :disabled="headerForm.id">
-                            <option value="LAYOUT">قالب آماده (فیلدهای قابل‌انتخاب)</option>
-                            <option value="IMAGE">تصویر (سربرگ طراحی‌شده‌ی خودم)</option>
+                            <option value="LAYOUT">قالب آماده (فیلدهای قابل انتخاب)</option>
+                            <option value="IMAGE">تصویر (سربرگ طراحی شده‌ی خودم)</option>
                         </select>
                     </div>
                 </div>

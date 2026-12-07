@@ -196,7 +196,7 @@ class NavCatalogTest {
         Link settings = linkOf("/settings");
 
         assertThat(settings.label()).isEqualTo("تنظیمات مدرسه");
-        assertThat(settings.description()).isEqualTo("سال تحصیلی، اقساط، یادآوری‌ها و بات مدرسه");
+        assertThat(settings.description()).isEqualTo("سال تحصیلی، اقساط، یادآوری‌ها و ربات بله");
         assertThat(groupOf("/settings")).isEqualTo("school");
         assertThat(settings.roles()).containsExactly("SCHOOL_ADMIN", "FINANCE_ADMIN");
         assertThat(settings.roles()).doesNotContain("STUDENT", "TEACHER", "PARENT");

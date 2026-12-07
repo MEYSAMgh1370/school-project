@@ -56,9 +56,9 @@ class StudentAnswersTest {
     @Test
     void ownEnrolmentIsAddressedInFirstPerson() {
         today(TodayAttendance.PRESENT);
-        assertThat(answers.answer(BotIntent.ATTENDANCE_TODAY, ctx, own)).contains("امروز حاضر بودی.");
+        assertThat(answers.answer(BotIntent.ATTENDANCE_TODAY, ctx, own)).contains("امروز حاضر بودید.");
         today(TodayAttendance.ABSENT_EXCUSED);
-        assertThat(answers.answer(BotIntent.ATTENDANCE_TODAY, ctx, own)).contains("امروز غایب بودی (موجه).");
+        assertThat(answers.answer(BotIntent.ATTENDANCE_TODAY, ctx, own)).contains("غیبت امروز شما موجه ثبت شده است.");
         today(TodayAttendance.LATE);
         assertThat(answers.answer(BotIntent.ATTENDANCE_TODAY, ctx, ward)).contains("امروز با تأخیر آمد.");
     }
@@ -87,7 +87,7 @@ class StudentAnswersTest {
         when(facade.summary(USER, 5L, 11L)).thenReturn(
                 new StudentSummary(List.of(), List.of(), new AttendanceCount(2, 1, 3)));
         assertThat(answers.answer(BotIntent.ATTENDANCE_SUMMARY, ctx, ward)).contains(
-                "غیبت بدون عذر: ۲ — موجه: ۱ — تأخیر: ۳ (امسال، فقط روزهای ثبت‌شده)");
+                "غیبت غیرموجه: ۲ — غیبت موجه: ۱ — تأخیر: ۳ (سال تحصیلی جاری، فقط روزهایی که حضور و غیاب ثبت شده است)");
     }
 
     @Test
@@ -120,7 +120,7 @@ class StudentAnswersTest {
                 List.of(), List.of(new ExamLine("آزمون هفتگی", "۱۴ مهر ۱۴۰۵")), null));
         assertThat(answers.answer(BotIntent.EXAMS, ctx, ward)).contains("آزمون هفتگی — ۱۴ مهر ۱۴۰۵");
         when(facade.summary(USER, 5L, 11L)).thenReturn(new StudentSummary(List.of(), List.of(), null));
-        assertThat(answers.answer(BotIntent.EXAMS, ctx, ward)).contains("امتحان پیش‌رویی ندارد.");
+        assertThat(answers.answer(BotIntent.EXAMS, ctx, ward)).contains("آزمونی در پیش نیست.");
     }
 
     @Test
@@ -128,7 +128,7 @@ class StudentAnswersTest {
         when(facade.summary(any(), any(), any())).thenThrow(
                 new AttendanceException(new AttendanceError.SchoolNotFound(5L)));
         assertThat(answers.answer(BotIntent.GRADES, ctx, ward)).contains("نمره‌ها در دسترس نیست.");
-        assertThat(answers.answer(BotIntent.EXAMS, ctx, ward)).contains("امتحان‌ها در دسترس نیست.");
+        assertThat(answers.answer(BotIntent.EXAMS, ctx, ward)).contains("اطلاعات آزمون‌ها در دسترس نیست.");
         when(facade.todayAttendance(any(), any(), any(), any())).thenThrow(
                 new AttendanceException(new AttendanceError.SchoolNotFound(5L)));
         assertThat(answers.answer(BotIntent.ATTENDANCE_TODAY, ctx, ward))

@@ -136,7 +136,7 @@ class IamSeedDataRunner implements ApplicationRunner {
         module("EXAM_PREP", "آماده‌سازی آزمون", ModuleScope.USER);
         module("PORTFOLIO_BUILDER", "ساخت نمونه‌کار", ModuleScope.USER);
         module("TEACHER_MARKETPLACE", "بازار معلم‌ها", ModuleScope.USER);
-        module("PROFESSIONAL_DEVELOPMENT", "دوره‌های توسعه‌ی حرفه‌ای", ModuleScope.USER);
+        module("PROFESSIONAL_DEVELOPMENT", "دوره‌های توسعهٔ حرفه‌ای", ModuleScope.USER);
     }
 
     private void module(String code, String displayName, ModuleScope scope) {
@@ -185,46 +185,46 @@ class IamSeedDataRunner implements ApplicationRunner {
      */
     private Map<String, PermissionEntity> seedPermissions() {
         Map<String, PermissionEntity> permissions = new java.util.LinkedHashMap<>();
-        permission(permissions, "GRADES_VIEW", "مشاهده نمرات");
-        permission(permissions, "GRADES_EDIT", "ثبت/ویرایش نمرات");
-        permission(permissions, "FINANCE_VIEW", "مشاهده وضعیت مالی");
-        permission(permissions, "FINANCE_MANAGE", "صدور/مدیریت فاکتور");
-        permission(permissions, "FINANCE_VIEW_ALL", "مشاهده‌ی وضعیت مالی همه‌ی دانش‌آموزان");
-        permission(permissions, "MEMBERSHIP_MANAGE", "مدیریت عضویت‌ها (فعال/غیرفعال‌سازی دسترسی)");
-        permission(permissions, "MEMBER_NAMES_VIEW", "مشاهده‌ی نام اعضا (بدون ایمیل و وضعیت عضویت)");
+        permission(permissions, "GRADES_VIEW", "مشاهدهٔ نمره‌ها");
+        permission(permissions, "GRADES_EDIT", "ثبت و ویرایش نمره‌ها");
+        permission(permissions, "FINANCE_VIEW", "مشاهدهٔ وضعیت مالی");
+        permission(permissions, "FINANCE_MANAGE", "صدور و مدیریت فاکتور");
+        permission(permissions, "FINANCE_VIEW_ALL", "مشاهدهٔ وضعیت مالی همهٔ دانش‌آموزان");
+        permission(permissions, "MEMBERSHIP_MANAGE", "فعال یا غیرفعال کردن عضویت اعضای مدرسه");
+        permission(permissions, "MEMBER_NAMES_VIEW", "مشاهدهٔ نام اعضا (بدون ایمیل و وضعیت عضویت)");
         permission(permissions, "STUDENT_ENROLL", "ثبت‌نام دانش‌آموز در کلاس");
-        permission(permissions, "STUDENT_VIEW", "مشاهده‌ی فهرست دانش‌آموزان");
+        permission(permissions, "STUDENT_VIEW", "مشاهدهٔ فهرست دانش‌آموزان");
         permission(permissions, "CLASS_MANAGE", "ایجاد و مدیریت کلاس‌ها");
-        permission(permissions, "CLASS_VIEW", "مشاهده‌ی فهرست کلاس‌ها");
-        permission(permissions, "GUARDIAN_MANAGE", "لینک کردن ولی به دانش‌آموز");
-        permission(permissions, "EXPENSE_VIEW", "مشاهده‌ی هزینه‌های مدرسه");
-        permission(permissions, "EXPENSE_MANAGE", "ثبت/مدیریت هزینه‌های مدرسه");
+        permission(permissions, "CLASS_VIEW", "مشاهدهٔ فهرست کلاس‌ها");
+        permission(permissions, "GUARDIAN_MANAGE", "معرفی والد برای دانش‌آموز");
+        permission(permissions, "EXPENSE_VIEW", "مشاهدهٔ هزینه‌های مدرسه");
+        permission(permissions, "EXPENSE_MANAGE", "ثبت و مدیریت هزینه‌های مدرسه");
         permission(permissions, "EXPENSE_APPROVE", "تأیید هزینه‌های مدرسه");
         permission(permissions, "ROLE_MANAGE", "ساخت نقش سفارشی و مدیریت دسترسی‌ها");
-        permission(permissions, "BALE_BOT_MANAGE", "مدیریت بات بله‌ی مدرسه");
-        permission(permissions, "CURRICULUM_VIEW", "مشاهده‌ی سرفصل‌ها و بانک سؤال");
+        permission(permissions, "BALE_BOT_MANAGE", "مدیریت ربات بلهٔ مدرسه");
+        permission(permissions, "CURRICULUM_VIEW", "مشاهدهٔ سرفصل‌ها و بانک سؤال");
         permission(permissions, "CURRICULUM_MANAGE", "ساخت سرفصل و سؤال در بانک سؤال");
         permission(permissions, "QUESTION_REPORT", "گزارش مشکل یک سؤال");
-        permission(permissions, "STUDYPLAN_VIEW", "مشاهده‌ی برنامه‌ی درسی و جدول مطالعه");
-        permission(permissions, "STUDYPLAN_MANAGE", "ایجاد/مدیریت برنامه‌ی درسی و جدول مطالعه");
-        permission(permissions, "EXAM_VIEW", "مشاهده‌ی آزمون‌ها و نتایج");
-        permission(permissions, "EXAM_MANAGE", "تألیف/تخصیص آزمون و ساخت بخش‌های آن");
-        permission(permissions, "ACADEMIC_YEAR_MANAGE", "انتخاب سال تحصیلی جاریِ مدرسه");
-        permission(permissions, "TIMETABLE_ASSIGNABLE", "قابل انتخاب به‌عنوان معلمِ خانه‌های برنامهٔ کلاسی");
+        permission(permissions, "STUDYPLAN_VIEW", "مشاهدهٔ برنامهٔ درسی و جدول مطالعه");
+        permission(permissions, "STUDYPLAN_MANAGE", "ساخت و مدیریت برنامهٔ درسی و جدول مطالعه");
+        permission(permissions, "EXAM_VIEW", "مشاهدهٔ آزمون‌ها و نتایج");
+        permission(permissions, "EXAM_MANAGE", "ساخت آزمون و تعیین شرکت‌کنندگان");
+        permission(permissions, "ACADEMIC_YEAR_MANAGE", "انتخاب سال تحصیلی جاری مدرسه");
+        permission(permissions, "TIMETABLE_ASSIGNABLE", "امکان انتخاب به‌عنوان معلم در برنامهٔ کلاسی");
         permission(permissions, "TIMETABLE_MANAGE", "مدیریت برنامهٔ کلاسی (زنگ‌ها، فعالیت‌ها و جدول کلاس‌ها)");
         permission(permissions, "CALENDAR_MANAGE", "مدیریت تقویم مدرسه");
-        permission(permissions, "YEARLY_PLAN_MANAGE", "مدیریت برنامه‌ی سالانه");
+        permission(permissions, "YEARLY_PLAN_MANAGE", "مدیریت برنامهٔ سالانه");
         permission(permissions, "SCHOOL_SETTINGS_MANAGE", "مدیریت تنظیمات مدرسه");
         permission(permissions, "ATTENDANCE_RECORD", "ثبت حضور و غیاب کلاس‌های خود");
-        permission(permissions, "ATTENDANCE_RECORD_ANY", "ثبت حضور و غیاب همه‌ی کلاس‌ها");
+        permission(permissions, "ATTENDANCE_RECORD_ANY", "ثبت حضور و غیاب همهٔ کلاس‌ها");
         permission(permissions, "ATTENDANCE_EDIT_PAST", "ویرایش حضور و غیاب روزهای گذشته");
-        permission(permissions, "ATTENDANCE_VIEW_ALL", "مشاهده‌ی حضور و غیاب همه‌ی کلاس‌ها و گزارش آن");
-        permission(permissions, "QUESTION_BOX_MANAGE", "ساخت سؤال، سربرگ و برگه‌ی چاپی در باکس سؤالات");
-        permission(permissions, "QUESTION_BOX_MANAGE_ANY", "ویرایش و حذف سؤال، سربرگ و برگه‌ی دیگران در باکس سؤالات");
+        permission(permissions, "ATTENDANCE_VIEW_ALL", "مشاهدهٔ حضور و غیاب همهٔ کلاس‌ها و گزارش آن");
+        permission(permissions, "QUESTION_BOX_MANAGE", "ساخت سؤال، سربرگ و برگهٔ چاپی در باکس سؤالات");
+        permission(permissions, "QUESTION_BOX_MANAGE_ANY", "ویرایش و حذف سؤال، سربرگ و برگهٔ دیگران در باکس سؤالات");
         // Permission سطح پلتفرم: فقط ردیف کاتالوگ - عمداً به هیچ نقشی grant نمی‌شود؛ تنها مسیر اعطا،
         // شاخه‌ی PlatformContext در PermissionDecisionService برای کاربرِ platform_admins است
         permission(permissions, PlatformPermissions.HOLIDAY_MANAGE, "مدیریت تعطیلی‌های سراسری");
-        permission(permissions, PlatformPermissions.QUESTION_REPORT_MANAGE, "مدیریت صف گزارش‌های سؤال پلتفرم");
+        permission(permissions, PlatformPermissions.QUESTION_REPORT_MANAGE, "مدیریت گزارش‌های سؤال در سامانه");
         return permissions;
     }
 

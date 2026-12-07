@@ -15,12 +15,12 @@
         @template.layout.page-header(title = "برنامه‌ی مطالعه‌ی من")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مشاهده‌ی برنامه‌ی مطالعه، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مشاهده‌ی برنامه‌ی مطالعه، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                     <div class="tabs">
                         <ul>
-                            <li :class="{ 'is-active': tab === 'grid' }"><a href="#" @click.prevent="tab = 'grid'">برنامه هفتگی</a></li>
+                            <li :class="{ 'is-active': tab === 'grid' }"><a href="#" @click.prevent="tab = 'grid'">برنامهٔ هفتگی</a></li>
                             <li :class="{ 'is-active': tab === 'stats' }"><a href="#" @click.prevent="tab = 'stats'">آمار و گزارش</a></li>
                         </ul>
                     </div>
@@ -67,11 +67,11 @@
 
                         <div class="sp-legend">
                             <span class="sp-legend-item"><span class="sp-swatch sp-swatch--pending"></span> در انتظار ثبت</span>
-                            <span class="sp-legend-item"><span class="sp-swatch sp-swatch--done"></span> مطالعه انجام‌شده</span>
+                            <span class="sp-legend-item"><span class="sp-swatch sp-swatch--done"></span> مطالعه انجام شده</span>
                         </div>
 
                         <div class="notification" x-show="totalIntervals === 0">
-                            برای این هفته هنوز جلسه‌ی مطالعه‌ای برنامه‌ریزی نشده است. وقتی مشاور زمان‌های آزادِ شما را تنظیم کند، جلسه‌ها اینجا نمایش داده می‌شوند.
+                            برای این هفته جلسهٔ مطالعه‌ای ثبت نشده است. پس از ثبت جلسه‌ها در برنامهٔ مطالعه، می‌توانید آن‌ها را اینجا ببینید.
                         </div>
 
                         <div class="box sp-grid-box" x-show="totalIntervals > 0">
@@ -123,7 +123,7 @@
                         <div class="sp-charts">
                             <div class="box sp-chart-card">
                                 <p class="title is-6">ساعات مطالعه در هر روز</p>
-                                <p class="is-size-7 has-text-grey">ستون‌ها ساعات برنامه‌ریزی‌شده‌اند؛ بخش پررنگ سهم انجام‌شده است.</p>
+                                <p class="is-size-7 has-text-grey">هر ستون زمان برنامه‌ریزی‌شده و بخش پررنگ آن زمان مطالعهٔ ثبت‌شده را نشان می‌دهد.</p>
                                 <div class="sp-daybars">
                                     <template x-for="bar in dayBars" :key="bar.name">
                                         <div class="sp-daybar-col">
@@ -139,7 +139,7 @@
 
                             <div class="box sp-chart-card">
                                 <p class="title is-6">ساعات هر سرفصل</p>
-                                <p class="is-size-7 has-text-grey">تعداد جلسه‌های انجام‌شده از کل جلسه‌های همان سرفصل.</p>
+                                <p class="is-size-7 has-text-grey">تعداد جلسه‌های انجام شده از کل جلسه‌های همان سرفصل.</p>
                                 <div class="mt-4">
                                     <template x-for="tbar in topicBars" :key="tbar.topicName">
                                         <div class="sp-topicbar">
@@ -152,7 +152,7 @@
                                             </div>
                                         </div>
                                     </template>
-                                    <p class="has-text-grey" x-show="topicBars.length === 0">هنوز داده‌ای برای این هفته نیست.</p>
+                                    <p class="has-text-grey" x-show="topicBars.length === 0">برای این هفته آماری ثبت نشده است.</p>
                                 </div>
                             </div>
                         </div>
@@ -178,7 +178,7 @@
                     این جلسه را کامل مطالعه کردم
                 </label>
                 <div class="field">
-                    <label class="label" for="dialogTestCount">تعداد تست زده‌شده</label>
+                    <label class="label" for="dialogTestCount">تعداد تست زده شده</label>
                     <div class="control">
                         <input class="input" id="dialogTestCount" type="number" min="0" x-model.number="dialogTestCount">
                     </div>

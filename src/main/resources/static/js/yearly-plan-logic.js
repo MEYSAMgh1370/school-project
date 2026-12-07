@@ -46,7 +46,7 @@ window.YearlyPlanLogic = (function () {
     }
 
     // برچسبِ «بازه‌ی سفارشی» فقط وقتی مدرسه بازه را گسترش داده است
-    const CUSTOM_TAG = 'بازه‌ی سفارشی';
+    const CUSTOM_TAG = 'بازهٔ سفارشی';
     function isCustom(range) {
         return !!(range && range.custom);
     }
@@ -54,7 +54,7 @@ window.YearlyPlanLogic = (function () {
     // متنِ راهنمای فیلدِ تاریخ: بازه‌ی مجازِ مؤثر
     function rangeHelp(year, range) {
         const eff = effectiveRange(year, range);
-        return 'تاریخ را به شکل سال/ماه/روز بنویسید (ارقام فارسی هم پذیرفته می‌شود)؛ فقط از '
+        return 'تاریخ را به شکل سال/ماه/روز وارد کنید. رقم‌های فارسی هم پذیرفته می‌شوند. تاریخ باید از '
             + DateInput.formatLong(eff.startDate) + ' تا ' + DateInput.formatLong(eff.endDate) + ' مجاز است.';
     }
 
@@ -93,7 +93,7 @@ window.YearlyPlanLogic = (function () {
     function rangeMessage(key, year) {
         switch (key) {
             case 'required':
-                return 'تاریخ را بنویسید.';
+                return 'تاریخ را وارد کنید.';
             case 'invalid':
                 return 'تاریخ را به شکل سال/ماه/روز بنویسید، مثل ' + DateInput.format(year.startDate) + '.';
             case 'startAfterDefault':
@@ -107,7 +107,7 @@ window.YearlyPlanLogic = (function () {
                 return 'پایان نباید بعد از ' + DateInput.formatLong(rangeLimits(year).latestEnd)
                     + ' باشد؛ بازه را حداکثر یک ماه می‌توانید گسترش دهید.';
             case 'startAfterEnd':
-                return 'شروع باید پیش از پایان باشد.';
+                return 'تاریخ شروع باید پیش از تاریخ پایان باشد.';
             default:
                 return '';
         }
