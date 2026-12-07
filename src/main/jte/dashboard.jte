@@ -356,7 +356,7 @@
 
                 <div x-show="loaded && !error">
                     <p id="dashboardTimetableNotEnrolled" x-show="!enrolled && !isTeacher()">
-                        هنوز در کلاسی ثبت‌نام نشده‌اید. پس از ثبت‌نام، برنامهٔ کلاس را اینجا هنوز کلاسی برای تدریس ندارید. از مدیر مدرسه بخواهید شما را به کلاس یا برنامهٔ کلاسی اضافه کند.
+                        هنوز در کلاسی ثبت‌نام نشده‌اید. پس از ثبت‌نام، برنامهٔ کلاس را اینجا می‌بینید.
                     </p>
                     <p id="dashboardTimetableNoYear" x-show="enrolled && academicYear === null">
                         برنامهٔ امروز هنوز آماده نیست.
