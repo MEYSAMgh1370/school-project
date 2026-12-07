@@ -195,6 +195,7 @@ class IamSeedDataRunner implements ApplicationRunner {
         permission(permissions, "STUDENT_ENROLL", "ثبت‌نام دانش‌آموز در کلاس");
         permission(permissions, "STUDENT_VIEW", "مشاهده‌ی فهرست دانش‌آموزان");
         permission(permissions, "CLASS_MANAGE", "ایجاد و مدیریت کلاس‌ها");
+        permission(permissions, "HOMEWORK_MANAGE", "انتشار تکلیف و ارسال بازخورد برای کلاس‌های خود");
         permission(permissions, "CLASS_VIEW", "مشاهده‌ی فهرست کلاس‌ها");
         permission(permissions, "GUARDIAN_MANAGE", "لینک کردن ولی به دانش‌آموز");
         permission(permissions, "EXPENSE_VIEW", "مشاهده‌ی هزینه‌های مدرسه");
@@ -263,6 +264,7 @@ class IamSeedDataRunner implements ApplicationRunner {
         // انتخاب کلاس در صفحه‌ی ثبت‌نام (/students) ببیند - ساخت کلاس همچنان
         // فقط با CLASS_MANAGE (پایین‌تر) مخصوص SCHOOL_ADMIN می‌ماند
         grant(roles.get("TEACHER"), permissions.get("CLASS_VIEW"));
+        grant(roles.get("TEACHER"), permissions.get("HOMEWORK_MANAGE"));
         // تألیف بانک سؤال کار روزمره‌ی معلم است (همان استدلال STUDENT_ENROLL،
         // نه CLASS_MANAGE) - هر دو Permission ماژول CURRICULUM به TEACHER هم
         // داده می‌شود. STUDENT/PARENT عمداً هیچ‌کدام را ندارند: بانک سؤال

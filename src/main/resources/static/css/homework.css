@@ -1,0 +1,22 @@
+.homework-text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.homework-heading {
+  overflow-wrap: anywhere;
+}
+
+.homework-row > .level-left,
+.homework-row > .level-left > .level-item,
+.homework-row > .level-left > .level-item > div {
+  min-inline-size: 0;
+}
+
+.homework-row > .level-left {
+  flex-shrink: 1;
+}
+
+.homework-row > .level-left > .level-item {
+  max-inline-size: 100%;
+}
