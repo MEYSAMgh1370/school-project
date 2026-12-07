@@ -68,6 +68,7 @@ These OpenSpec documents are the curated entry point for current behavior, propo
 | File | Classification | Use |
 |---|---|---|
 | [`../README.md`](../README.md) | Development guidance | Quick start and deployment summary. |
+| [`../AGENTS.md`](../AGENTS.md) | Codex entry instructions | Repository workflow and skill selection for Codex. |
 | [`../CLAUDE.md`](../CLAUDE.md) | Claude-specific entry instructions | Short pointer to OpenSpec, shared skills, and Claude orchestration. |
 | [`../CLAUDE_LEGACY.md`](../CLAUDE_LEGACY.md) | Historical/legacy architecture notebook | Detailed context; verify against code and OpenSpec before relying on it. |
 | [`../BEST_PRACTICES.md`](../BEST_PRACTICES.md) | Compatibility redirect | Points to OpenSpec conventions and agent skills. |
@@ -79,6 +80,7 @@ These OpenSpec documents are the curated entry point for current behavior, propo
 | [`../MOSHAVERE_PORT_SPEC.md`](../MOSHAVERE_PORT_SPEC.md) | Historical proposal | Porting proposal for work that is largely complete; remaining gaps are future work. |
 | [`../UX_ROADMAP.md`](../UX_ROADMAP.md) | Historical roadmap + development guidance | UI buildout history and shared UX conventions. |
 | [`../android/README.md`](../android/README.md) | Current specification | Native Android v1 scope and local setup. |
+| [`../docs/superpowers/`](../docs/superpowers/) | Historical implementation plans and designs | Consult the relevant OpenSpec change and current implementation before reusing a plan. |
 | [`../.agents/skills/`](../.agents/skills/) | Shared agent workflows | Agent-neutral repository skills used by Codex and Claude. |
 | [`../.codex/skills/`](../.codex/skills/) | Codex-specific workflows | Codex-only repository skills; not product authority. |
 | [`../.claude/`](../.claude/) | Claude-specific workflows | Claude agents, settings, and orchestration; not product authority. |

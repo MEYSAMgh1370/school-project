@@ -8,6 +8,7 @@ Markdown files are useful context but may contain stale AI-assisted notes.
 
 - [`openspec/project.md`](openspec/project.md) — current documentation map,
   evidence order, and OpenSpec workflow.
+- [`AGENTS.md`](AGENTS.md) — Codex entry instructions and repository skills.
 - [`openspec/architecture.md`](openspec/architecture.md) — verified
   architecture, module, persistence, frontend, Android, and deployment shape.
 - [`openspec/specs/current-system.md`](openspec/specs/current-system.md) —

@@ -1,6 +1,6 @@
 # Bale Smart Bot — Stage 2 (Full Button Bot) Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Historical implementation plan.** Check the [OpenSpec change](../../../openspec/changes/bale-smart-bot.md) and current code before using these steps for follow-up work.
 
 **Goal:** Every phase-1 intent is answerable from a role-based Bale menu with buttons. No LLM yet. Updates from one chat are handled in order.
 
@@ -10,7 +10,7 @@
 - When there are several possible targets, the bot asks with inline buttons. Each button's `callback_data` carries the intent and the target id, and the server re-checks that id against the user on every click.
 - All Persian copy lives in `BotTexts`, so wording can change after user testing or A/B trials without touching logic.
 
-**Tech Stack:** Java 21, Spring Boot, Spring Modulith, JUnit 5, AssertJ, Mockito, Testcontainers (CI only).
+**Tech Stack:** Java 21, Spring Boot, Spring Modulith, JUnit 5, AssertJ, Mockito, Testcontainers (requires Docker).
 
 **Spec:** `openspec/changes/bale-smart-bot.md`: stage 2 of "Delivery stages", the phase-1 intent table and "Common rules", plus the first three items of "Carried forward from the stage 1 review".
 
@@ -27,7 +27,7 @@
 - **Existing commands keep working:** `/start`, contact linking, «راهنما», «مدرسه‌های من», «فرزندان من».
 - **Do not declare a bean of type `Executor`/`TaskExecutor`.** No schema change. No new dependency.
 - **Comments** follow the surrounding style (Persian Javadoc, same density).
-- **Maven:** commands here need `-s /tmp/claude-0/-home-user-school-project/d33e7fdc-c4d1-5a0a-8b9b-2145c3339491/scratchpad/maven-settings.xml` because Central returns 429. There is no Docker locally, so Testcontainers tests run only in CI.
+- **Maven:** Use the repository wrapper with the Maven settings available in your environment.
 
 ## Review Focus
 
@@ -73,11 +73,11 @@
   @Test void updatesOfOneChatAreHandledInOrder() // two updates, chat 5, ids 1 and 2, handler records order -> [1, 2]
   ```
 - [ ] **Step 2: Run them to verify they fail**
-  Run: `./mvnw -q -s <settings> test -Dtest='ChatSerialExecutorTest,BaleWebhookServiceTest'`
+  Run: `./mvnw -q test -Dtest='ChatSerialExecutorTest,BaleWebhookServiceTest'`
   Expected: compilation failure (`ChatSerialExecutor` missing).
 - [ ] **Step 3: Implement** `ChatSerialExecutor`. Wire it into `BaleWebhookService`, wrapping the existing private pool. Keep the test constructor's shape, with `Executor` becoming the pool under the serial executor.
 - [ ] **Step 4: Run the tests**
-  Run: `./mvnw -q -s <settings> test -Dtest='ChatSerialExecutorTest,BaleWebhookServiceTest,RecentUpdateIdsTest'`
+  Run: `./mvnw -q test -Dtest='ChatSerialExecutorTest,BaleWebhookServiceTest,RecentUpdateIdsTest'`
   Expected: all PASS.
 - [ ] **Step 5: Commit** `feat(notification): handle Bale updates of one chat in order`
 
@@ -342,6 +342,6 @@ This task also implements the stage-1 carry-overs "lazy `BotContext`" and "use o
 - Modify: `docs/superpowers/plans/2026-10-16-bale-smart-bot-stage-1.md` (tick the three stage-2 follow-ups).
 
 - [ ] **Step 1: Edit the documents.** Describe only what Tasks 1–5 built, verified against code.
-- [ ] **Step 2: Run** `./mvnw -q -s <settings> test -Dtest='!*IntegrationTest,!*BootTest,!Demo5ApplicationTests,!CurriculumVisibleQuestionsTest,!PhoneNumberCanonicalizationMigrationTest' -Dsurefire.failIfNoSpecifiedTests=false && python3 scripts/check-diagram-parity.py`
+- [ ] **Step 2: Run** `./mvnw -q test -Dtest='!*IntegrationTest,!*BootTest,!Demo5ApplicationTests,!CurriculumVisibleQuestionsTest,!PhoneNumberCanonicalizationMigrationTest' -Dsurefire.failIfNoSpecifiedTests=false && python3 scripts/check-diagram-parity.py`
   Expected: BUILD SUCCESS and parity OK.
 - [ ] **Step 3: Commit** `docs(openspec): record Bale smart bot stage 2 as implemented`

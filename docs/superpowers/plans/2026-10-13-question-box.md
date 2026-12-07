@@ -1,6 +1,6 @@
 # Question Box Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **Historical implementation plan.** Check the [OpenSpec change](../../../openspec/changes/question-box.md) and current code before using these steps for follow-up work.
 
 **Goal:** A new `questionbox` module where teachers keep multiple-choice and essay questions (typed or image-only, with images), compose saved sheets from sections of those and curriculum-bank questions, and print them from the browser under a chosen header.
 
