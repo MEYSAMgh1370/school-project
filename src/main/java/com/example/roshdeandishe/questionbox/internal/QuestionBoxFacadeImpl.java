@@ -185,32 +185,32 @@ class QuestionBoxFacadeImpl implements QuestionBoxFacade {
 
     private static void validate(NewQuestion q) {
         if (q == null || q.type() == null || q.contentMode() == null) {
-            throw invalid("نوع و حالت محتوای سؤال را مشخص کنید.");
+            throw invalid("نوع سؤال و شیوهٔ ورود محتوا را مشخص کنید.");
         }
         boolean hasChoices = q.choices() != null && !q.choices().isEmpty();
         if (q.contentMode() == ContentMode.TEXT && (q.text() == null || q.text().isBlank())) {
-            throw invalid("متن سؤال نباید خالی باشد.");
+            throw invalid("متن سؤال را وارد کنید.");
         }
         if (q.suggestedScore() != null && q.suggestedScore() <= 0) {
-            throw invalid("نمره‌ی پیشنهادی باید مثبت باشد.");
+            throw invalid("نمرهٔ پیشنهادی باید بیشتر از صفر باشد.");
         }
         if (q.type() == QuestionType.ESSAY) {
             if (hasChoices || q.correctChoice() != null) {
-                throw invalid("سؤال تشریحی گزینه و گزینه‌ی صحیح ندارد.");
+                throw invalid("برای سؤال تشریحی، گزینه یا شمارهٔ پاسخ درست ثبت نکنید.");
             }
             return;
         }
         if (q.correctChoice() == null || q.correctChoice() < 1 || q.correctChoice() > 4) {
-            throw invalid("گزینه‌ی صحیح باید عددی از ۱ تا ۴ باشد.");
+            throw invalid("شمارهٔ گزینهٔ درست باید بین ۱ تا ۴ باشد.");
         }
         if (q.contentMode() == ContentMode.IMAGE_ONLY) {
             if (hasChoices) {
-                throw invalid("در سؤال فقط‌تصویر، گزینه‌ها در خودِ تصویرند و متن گزینه ثبت نمی‌شود.");
+                throw invalid("در حالت «فقط تصویر»، گزینه‌ها باید در تصویر سؤال باشند. متن گزینه‌ها را جداگانه وارد نکنید.");
             }
             return;
         }
         if (!hasChoices || q.choices().size() != 4 || q.choices().stream().anyMatch(c -> c == null || c.isBlank())) {
-            throw invalid("سؤال چهارگزینه‌ای باید دقیقاً چهار گزینه‌ی غیرخالی داشته باشد.");
+            throw invalid("برای سؤال چهارگزینه‌ای، متن هر چهار گزینه را وارد کنید.");
         }
     }
 
@@ -239,17 +239,17 @@ class QuestionBoxFacadeImpl implements QuestionBoxFacade {
         BoxQuestionEntity question = requireVisible(schoolId, questionId);
         requireEditable(new EditRule(iamFacade, schoolId, actorUserId), question);
         if (role == null) {
-            throw new QuestionBoxException(new QuestionBoxError.InvalidImage("نقش تصویر را مشخص کنید."));
+            throw new QuestionBoxException(new QuestionBoxError.InvalidImage("مشخص کنید تصویر مربوط به کدام بخش سؤال است."));
         }
         if (question.getType() == QuestionType.ESSAY
                 && (role == ImageRole.CHOICE_1 || role == ImageRole.CHOICE_2
                 || role == ImageRole.CHOICE_3 || role == ImageRole.CHOICE_4)) {
-            throw new QuestionBoxException(new QuestionBoxError.InvalidImage("سؤال تشریحی گزینه ندارد."));
+            throw new QuestionBoxException(new QuestionBoxError.InvalidImage("برای سؤال تشریحی نمی‌توانید تصویر گزینه اضافه کنید."));
         }
         String contentType = ImageValidator.validate(content);
         if (imageRepository.countByQuestionId(questionId) >= MAX_IMAGES_PER_QUESTION) {
             throw new QuestionBoxException(new QuestionBoxError.InvalidImage(
-                    "هر سؤال حداکثر " + MAX_IMAGES_PER_QUESTION + " تصویر می‌تواند داشته باشد."));
+                    "هر سؤال می‌تواند حداکثر " + MAX_IMAGES_PER_QUESTION + " تصویر داشته باشد."));
         }
         QuestionImageEntity saved = imageRepository.save(
                 new QuestionImageEntity(questionId, role, contentType, content, Instant.now()));

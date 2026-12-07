@@ -36,8 +36,8 @@ public final class TenantContext {
         Long schoolId = CURRENT_SCHOOL_ID.get();
         if (schoolId == null) {
             throw new IllegalStateException(
-                    "TenantContext مقداردهی نشده است. هدر X-School-ID ارسال نشده یا " +
-                    "این کد در یک Thread جدید (Async) بدون بازیابی Context اجرا شده است."
+                    "شناسهٔ مدرسه برای این درخواست در دسترس نیست. هدر X-School-ID ارسال نشده یا " +
+                    "شناسهٔ مدرسه به پردازش پس‌زمینه منتقل نشده است."
             );
         }
         return schoolId;
@@ -77,7 +77,7 @@ public final class TenantContext {
         Long schoolIdFromHeader = get();
         if (!schoolIdFromHeader.equals(schoolIdFromPath)) {
             throw new IllegalStateException(
-                    "هدر X-School-ID (" + schoolIdFromHeader + ") با schoolId در URL (" +
+                    "شناسهٔ مدرسه در هدر X-School-ID (" + schoolIdFromHeader + ") با شناسهٔ مدرسه در نشانی درخواست (" +
                     schoolIdFromPath + ") مطابقت ندارد."
             );
         }

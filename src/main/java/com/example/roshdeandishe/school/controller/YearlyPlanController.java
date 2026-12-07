@@ -84,7 +84,7 @@ public class YearlyPlanController {
     public YearlyPlanItemResponse add(@PathVariable Long schoolId, @RequestBody AddYearlyPlanEventRequest request) {
         TenantContext.requireMatches(schoolId);
         if (request == null) {
-            throw new SchoolException(new SchoolError.InvalidCalendarEntry("سال، روز و عنوان الزامی است."));
+            throw new SchoolException(new SchoolError.InvalidCalendarEntry("سال تحصیلی، تاریخ و عنوان رویداد را وارد کنید."));
         }
         AcademicYearId year = request.academicYearId() == null ? null : new AcademicYearId(request.academicYearId());
         return toResponse(schoolFacade.addYearlyPlanEvent(
@@ -97,7 +97,7 @@ public class YearlyPlanController {
             @PathVariable Long schoolId, @RequestBody SetYearlyPlanRangeRequest request) {
         TenantContext.requireMatches(schoolId);
         if (request == null) {
-            throw new SchoolException(new SchoolError.InvalidYearRange("سال و تاریخ‌های شروع و پایان الزامی است."));
+            throw new SchoolException(new SchoolError.InvalidYearRange("سال تحصیلی و تاریخ شروع و پایان برنامهٔ سالانه را مشخص کنید."));
         }
         AcademicYearId year = request.academicYearId() == null ? null : new AcademicYearId(request.academicYearId());
         return toResponse(schoolFacade.setYearlyPlanRange(

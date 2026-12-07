@@ -5,8 +5,8 @@
 // استفاده می‌شود. روزها در ورودی جلالی با ارقام فارسی‌اند و روی سیم ISO می‌روند (date-input.js).
 document.addEventListener('alpine:init', () => {
     const MESSAGES = {
-        entitled: 'این مدرسه ماژول حضور و غیاب را فعال ندارد. برای فعال‌سازی با پشتیبانی تماس بگیرید.',
-        denied: 'نقش انتخاب‌شده‌ی شما اجازه‌ی دیدنِ غیبت‌ها را ندارد.'
+        entitled: 'بخش حضور و غیاب برای این مدرسه فعال نیست. برای فعال‌سازی با پشتیبانی تماس بگیرید.',
+        denied: 'با نقش فعلی نمی‌توانید غیبت‌ها را ببینید.'
     };
     // سقفِ بازه در سرور (MyAttendanceController) و سقفِ یادداشتِ عذر
     const MAX_DAYS = 366;
@@ -106,7 +106,7 @@ document.addEventListener('alpine:init', () => {
             if (from !== null && to !== null) {
                 const days = DateInput.daysBetweenInclusive(from, to);
                 if (days === 0) {
-                    this.toError = 'تاریخ پایان باید همان روزِ شروع یا بعد از آن باشد.';
+                    this.toError = 'تاریخ پایان نباید پیش از تاریخ شروع باشد.';
                 } else if (days > MAX_DAYS) {
                     this.toError = 'بازه نباید بیشتر از ' + Calendar.digits(MAX_DAYS) + ' روز باشد.';
                 }
@@ -125,7 +125,7 @@ document.addEventListener('alpine:init', () => {
             }
             const range = this.validateRange();
             if (range === null) {
-                this.error = 'بازه را درست بنویسید، بعد «نمایش» را بزنید.';
+                this.error = 'بازه را اصلاح کنید و دوباره «نمایش» را بزنید.';
                 return;
             }
             this.setFrom(range.from);
@@ -186,7 +186,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         excuseActionLabel(day) {
-            return day.excuse === null ? 'ارسال عذر' : 'ویرایش عذر';
+            return day.excuse === null ? 'ارسال دلیل غیبت' : 'ویرایش دلیل غیبت';
         },
 
         // ---------------------------------------------------------------- ارسال عذر
@@ -218,12 +218,12 @@ document.addEventListener('alpine:init', () => {
             form.error = '';
             const note = form.note.trim();
             if (!note) {
-                form.noteError = 'دلیلِ غیبت را بنویسید.';
+                form.noteError = 'دلیل غیبت را وارد کنید.';
             } else if (note.length > MAX_NOTE) {
-                form.noteError = 'یادداشت نباید بیشتر از ' + Calendar.digits(MAX_NOTE) + ' نویسه باشد.';
+                form.noteError = 'دلیل غیبت نباید بیشتر از ' + Calendar.digits(MAX_NOTE) + ' نویسه باشد.';
             }
             if (form.noteError) {
-                form.error = 'یادداشتِ عذر را کامل و درست بنویسید.';
+                form.error = 'دلیل غیبت را طبق راهنمای فرم وارد کنید.';
                 return null;
             }
             return { studentId: form.studentId, day: form.day, note };
@@ -248,7 +248,7 @@ document.addEventListener('alpine:init', () => {
                 if (schoolId !== this.schoolId || seq !== this.mutateSeq) {
                     return;
                 }
-                this.notice = 'عذر ارسال شد.';
+                this.notice = 'دلیل غیبت برای بررسی ارسال شد.';
                 this.excuse = null;
                 this.load();
             } catch (e) {

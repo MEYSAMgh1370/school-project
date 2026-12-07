@@ -48,38 +48,38 @@ public class ExamProblemResolver {
             case ExamError.DuplicateSection e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "duplicate-section",
                     "بخش تکراری",
-                    "برای آزمون " + e.examId() + " روی سرفصل " + e.topicId() + " قبلاً بخشی ساخته شده است."
+                    "در آزمون " + e.examId() + " قبلاً برای سرفصل " + e.topicId() + " بخشی ساخته شده است."
             );
             case ExamError.InsufficientQuestions e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "insufficient-questions",
                     "سؤال کافی نیست",
-                    "سرفصل " + e.topicId() + " فقط " + e.available() + " سؤال دارد، " + e.requested() + " سؤال لازم بود."
+                    "سرفصل " + e.topicId() + " فقط " + e.available() + " سؤال دارد. شما " + e.requested() + " سؤال درخواست کرده‌اید."
             );
             case ExamError.CannotAttempt e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "cannot-attempt",
-                    "شروع تلاش ممکن نیست",
+                    "شرکت در آزمون ممکن نیست",
                     e.detail()
             );
             case ExamError.AttemptExpired e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "attempt-expired",
-                    "تلاش منقضی شده",
-                    "تلاش دانش‌آموز " + e.studentId() + " برای آزمون " + e.examId()
-                            + " منقضی شده است - این آزمون تک‌تلاشی است."
+                    "مهلت پاسخ‌گویی پایان یافته است",
+                    "مهلت پاسخ‌گویی دانش‌آموز " + e.studentId() + " در آزمون " + e.examId()
+                            + " تمام شده است. هر دانش‌آموز فقط یک بار می‌تواند در این آزمون شرکت کند."
             );
             case ExamError.InvalidExamToken e -> ProblemDetailFactory.problem(
                     HttpStatus.UNAUTHORIZED, "invalid-exam-token",
-                    "توکن جلسه‌ی آزمون نامعتبر",
+                    "شناسهٔ ورود به جلسهٔ آزمون نامعتبر است",
                     e.detail()
             );
             case ExamError.ExamNotEnded e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "exam-not-ended",
                     "آزمون هنوز به پایان نرسیده",
-                    "نتیجه‌ی آزمون " + e.examId() + " فقط بعد از پایان زمان آزمون قابل مشاهده است."
+                    "نتیجهٔ آزمون " + e.examId() + " فقط بعد از پایان زمان آزمون قابل مشاهده است."
             );
             case ExamError.NoAttempt e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "no-attempt",
-                    "تلاشی ثبت نشده",
-                    "دانش‌آموز " + e.studentId() + " برای آزمون " + e.examId() + " تلاشی ثبت نکرده است."
+                    "شرکت در آزمون ثبت نشده است",
+                    "برای دانش‌آموز " + e.studentId() + " شرکت در آزمون " + e.examId() + " ثبت نشده است."
             );
             case ExamError.InvalidSubmission e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-submission",

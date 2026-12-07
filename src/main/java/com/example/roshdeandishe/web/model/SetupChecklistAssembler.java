@@ -35,9 +35,9 @@ public class SetupChecklistAssembler {
         boolean hasStudent = !academicFacade.listStudents(schoolId).isEmpty();
         return new SetupChecklistRow(schoolId, schoolName, List.of(
                 new SetupStep("teacher", "دعوت معلم",
-                        "معلم‌ها را با ایمیل دعوت کنید تا حساب خود را فعال کنند.", "/people", hasTeacher),
+                        "با وارد کردن ایمیل معلم‌ها، برایشان دعوت‌نامهٔ فعال‌سازی حساب بفرستید.", "/people", hasTeacher),
                 new SetupStep("class", "ساخت کلاس",
-                        "کلاس‌های مدرسه را بسازید؛ معلم هر کلاس را می‌توانید همان‌جا انتخاب کنید.",
+                        "کلاس‌های مدرسه را بسازید و در صورت نیاز، معلم هر کلاس را انتخاب کنید.",
                         "/classes", hasClass),
                 new SetupStep("student", "افزودن دانش‌آموز",
                         "دانش‌آموزان را در یک کلاس ثبت‌نام کنید.", "/students", hasStudent)));

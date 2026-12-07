@@ -16,17 +16,17 @@ public final class FinanceException extends RuntimeException {
     private static String describe(FinanceError error) {
         return switch (error) {
             case FinanceError.TuitionFeeNotSet e ->
-                    "برای مدرسه‌ی با شناسه " + e.schoolId() + " هنوز شهریه‌ای تنظیم نشده است.";
+                    "برای مدرسه‌ای با شناسهٔ " + e.schoolId() + " هنوز شهریه‌ای تعریف نشده است.";
             case FinanceError.InvalidTuitionFee e -> e.reason();
             case FinanceError.InvalidAcademicYear e -> "سال تحصیلی «" + e.academicYear() + "» در فهرست سال‌ها نیست.";
             case FinanceError.UnattributedInvoicesExist e ->
-                    "مدرسه‌ی " + e.schoolId() + " فاکتورِ بدون سال دارد؛ اول آن‌ها را به یک سال نسبت دهید.";
+                    "مدرسهٔ " + e.schoolId() + " فاکتور بدون سال تحصیلی دارد. ابتدا سال تحصیلی این فاکتورها را مشخص کنید.";
             case FinanceError.AttributionConflict e -> e.reason();
             case FinanceError.InvoiceNotFound e ->
                     "فاکتوری با شناسه " + e.invoiceId() + " در این مدرسه وجود ندارد.";
             case FinanceError.InvalidPaymentAmount e -> e.reason();
             case FinanceError.PaymentExceedsBalance e ->
-                    "مانده‌ی قابل پرداخت فاکتور " + e.invoiceId() + " برابر " + e.remaining() + " است.";
+                    "ماندهٔ قابل پرداخت فاکتور " + e.invoiceId() + " برابر " + e.remaining() + " است.";
             case FinanceError.InvalidDiscount e -> e.reason();
             case FinanceError.DiscountExceedsBalance e ->
                     "حداکثر تخفیف قابل ثبت برای فاکتور " + e.invoiceId() + " برابر " + e.maxDiscount() + " است.";
@@ -34,10 +34,10 @@ public final class FinanceException extends RuntimeException {
             case FinanceError.InvalidAuditFilter e -> e.reason();
             case FinanceError.InvalidFilter e -> e.reason();
             case FinanceError.InstallmentsNotEnabled e ->
-                    "اقساط برای مدرسه‌ی " + e.schoolId() + " روشن نیست.";
+                    "تقسیط شهریه برای مدرسهٔ " + e.schoolId() + " فعال نیست.";
             case FinanceError.InvalidInstallments e -> e.reason();
             case FinanceError.InstallmentsSumMismatch e ->
-                    "جمعِ اقساطِ پرداخت‌نشده باید برابر " + e.expected() + " باشد.";
+                    "جمع مبلغ اقساط پرداخت‌نشده باید برابر " + e.expected() + " باشد.";
             case FinanceError.ExpenseNotFound e ->
                     "هزینه‌ای با شناسه " + e.expenseId() + " در این مدرسه وجود ندارد.";
             case FinanceError.ExpenseCategoryNotFound e ->
@@ -46,9 +46,9 @@ public final class FinanceException extends RuntimeException {
                     "طرف حسابی با شناسه " + e.vendorId() + " در این مدرسه وجود ندارد.";
             case FinanceError.InvalidExpense e -> e.reason();
             case FinanceError.ExpenseNotEditable e ->
-                    "هزینه‌ی " + e.expenseId() + " در وضعیت " + e.status() + " قابل ویرایش نیست.";
+                    "هزینهٔ " + e.expenseId() + " در وضعیت " + e.status() + " قابل ویرایش نیست.";
             case FinanceError.InvalidExpenseStatusTransition e ->
-                    "هزینه‌ی " + e.expenseId() + " را نمی‌توان از " + e.from() + " به " + e.to() + " برد.";
+                    "هزینهٔ " + e.expenseId() + " را نمی‌توان از وضعیت " + e.from() + " به " + e.to() + " تغییر داد.";
             case FinanceError.AttachmentNotFound e ->
                     "پیوستی با شناسه " + e.attachmentId() + " برای این هزینه وجود ندارد.";
             case FinanceError.InvalidAttachment e -> e.reason();

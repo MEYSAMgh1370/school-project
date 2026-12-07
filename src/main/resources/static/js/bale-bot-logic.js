@@ -3,12 +3,12 @@
 // bale-bot-encryption-unavailable، bale-bot-too-many-attempts). جدا از bale-bot.js است تا بدون مرورگر تست شود.
 (function (root) {
     const BY_TYPE = [
-        ['bale-bot-token-invalid', 'توکن واردشده توسط بله پذیرفته نشد. توکن را از BotFather دوباره کپی کنید.'],
-        ['bale-bot-already-registered', 'این بات برای مدرسه‌ی دیگری ثبت شده است. برای هر مدرسه باید بات جداگانه بسازید.'],
+        ['bale-bot-token-invalid', 'بله توکن را نپذیرفت. آن را دوباره از BotFather کپی کنید.'],
+        ['bale-bot-already-registered', 'این ربات برای مدرسهٔ دیگری ثبت شده است. در BotFather ربات جداگانه‌ای برای این مدرسه بسازید.'],
         // این دو هر دو 503‌اند ولی علتشان فرق دارد: اولی موقتی است، دومی را فقط پشتیبانی درست می‌کند
-        ['bale-bot-encryption-unavailable', 'امکان ثبت بات موقتاً فعال نیست؛ با پشتیبانی تماس بگیرید.'],
+        ['bale-bot-encryption-unavailable', 'ثبت ربات فعلاً ممکن نیست. با پشتیبانی تماس بگیرید.'],
         ['bale-unavailable', 'بله در دسترس نیست. کمی بعد دوباره تلاش کنید.'],
-        ['bale-bot-too-many-attempts', 'در هر ساعت حداکثر ۱۰ بار می‌توانید بات را ثبت کنید. بعداً دوباره تلاش کنید.']
+        ['bale-bot-too-many-attempts', 'به سقف ۱۰ تلاش برای ثبت ربات در یک ساعت رسیده‌اید. بعداً دوباره تلاش کنید.']
     ];
 
     // none | active | disabled
@@ -31,7 +31,7 @@
     }
 
     function validateToken(token) {
-        return String(token || '').trim() === '' ? 'توکن بات را وارد کنید.' : '';
+        return String(token || '').trim() === '' ? 'توکن ربات را وارد کنید.' : '';
     }
 
     const api = { viewState, errorMessage, validateToken };

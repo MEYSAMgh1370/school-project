@@ -4,9 +4,9 @@
 document.addEventListener('alpine:init', () => {
     const Logic = window.SettingsLogic;
     const NO_SERVER = 'ارتباط با سرور برقرار نشد.';
-    const ENTITLED = 'این مدرسه ماژول مورد نیاز را فعال ندارد. برای فعال‌سازی با پشتیبانی تماس بگیرید.';
-    const DENIED = 'نقش انتخاب‌شده‌ی شما اجازه‌ی تغییر این تنظیم را ندارد.';
-    const NONE_DENIED = 'نقش انتخاب‌شده‌ی شما به هیچ‌یک از تنظیمات مدرسه دسترسی ندارد.';
+    const ENTITLED = 'بخش مربوط به این تنظیم برای مدرسه فعال نیست. برای فعال‌سازی با پشتیبانی تماس بگیرید.';
+    const DENIED = 'با نقش فعلی نمی‌توانید این تنظیم را تغییر دهید.';
+    const NONE_DENIED = 'با نقش فعلی به تنظیمات مدرسه دسترسی ندارید.';
 
     Alpine.data('settingsPage', () => ({
         schoolId: null,
@@ -87,7 +87,7 @@ document.addEventListener('alpine:init', () => {
                     error.blocking = true;
                 } else if (type.endsWith('academic-year-changed')) {
                     // سالِ جاری در فاصله‌ی دیدن تا ذخیره عوض شده (درخواستِ کهنه یا مدیرِ دیگر)
-                    error.message = 'سال تحصیلی جاری در این فاصله عوض شده است؛ اطلاعات تازه بارگذاری شد، دوباره انتخاب کنید.';
+                    error.message = 'سال تحصیلی جاری تغییر کرده است. فهرست به‌روز شد، دوباره سال را انتخاب کنید.';
                     error.reload = true;
                 } else {
                     error.message = body.detail || body.title || 'خطایی رخ داد.';
@@ -278,7 +278,7 @@ document.addEventListener('alpine:init', () => {
             }
             if (!this.canSave()) {
                 section.notice = '';
-                section.error = 'این سال هم‌اکنون سال تحصیلی جاری است؛ برای تغییر، سال دیگری را انتخاب کنید.';
+                section.error = 'این سال از قبل به‌عنوان سال تحصیلی جاری ثبت شده است. برای تغییر، سال دیگری را انتخاب کنید.';
                 return;
             }
             const token = this.startSave('year');
@@ -520,8 +520,8 @@ document.addEventListener('alpine:init', () => {
                 this.autoConfirm = null;
                 this.autoPromotion = !!settings.autoPromotion;
                 section.notice = this.autoPromotion
-                    ? 'ارتقای خودکار روشن شد؛ از تعویض بعدیِ سال اثر می‌کند.'
-                    : 'ارتقای خودکار خاموش شد.';
+                    ? 'ارتقای خودکار فعال شد و از تغییر بعدی سال تحصیلی اعمال می‌شود.'
+                    : 'ارتقای خودکار غیرفعال شد.';
             } catch (e) {
                 if (schoolId === this.schoolId) {
                     // سرور نپذیرفت؛ وضعیت همان قبلی می‌ماند و خطا داخل modal نشان داده می‌شود
@@ -572,7 +572,7 @@ document.addEventListener('alpine:init', () => {
             this.remindersFieldError = Logic.rolesError(this.reminderRoles);
             if (this.remindersFieldError) {
                 this.sec.reminders.notice = '';
-                this.sec.reminders.error = 'فرم را کامل و درست پر کنید.';
+                this.sec.reminders.error = 'موارد مشخص‌شده را اصلاح کنید.';
                 return;
             }
             const token = this.startSave('reminders');
@@ -611,7 +611,7 @@ document.addEventListener('alpine:init', () => {
                     this.botEnabled = !!body.enabled;
                     this.botNotificationsEnabled = body.notificationsEnabled !== false;
                     this.botRoles = Logic.knownSelected(body.roles || [], this.roles);
-                    this.sec.bot.notice = 'تنظیمات بات بله ذخیره شد.';
+                    this.sec.bot.notice = 'تنظیمات ربات بله ذخیره شد.';
                 }
             } catch (e) {
                 if (this.isLatest(token)) {

@@ -19,7 +19,7 @@ document.addEventListener('alpine:init', () => {
         debtChips: [
             { key: 'any', label: 'همه‌ی وضعیت‌ها' },
             { key: 'owing', label: 'بدهکار' },
-            { key: 'overdue', label: 'دیرکرد' },
+            { key: 'overdue', label: 'سررسید گذشته' },
             { key: 'settled', label: 'تسویه‌شده' }
         ],
         listLoading: false,
@@ -266,9 +266,9 @@ document.addEventListener('alpine:init', () => {
         // برچسبِ وضعیتِ خودِ دانش‌آموز؛ فعال برچسب ندارد (فقط وضعیتِ غیرمعمول دیده شود)
         studentStatusLabel(student) {
             return {
-                PENDING: 'در انتظار جا دادن در کلاس',
+                PENDING: 'در انتظار تعیین کلاس',
                 GRADUATED: 'فارغ‌التحصیل',
-                LEFT: 'ترک تحصیل'
+                LEFT: 'ترک مدرسه'
             }[student.studentStatus] || '';
         },
 
@@ -334,9 +334,9 @@ document.addEventListener('alpine:init', () => {
         statusLabel(status) {
             return {
                 PAID: 'تسویه‌شده',
-                PARTIAL: 'پرداخت جزئی',
+                PARTIAL: 'بخشی پرداخت‌شده',
                 UNPAID: 'پرداخت‌نشده',
-                OVERDUE: 'دیرکرد'
+                OVERDUE: 'سررسید گذشته'
             }[status] || status;
         },
 
@@ -517,14 +517,14 @@ document.addEventListener('alpine:init', () => {
             this.panelError = '';
             this.panelNotice = '';
             if (FinanceLogic.cents(amount) === null || FinanceLogic.cents(amount) <= 0) {
-                this.panelError = 'مبلغ تخفیف را به‌صورت عددِ مثبت بنویسید.';
+                this.panelError = 'مبلغ تخفیف را به‌صورت عددی بزرگ‌تر از صفر وارد کنید.';
                 return;
             }
             const body = { amount, reason: this.discountForm.reason.trim() || null };
             if (this.discountForm.conditional) {
                 const deadline = DateInput.parse(this.discountForm.deadline);
                 if (deadline === null) {
-                    this.panelError = 'تاریخ تسویه را به شکل سال/ماه/روز بنویسید، مثل ' + this.exampleDate() + '.';
+                    this.panelError = 'مهلت تسویه را به شکل سال/ماه/روز وارد کنید، مانند ' + this.exampleDate() + '.';
                     return;
                 }
                 body.deadline = deadline;
@@ -565,11 +565,11 @@ document.addEventListener('alpine:init', () => {
             const firstDue = DateInput.parse(form.firstDue);
             // شمارش ۰ فقط وقتی مجاز است که مانده‌ای برای تقسیم نباشد (سرور تصمیم می‌گیرد)
             if (!Number.isInteger(count) || count < 0) {
-                form.error = 'تعداد اقساط را به‌صورت عدد بنویسید.';
+                form.error = 'تعداد اقساط را به‌صورت عدد وارد کنید.';
                 return;
             }
             if (!Number.isInteger(interval) || interval < 1 || interval > 12) {
-                form.error = 'فاصله‌ی اقساط باید بین ۱ تا ۱۲ ماه باشد.';
+                form.error = 'فاصلهٔ بین اقساط باید از ۱ تا ۱۲ ماه باشد.';
                 return;
             }
             if (count > 0 && firstDue === null) {
@@ -663,7 +663,7 @@ document.addEventListener('alpine:init', () => {
                 return { id: row.id, amount: Money.normalizeAmount(row.amount), dueDate: resolved.value };
             });
             if (invalid || !this.canSaveEdit(invoice)) {
-                this.panelError = 'مبلغ‌ها و تاریخ‌ها را کامل و درست پر کنید.';
+                this.panelError = 'مبلغ و سررسید اقساط مشخص‌شده را اصلاح کنید.';
                 return;
             }
             const schoolId = this.schoolId;
@@ -696,10 +696,10 @@ document.addEventListener('alpine:init', () => {
                 const body = await response.json();
                 const type = body.type || '';
                 if (type.endsWith('module-not-entitled')) {
-                    return { blocking: true, message: 'این مدرسه ماژول مالی را نخریده است. برای فعال‌سازی با پشتیبانی تماس بگیرید.' };
+                    return { blocking: true, message: 'بخش مالی برای این مدرسه فعال نیست. برای فعال‌سازی با پشتیبانی تماس بگیرید.' };
                 }
                 if (type.endsWith('permission-denied')) {
-                    return { blocking: true, message: 'نقش انتخاب‌شده‌ی شما اجازه‌ی دسترسی به بخش مالی را ندارد.' };
+                    return { blocking: true, message: 'با نقش فعلی به بخش مالی دسترسی ندارید.' };
                 }
                 return { blocking: false, message: body.detail || body.title || 'خطایی رخ داد.' };
             } catch (e) {
@@ -828,7 +828,7 @@ document.addEventListener('alpine:init', () => {
                     return;
                 }
                 this.paymentForm = { amount: '', method: 'CASH', note: '' };
-                this.panelNotice = 'پرداخت با موفقیت ثبت شد.';
+                this.panelNotice = 'پرداخت ثبت شد.';
                 await Promise.all([this.refreshInvoices(), this.loadPayments(invoice)]);
             } catch (e) {
                 this.panelError = 'ارتباط با سرور برقرار نشد.';
@@ -883,7 +883,7 @@ document.addEventListener('alpine:init', () => {
                 this.confirm = null;
                 this.notice = result.issuedCount > 0
                     ? `${result.issuedCount} فاکتور جدید صادر شد.`
-                    : 'همه‌ی دانش‌آموزان برای این سال از قبل فاکتور دارند - چیزی صادر نشد.';
+                    : 'همهٔ دانش‌آموزان این سال از قبل فاکتور دارند. فاکتور جدیدی صادر نشد.';
                 await this.load();
             } catch (e) {
                 if (this.confirm === target) {
@@ -915,7 +915,7 @@ document.addEventListener('alpine:init', () => {
                     this.error = classified.message;
                     return;
                 }
-                this.notice = 'شهریه با موفقیت ثبت شد.';
+                this.notice = 'شهریه ثبت شد.';
                 this.form.amount = '';
                 await this.load();
             } catch (e) {

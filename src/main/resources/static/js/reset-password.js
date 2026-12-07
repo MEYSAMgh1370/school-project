@@ -15,7 +15,7 @@ document.addEventListener('alpine:init', () => {
         init() {
             this.token = this.$root.dataset.token || '';
             if (!this.token) {
-                this.errorMessage = 'لینک بازیابی کامل نیست. یک لینک تازه درخواست کنید.';
+                this.errorMessage = 'لینک بازیابی کامل نیست. «درخواست لینک بازیابی جدید» را بزنید.';
                 this.tokenProblem = true;
             }
         },
@@ -35,7 +35,7 @@ document.addEventListener('alpine:init', () => {
             }
             this.errorMessage = '';
             if (this.newPassword !== this.confirmPassword) {
-                this.errorMessage = 'رمزهای عبور یکسان نیستند.';
+                this.errorMessage = 'رمز عبور و تکرار آن یکسان نیستند.';
                 return;
             }
             this.submitting = true;

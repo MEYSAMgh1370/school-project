@@ -12,7 +12,7 @@
             title = "دانش‌آموزان مدرسه")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مدیریت دانش‌آموزان، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مدیریت دانش‌آموزان، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                 <%-- میان‌بر دعوت درست بعد از ثبت‌نام موفق (UX_ROADMAP.md §6.3) -
@@ -47,11 +47,11 @@
                 </div>
 
                 <div class="notification is-warning" x-show="!loading && classes.length === 0">
-                    برای ثبت‌نام باید حداقل یک کلاس (در سال تحصیلی جاری) داشته باشید؛ ابتدا از صفحه‌ی کلاس‌ها بسازید.
+                    برای ثبت‌نام دانش‌آموز، ابتدا در صفحهٔ «کلاس‌ها» کلاسی برای سال تحصیلی جاری ایجاد کنید.
                 </div>
 
                 <div class="box" x-show="classes.length > 0">
-                    <h2 class="title is-6">ثبت‌نام دانش‌آموز جدید</h2>
+                    <h2 class="title is-6">ثبت‌نام دانش‌آموز در کلاس</h2>
                     <form @submit.prevent="enrollStudent">
                         <div class="field is-grouped is-grouped-multiline">
                             <div class="control is-expanded">
@@ -59,7 +59,7 @@
                                 <input class="input" dir="ltr" id="studentEmail" type="email" x-model="form.email" required>
                             </div>
                             <div class="control is-expanded">
-                                <label class="label" for="studentFullName">نام کامل</label>
+                                <label class="label" for="studentFullName">نام و نام خانوادگی</label>
                                 <input class="input" id="studentFullName" type="text" x-model="form.fullName" required>
                             </div>
                             <div class="control">
@@ -178,14 +178,14 @@
                     </table>
                     </div>
                     <p class="has-text-grey" x-show="!guardiansLoading && guardiansForSelected().length === 0">
-                        هنوز ولی‌ای برای این دانش‌آموز لینک نشده است.
+                        هنوز والدی برای این دانش‌آموز ثبت نشده است.
                     </p>
 
                     <hr>
 
                     <p class="has-text-grey" x-show="!loading && parents.length === 0">
                         هیچ عضوی با نقش والد در این مدرسه ثبت نشده است. ابتدا از صفحه‌ی
-                        <a href="/people">افراد</a> یک والد اضافه کنید.
+                        <a href="/people">اعضای مدرسه</a> عضوی با نقش «والد» اضافه کنید.
                     </p>
                     <form @submit.prevent="linkGuardian" x-show="availableParentsForSelected().length > 0">
                         <div class="field is-grouped">
@@ -202,7 +202,7 @@
                             </div>
                             <div class="control app-control-align-end">
                                 <button class="button is-link" type="submit" :class="{ 'is-loading': guardianSubmitting }">
-                                    لینک کردن
+                                    افزودن والد
                                 </button>
                             </div>
                         </div>

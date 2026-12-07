@@ -54,7 +54,7 @@ public class EventReminderController {
         TenantContext.requireMatches(schoolId);
         if (request == null || request.roleCodes() == null || request.roleCodes().isEmpty()) {
             throw new SchoolException(new SchoolError.InvalidSetting(
-                    "دست‌کم یک نقش برای دریافت یادآوری باید انتخاب شود."));
+                    "برای دریافت یادآوری، دست‌کم یک نقش را انتخاب کنید."));
         }
         Set<String> wanted = SchoolRoleCodes.validate(iamFacade, schoolId, request.roleCodes());
         schoolFacade.setReminderRoleCodes(new SchoolId(schoolId), wanted);

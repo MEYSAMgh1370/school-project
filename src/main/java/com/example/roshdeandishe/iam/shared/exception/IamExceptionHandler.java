@@ -53,7 +53,7 @@ public class IamExceptionHandler {
         // معمولاً به این معنی است که TenantContext مقداردهی نشده (هدر X-School-ID نبوده)
         return ProblemDetailFactory.problem(
                 HttpStatus.BAD_REQUEST, "tenant-context-missing",
-                "Context نامعتبر", ex.getMessage()
+                "وضعیت درخواست نامعتبر است", ex.getMessage()
         );
     }
 }

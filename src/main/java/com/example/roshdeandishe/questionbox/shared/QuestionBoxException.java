@@ -22,7 +22,7 @@ public final class QuestionBoxException extends RuntimeException {
             case QuestionBoxError.InvalidQuestion e -> e.reason();
             case QuestionBoxError.InvalidImage e -> e.reason();
             case QuestionBoxError.InvalidSheet e -> e.reason();
-            case QuestionBoxError.NotAllowed e -> "شما اجازه‌ی تغییر مورد " + e.id() + " را ندارید.";
+            case QuestionBoxError.NotAllowed e -> "مجوز تغییر مورد با شناسهٔ " + e.id() + " را ندارید.";
         };
     }
 }

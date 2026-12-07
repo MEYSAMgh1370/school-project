@@ -33,8 +33,8 @@ public class QuestionBoxProblemResolver {
             case QuestionBoxError.InvalidSheet e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-sheet", "برگه نامعتبر است", e.reason());
             case QuestionBoxError.NotAllowed e -> ProblemDetailFactory.problem(
-                    HttpStatus.FORBIDDEN, "question-box-not-allowed", "اجازه‌ی تغییر ندارید",
-                    "فقط سازنده یا مدیر مدرسه می‌تواند این مورد را تغییر دهد.");
+                    HttpStatus.FORBIDDEN, "question-box-not-allowed", "مجوز تغییر ندارید",
+                    "شما اجازهٔ ویرایش یا حذف این مورد را ندارید.");
         };
     }
 }

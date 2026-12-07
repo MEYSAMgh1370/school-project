@@ -12,10 +12,10 @@
     <div class="container">
         @template.layout.page-header(
             title = "سابقه‌ی تغییرات مالی",
-            subtitle = "هر پرداخت، تخفیف و تغییر اقساط با مجری، زمان و مقدارِ قبل و بعد. این صفحه فقط برای مشاهده است.")
+            subtitle = "سابقهٔ پرداخت‌ها، تخفیف‌ها و تغییر اقساط، همراه با زمان و ثبت‌کننده.")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مشاهده‌ی سابقه‌ی تغییرات مالی، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مشاهده‌ی سابقه‌ی تغییرات مالی، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             successNotice = false,
             content = @`
 
@@ -28,7 +28,7 @@
                                     <label class="label" for="auditAction">نوع تغییر</label>
                                     <div class="select">
                                         <select id="auditAction" x-model="form.action">
-                                            <option value="">همه‌ی تغییرها</option>
+                                            <option value="">همهٔ تغییرات</option>
                                             <template x-for="option in actionOptions()" :key="option.code">
                                                 <option :value="option.code" x-text="option.label"></option>
                                             </template>
@@ -52,7 +52,7 @@
                                     <p class="help is-danger" id="auditToHelp" x-show="errors.to" x-text="errors.to"></p>
                                 </div>
                                 <div class="control">
-                                    <label class="label" for="auditInvoice">شماره‌ی فاکتور</label>
+                                    <label class="label" for="auditInvoice">شمارهٔ فاکتور</label>
                                     <input class="input" dir="ltr" id="auditInvoice" type="text" inputmode="numeric"
                                            autocomplete="off" x-model="form.invoiceId"
                                            :class="{ 'is-danger': errors.invoiceId }" :aria-invalid="errors.invoiceId ? 'true' : 'false'"
@@ -68,11 +68,11 @@
                                             @click="clear()">پاک کردن فیلترها</button>
                                 </div>
                             </div>
-                            <p class="help">تاریخ را به شکل سال/ماه/روز بنویسید؛ ارقام فارسی هم پذیرفته می‌شود. هر دو سر بازه شاملِ همان روز است و خالی‌گذاشتنشان یعنی بدون محدودیت.</p>
+                            <p class="help">تاریخ را به شکل سال/ماه/روز وارد کنید. رقم‌های فارسی هم پذیرفته می‌شوند. روز شروع و پایان در بازه حساب می‌شوند. برای جست‌وجو بدون محدودیت تاریخ، هر دو را خالی بگذارید.</p>
                             <div class="field is-grouped is-grouped-multiline mt-3" id="financeAuditStudentFilter" x-show="studentId">
-                                <p class="control">فقط تغییرهای دانش‌آموز شماره‌ی <strong x-text="fa(studentId)"></strong></p>
+                                <p class="control">فقط تغییرات مالی دانش‌آموز شمارهٔ <strong x-text="fa(studentId)"></strong></p>
                                 <div class="control">
-                                    <button class="button is-light" type="button" @click="clearStudent()">نمایش همه‌ی دانش‌آموزان</button>
+                                    <button class="button is-light" type="button" @click="clearStudent()">نمایش همهٔ دانش‌آموزان</button>
                                 </div>
                             </div>
                         </form>
@@ -82,7 +82,7 @@
 
                         <div x-show="items.length > 0" id="financeAuditResults">
                             <%-- یک کارت برای هر تغییر (جدیدترین اول): بدون جدول و بدون اسکرولِ افقی --%>
-                            <h2 class="is-sr-only">سابقه‌ی تغییرات مالی، جدیدترین اول</h2>
+                            <h2 class="is-sr-only">سابقهٔ تغییرات مالی از جدید به قدیم</h2>
                             <template x-for="item in items" :key="item.id">
                                 <article class="box" data-audit-card data-audit-row>
                                     <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap mb-2">
@@ -121,7 +121,7 @@
                                                             <template x-for="(row, index) in side.rows" :key="index">
                                                                 <li class="py-1">
                                                                     <span class="has-text-grey">مبلغ</span> <span x-text="Money.formatAmount(row.amount)"></span>
-                                                                    · <span class="has-text-grey">پرداخت‌شده</span> <span x-text="Money.formatAmount(row.amountPaid)"></span>
+                                                                    · <span class="has-text-grey">پرداخت شده</span> <span x-text="Money.formatAmount(row.amountPaid)"></span>
                                                                     · <span class="has-text-grey">سررسید</span> <span :dir="row.dueDate ? 'ltr' : null" x-text="dueLabel(row)"></span>
                                                                 </li>
                                                             </template>
@@ -164,7 +164,7 @@
                         @template.layout.empty-state(
                             show = "!loading && !error && items.length === 0",
                             art = "money",
-                            message = @`در این بازه تغییر مالی‌ای ثبت نشده است. هر پرداخت، تخفیف و تغییر اقساط اینجا ثبت می‌شود.`)
+                            message = @`موردی با فیلترهای انتخاب‌شده پیدا نشد. برای دیدن موارد بیشتر، فیلترها را تغییر دهید یا «پاک کردن فیلترها» را بزنید.`)
                     </div>
                 </template>
             `)

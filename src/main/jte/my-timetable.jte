@@ -11,10 +11,10 @@
     <div class="container">
         @template.layout.page-header(
             title = "برنامه‌ی کلاسی من",
-            subtitle = "برنامه‌ی هفتگیِ شما یا فرزندانِ لینک‌شده به شما در سال تحصیلیِ جاریِ این مدرسه.")
+            subtitle = "برنامهٔ هفتگی شما یا فرزندانتان در سال تحصیلی جاری این مدرسه.")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مشاهده‌ی برنامه، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مشاهده‌ی برنامه، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             successNotice = false,
             content = @`
 
@@ -58,7 +58,7 @@
 
                     <div class="notification app-empty" x-show="academicYear === null" id="myTtNoYear">
                         <span class="app-empty__text">
-                            برنامه‌ی هفتگی هنوز آماده نیست؛ مدرسه آن را اعلام می‌کند.
+                            برنامهٔ هفتگی هنوز آماده نیست.
                         </span>
                     </div>
 
@@ -70,7 +70,7 @@
 
                     <div class="notification app-empty" x-show="academicYear !== null && periods.length > 0 && !hasAnyEntry()" id="myTtNoEntries">
                         <span class="app-empty__text">
-                            برای این برنامه هنوز درسی در جدول گذاشته نشده است.
+                            هنوز درسی در این برنامه ثبت نشده است.
                         </span>
                     </div>
 

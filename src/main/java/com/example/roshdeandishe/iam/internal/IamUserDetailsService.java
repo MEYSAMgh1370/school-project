@@ -35,7 +35,7 @@ class IamUserDetailsService implements UserDetailsService {
 
         if (user.getPasswordHash() == null) {
             // حساب توسط ادمین ساخته شده اما هنوز رمز عبور تنظیم نشده
-            throw new UsernameNotFoundException("حساب کاربری برای " + email + " هنوز فعال‌سازی نشده است.");
+            throw new UsernameNotFoundException("حساب کاربری با ایمیل " + email + " هنوز فعال نشده است.");
         }
 
         return User.builder()

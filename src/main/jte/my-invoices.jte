@@ -9,10 +9,10 @@
     <div class="container">
         @template.layout.page-header(
             title = "فاکتورهای من",
-            subtitle = "فاکتورهای شهریه‌ی خودتان و فرزندانِ لینک‌شده‌ به شما در این مدرسه.")
+            subtitle = "فاکتورهای شهریهٔ شما یا فرزندانتان در این مدرسه.")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مشاهده‌ی فاکتورها، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مشاهده‌ی فاکتورها، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             successNotice = false,
             content = @`
 
@@ -76,9 +76,9 @@
                             <div class="notification is-warning is-light mt-3 mb-0" x-cloak x-show="hasPendingDiscount(invoice)">
                                 <span class="tag is-warning">تخفیف مشروط</span>
                                 <span class="tag is-warning is-light" x-text="Money.formatAmount(Number(invoice.pendingDiscount)) + ' ریال'"></span>
-                                — در صورت تسویه‌ی کامل تا
+                                — در صورت تسویهٔ کامل تا
                                 <strong x-text="invoice.pendingDiscountDeadline ? Calendar.formatDate(invoice.pendingDiscountDeadline) : ''"></strong>
-                                این تخفیف باقی می‌ماند؛ در غیر این صورت مبلغ قابل پرداخت
+                                تخفیف قطعی می‌شود. پس از این مهلت، اگر فاکتور تسویه نشده باشد، مبلغ قابل پرداخت
                                 <strong x-text="Money.formatAmount(Number(invoice.pendingDiscount)) + ' ریال'"></strong>
                                 بیشتر می‌شود.
                             </div>

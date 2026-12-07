@@ -71,10 +71,10 @@ document.addEventListener('alpine:init', () => {
                 const body = await response.json();
                 const type = body.type || '';
                 if (type.endsWith('module-not-entitled')) {
-                    return { blocking: true, message: 'این مدرسه ماژول آموزشی را نخریده است. برای فعال‌سازی با پشتیبانی تماس بگیرید.' };
+                    return { blocking: true, message: 'بخش آموزش برای این مدرسه فعال نیست. برای فعال‌سازی با پشتیبانی تماس بگیرید.' };
                 }
                 if (type.endsWith('permission-denied')) {
-                    return { blocking: true, message: 'نقش انتخاب‌شده‌ی شما اجازه‌ی ارتقای دانش‌آموزان را ندارد.' };
+                    return { blocking: true, message: 'با نقش فعلی نمی‌توانید ارتقای دانش‌آموزان را مدیریت کنید.' };
                 }
                 return { blocking: false, message: body.detail || body.title || 'خطایی رخ داد.' };
             } catch (e) {
@@ -230,9 +230,9 @@ document.addEventListener('alpine:init', () => {
         runConfirmText() {
             const counts = this.outcomeCounts();
             let text = `از سال ${Calendar.digits(this.fromYear)} به سال ${Calendar.digits(this.current || '')}: ${this.summaryText()}. `
-                + 'ارتقا فاکتوری صادر نمی‌کند و هر اجرا قابل برگرداندن است.';
+                + 'با ثبت ارتقا فاکتوری صادر نمی‌شود.';
             if (counts.LEAVE > 0) {
-                text += ` دسترسیِ ${Calendar.digits(String(counts.LEAVE))} دانش‌آموزِ ترک‌کرده غیرفعال می‌شود (اطلاعاتشان حذف نمی‌شود).`;
+                text += ` دسترسی ${Calendar.digits(String(counts.LEAVE))} دانش‌آموزی که برایشان «ترک مدرسه» انتخاب کرده‌اید غیرفعال می‌شود. سوابق آن‌ها باقی می‌ماند.`;
             }
             return text;
         },
@@ -242,8 +242,8 @@ document.addEventListener('alpine:init', () => {
             this.notice = '';
             if (kind === 'run' && this.plan.length === 0) {
                 this.error = this.fromYear
-                    ? 'دانش‌آموزی برای ارتقا از این سال نمانده است.'
-                    : 'یک سال را برای ارتقا انتخاب کنید.';
+                    ? 'در سال انتخاب‌شده دانش‌آموزی برای ارتقا وجود ندارد.'
+                    : 'سال تحصیلی مبدأ را انتخاب کنید.';
                 return;
             }
             this.opener = event ? event.currentTarget : null;
@@ -296,7 +296,7 @@ document.addEventListener('alpine:init', () => {
                     return;
                 }
                 const run = await response.json();
-                this.notice = `ارتقا اجرا شد: ${this.countsText(run.counts)}.`;
+                this.notice = `ارتقا ثبت شد: ${this.countsText(run.counts)}.`;
                 await this.load(true);
             } catch (e) {
                 this.confirm = null;
@@ -317,7 +317,7 @@ document.addEventListener('alpine:init', () => {
                     await this.showError(response);
                     return;
                 }
-                this.notice = 'اجرای ارتقا برگردانده شد.';
+                this.notice = 'این نوبت ارتقا لغو شد.';
                 await this.load(true);
             } catch (e) {
                 this.confirm = null;
@@ -350,7 +350,7 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
             if (placements.length === 0) {
-                this.error = 'برای دست‌کم یک دانش‌آموز کلاس را انتخاب کنید.';
+                this.error = 'برای دست‌کم یک دانش‌آموز کلاس مقصد را انتخاب کنید.';
                 this.notice = '';
                 return;
             }
@@ -364,7 +364,7 @@ document.addEventListener('alpine:init', () => {
                     return;
                 }
                 const result = await response.json();
-                this.notice = `${Calendar.digits(String(result.placed))} دانش‌آموز در کلاس جا داده شد.`;
+                this.notice = `کلاس مقصد ${Calendar.digits(String(result.placed))} دانش‌آموز تعیین شد.`;
                 await this.load(true);
             } catch (e) {
                 this.error = 'ارتباط با سرور برقرار نشد.';
@@ -382,7 +382,7 @@ document.addEventListener('alpine:init', () => {
                     await this.showError(response);
                     return;
                 }
-                this.notice = outcome === 'REPEAT' ? 'پایه‌ی دانش‌آموز تکرار شد.' : 'دانش‌آموز به پایه‌ی بعد ارتقا یافت.';
+                this.notice = outcome === 'REPEAT' ? 'نتیجهٔ ارتقای دانش‌آموز به «تکرار پایه» تغییر کرد.' : 'نتیجهٔ ارتقای دانش‌آموز به «ارتقا به پایهٔ بعد» تغییر کرد.';
                 await this.load(true);
             } catch (e) {
                 this.error = 'ارتباط با سرور برقرار نشد.';

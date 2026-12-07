@@ -257,7 +257,7 @@ class StudyPlanWeekCourseImportFlowIntegrationTest {
         assertThat(items.get(1).get("status").asText()).isEqualTo("FAILED");
         assertThat(items.get(1).get("reason").asText()).contains("GHOST" + tag);
         assertThat(items.get(2).get("status").asText()).isEqualTo("FAILED");
-        assertThat(items.get(2).get("reason").asText()).contains("شروع هفته باید");
+        assertThat(items.get(2).get("reason").asText()).contains("هفتهٔ درسی این مدرسه از شنبه شروع می‌شود.");
         assertThat(items.get(3).get("status").asText()).isEqualTo("FAILED");
         assertThat(items.get(3).get("reason").asText()).contains(strangerCode()).contains(courseCode());
         assertThat(items.get(4).get("status").asText()).isEqualTo("CREATED");

@@ -10,7 +10,7 @@
                          data-post-authentication-destination="${postAuthenticationDestination}">
                         @if(postAuthenticationDestination.equals("/schools/new"))
                             <h1 class="title is-4">ساخت حساب مدیر مدرسه</h1>
-                            <p class="subtitle is-6">قدم ۱ از ۲ - بعد از ساخت حساب، مدرسه‌ی خود را ثبت می‌کنید.</p>
+                            <p class="subtitle is-6">مرحلهٔ ۱ از ۲: ابتدا حساب کاربری خود را بسازید. در مرحلهٔ بعد مدرسه را ثبت می‌کنید.</p>
                         @else
                             <h1 class="title is-4">ثبت‌نام در رشدِاندیشه</h1>
                         @endif
@@ -46,7 +46,7 @@
                                                 x-text="showPassword ? 'پنهان' : 'نمایش'">نمایش</button>
                                     </div>
                                 </div>
-                                <p class="help" id="password-help">حداقل ۸ کاراکتر</p>
+                                <p class="help" id="password-help">دست‌کم ۸ نویسه</p>
                             </div>
 
                             <div class="field">
@@ -74,8 +74,8 @@
 
                         @if(!postAuthenticationDestination.equals("/schools/new"))
                             <p class="help has-text-centered mt-4">
-                                اگر مدرسه‌تان شما را دعوت کرده، ثبت‌نام لازم نیست؛ از لینک ایمیل دعوت یا از
-                                <a href="/activate">صفحه‌ی فعال‌سازی</a> استفاده کنید.
+                                اگر از مدرسه دعوت‌نامه دارید، نیازی به ثبت‌نام ندارید. از لینک دعوت یا
+                                <a href="/activate">صفحهٔ فعال‌سازی</a> استفاده کنید.
                             </p>
                         @endif
 

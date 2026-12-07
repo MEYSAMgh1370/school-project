@@ -41,7 +41,7 @@ fun LoginScreen(
             .padding(24.dp),
         verticalArrangement = Arrangement.Center
     ) {
-        Text("ورود", style = MaterialTheme.typography.headlineMedium)
+        Text("ورود به رشد اندیشه", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(24.dp))
 
         OutlinedTextField(

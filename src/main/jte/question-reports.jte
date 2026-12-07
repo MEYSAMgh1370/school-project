@@ -12,7 +12,7 @@
             title = "گزارش‌های سؤال")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای دیدن گزارش‌های سؤال، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای دیدن گزارش‌های سؤال، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                 <template x-if="!blocked">
@@ -96,7 +96,7 @@
                         @template.layout.empty-state(
                             show = "!loading && reports.length === 0",
                             art = "exam",
-                            message = @`هنوز گزارشی ثبت نشده است. از <a href="/curriculum">بانک سؤال</a> روی «گزارش مشکل» بزنید.`)
+                            message = @`هنوز گزارشی ثبت نشده است. در <a href="/curriculum">بانک سؤال</a> برای سؤال موردنظر «گزارش مشکل» را بزنید.`)
                     </div>
                 </template>
             `)

@@ -84,8 +84,8 @@ class AbsenceRecordedEventListener {
         String who = studentName == null || studentName.isBlank() ? "فرزند شما" : studentName.strip();
         StringBuilder text = new StringBuilder("غیبت: ").append(who);
         if (schoolName != null && !schoolName.isBlank()) {
-            text.append(" در مدرسه‌ی ").append(schoolName.strip());
+            text.append(" در «").append(schoolName.strip()).append("»");
         }
-        return text.append(" در تاریخ ").append(solarDate).append(" غایب ثبت شد.").toString();
+        return text.append(" در تاریخ ").append(solarDate).append(" غایب ثبت شده است.").toString();
     }
 }

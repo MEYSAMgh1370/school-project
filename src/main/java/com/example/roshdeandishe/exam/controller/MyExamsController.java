@@ -92,7 +92,7 @@ public class MyExamsController {
     private Long requireStudentId(Long userId, Long schoolId) {
         Long studentId = resolveStudentId(userId, schoolId);
         if (studentId == null) {
-            throw new ExamException(new ExamError.CannotAttempt("شما در این مدرسه دانش‌آموز نیستید."));
+            throw new ExamException(new ExamError.CannotAttempt("برای شرکت در آزمون باید در این مدرسه عضویت فعال با نقش دانش‌آموز داشته باشید."));
         }
         return studentId;
     }

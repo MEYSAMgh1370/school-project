@@ -230,7 +230,7 @@ public class TimetableController {
             return TimetableDay.valueOf(text == null ? "" : text.strip());
         } catch (IllegalArgumentException e) {
             throw new AcademicException(new AcademicError.InvalidTimetableEntry(
-                    "روز هفته باید یکی از SAT، SUN، MON، TUE، WED، THU یا FRI باشد"));
+                    "برای روز هفته یکی از این کدها را ارسال کنید: SAT، SUN، MON، TUE، WED، THU یا FRI."));
         }
     }
 
@@ -241,7 +241,7 @@ public class TimetableController {
         try {
             return text == null ? null : LocalTime.parse(text.strip(), HH_MM);
         } catch (DateTimeParseException e) {
-            throw new AcademicException(new AcademicError.InvalidPeriod("ساعت باید به شکل HH:mm باشد"));
+            throw new AcademicException(new AcademicError.InvalidPeriod("ساعت را با قالب HH:mm وارد کنید."));
         }
     }
 }

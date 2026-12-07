@@ -99,18 +99,18 @@ class MoshavereImportFacadeImpl implements MoshavereImportFacade {
 
     private static void validate(Bundle bundle) {
         if (bundle == null || bundle.format() == null || bundle.format() != FORMAT) {
-            throw invalid("قالب بسته باید ۱ باشد.");
+            throw invalid("شمارهٔ نسخهٔ قالب بسته باید ۱ باشد.");
         }
         List<TopicEntry> topics = bundle.topics();
         List<CourseEntry> courses = bundle.courses();
         if (topics == null || courses == null) {
-            throw invalid("فهرست‌های topics و courses الزامی‌اند.");
+            throw invalid("فهرست سرفصل‌ها (topics) و درس‌ها (courses) را ارسال کنید.");
         }
 
         Set<String> seen = new HashSet<>();
         for (int i = 0; i < topics.size(); i++) {
             TopicEntry t = topics.get(i);
-            String at = "سرفصل شماره‌ی " + (i + 1) + ": ";
+            String at = "سرفصل شمارهٔ " + (i + 1) + ": ";
             if (t == null || t.sourceCode() == null || t.sourceCode().isBlank() || t.sourceCode().strip().length() > 32) {
                 throw invalid(at + "کد منبع باید بین ۱ تا ۳۲ نویسه باشد.");
             }
@@ -127,17 +127,17 @@ class MoshavereImportFacadeImpl implements MoshavereImportFacade {
             if (t.parentSourceCode() != null && !t.parentSourceCode().isBlank()
                     && !seen.contains(t.parentSourceCode().strip())) {
                 // والد باید زودتر در فهرست آمده باشد؛ خودِ سرفصل هم در seen است ولی والدِ خودش بودن را رد می‌کنیم
-                throw invalid(at + "والد «" + t.parentSourceCode().strip() + "» برای «" + code
-                        + "» پیش از آن در فهرست نیامده است.");
+                throw invalid(at + "سرفصل بالادست «" + t.parentSourceCode().strip() + "» برای «" + code
+                        + "» باید زودتر در فهرست بیاید.");
             }
             if (t.parentSourceCode() != null && t.parentSourceCode().strip().equals(code)) {
-                throw invalid(at + "سرفصل «" + code + "» والدِ خودش است.");
+                throw invalid(at + "سرفصل «" + code + "» نمی‌تواند سرفصل بالادست خودش باشد.");
             }
         }
 
         for (int i = 0; i < courses.size(); i++) {
             CourseEntry c = courses.get(i);
-            String at = "درس شماره‌ی " + (i + 1) + ": ";
+            String at = "درس شمارهٔ " + (i + 1) + ": ";
             if (c == null || c.gradeLevel() == null || c.gradeLevel() < 1 || c.gradeLevel() > 12) {
                 throw invalid(at + "پایه باید بین ۱ تا ۱۲ باشد.");
             }
@@ -148,7 +148,7 @@ class MoshavereImportFacadeImpl implements MoshavereImportFacade {
                 throw invalid(at + "نام درس «" + c.name().strip() + "» بیش از ۱۲۸ نویسه است.");
             }
             if (c.track() != null && !TRACKS.contains(c.track())) {
-                throw invalid(at + "رشته‌ی «" + c.track() + "» برای درس «" + c.name().strip() + "» نامعتبر است.");
+                throw invalid(at + "رشتهٔ «" + c.track() + "» برای درس «" + c.name().strip() + "» نامعتبر است.");
             }
             if (c.topicSourceCode() != null && !seen.contains(c.topicSourceCode().strip())) {
                 throw invalid(at + "کد سرفصل «" + c.topicSourceCode().strip() + "» برای درس «" + c.name().strip()
@@ -161,7 +161,7 @@ class MoshavereImportFacadeImpl implements MoshavereImportFacade {
         List<QuestionEntry> questions = questionsOf(bundle);
         for (int i = 0; i < questions.size(); i++) {
             QuestionEntry q = questions.get(i);
-            String at = "سؤال شماره‌ی " + (i + 1) + ": ";
+            String at = "سؤال شمارهٔ " + (i + 1) + ": ";
             if (q == null || q.sourceCode() == null || q.sourceCode().isBlank() || q.sourceCode().strip().length() > 64) {
                 throw invalid(at + "کد منبع باید بین ۱ تا ۶۴ نویسه باشد.");
             }
@@ -176,10 +176,10 @@ class MoshavereImportFacadeImpl implements MoshavereImportFacade {
                 throw invalid(at + "متن سؤال «" + code + "» خالی است.");
             }
             if (q.choices() == null || q.choices().size() != 4 || q.choices().stream().anyMatch(x -> x == null || x.isBlank())) {
-                throw invalid(at + "سؤال «" + code + "» باید چهار گزینه‌ی غیرخالی داشته باشد.");
+                throw invalid(at + "سؤال «" + code + "» باید برای هر چهار گزینه متن داشته باشد.");
             }
             if (q.correctChoice() == null || q.correctChoice() < 1 || q.correctChoice() > 4) {
-                throw invalid(at + "گزینه‌ی درست سؤال «" + code + "» باید ۱ تا ۴ باشد.");
+                throw invalid(at + "شمارهٔ گزینهٔ درست سؤال «" + code + "» باید بین ۱ تا ۴ باشد.");
             }
         }
     }

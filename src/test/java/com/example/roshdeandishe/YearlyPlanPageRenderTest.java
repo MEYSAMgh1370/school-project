@@ -88,7 +88,7 @@ class YearlyPlanPageRenderTest {
     void theRangeActionIsASecondaryButtonInTheYearLineRowForEveryRole() {
         String html = render();
 
-        assertThat(html).contains("id=\"yearlyPlanRange\"").contains("تنظیم بازه‌ی سال</button>");
+        assertThat(html).contains("id=\"yearlyPlanRange\"").contains("تنظیم بازهٔ سال تحصیلی</button>");
         assertThat(html).contains("class=\"button is-light\" type=\"button\" id=\"yearlyPlanRange\"");
         // نه پنهان و نه غیرفعال بر اساس نقش
         assertThat(html).doesNotContain(":disabled=");
@@ -97,7 +97,7 @@ class YearlyPlanPageRenderTest {
                 .isLessThan(html.indexOf("id=\"yearlyPlanList\""));
         // برچسبِ بازه‌ی سفارشی کنارِ خطِ سال و فقط با range.custom
         assertThat(html).contains("id=\"yearlyPlanCustomTag\"", "tag is-info is-light", "x-show=\"isCustomRange()\"")
-                .contains("بازه‌ی سفارشی</span>");
+                .contains("بازهٔ سفارشی</span>");
         assertThat(html.indexOf("id=\"yearlyPlanCustomTag\"")).isGreaterThan(yearLine);
     }
 
@@ -148,7 +148,7 @@ class YearlyPlanPageRenderTest {
 
         // انتخاب «یادآوری» در فرم افزودن، با راهنما
         assertThat(html).contains("id=\"yearlyPlanRemind\"", "x-model=\"add.remind\"",
-                "id=\"yearlyPlanRemindHelp\"", "اعضای انتخاب‌شده در پیام بله و پیشخوان یادآوری می‌گیرند.");
+                "id=\"yearlyPlanRemindHelp\"", "اعضای انتخاب شده در پیام بله و پیشخوان یادآوری می‌گیرند.");
         // برچسبِ زمانِ یادآوری روی ردیف‌های مدرسه
         assertThat(html).contains("x-text=\"remindTag(item)\"");
         // دکمه و modal گیرندگان رفته‌اند؛ فقط یک پیوند به تنظیمات مدرسه مانده

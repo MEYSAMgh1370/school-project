@@ -216,10 +216,10 @@ document.addEventListener('alpine:init', () => {
                 const body = await response.json();
                 const type = body.type || '';
                 if (type.endsWith('module-not-entitled')) {
-                    return { blocking: true, message: 'این مدرسه ماژول برنامه‌ی مطالعه را نخریده است. برای فعال‌سازی با پشتیبانی تماس بگیرید.' };
+                    return { blocking: true, message: 'بخش برنامهٔ مطالعه برای این مدرسه فعال نیست. برای فعال‌سازی با پشتیبانی تماس بگیرید.' };
                 }
                 if (type.endsWith('permission-denied')) {
-                    return { blocking: true, message: 'نقش انتخاب‌شده‌ی شما اجازه‌ی دسترسی به این بخش را ندارد.' };
+                    return { blocking: true, message: 'با نقش فعلی نمی‌توانید برنامه‌های مطالعه را مدیریت کنید.' };
                 }
                 return { blocking: false, message: body.detail || body.title || 'خطایی رخ داد.' };
             } catch (e) {
@@ -365,7 +365,7 @@ document.addEventListener('alpine:init', () => {
             if (!this.weekCourseForm.weekStart || !this.weekCourseForm.courseTopicId) {
                 this.notice = '';
                 this.error = !this.weekCourseForm.weekStart
-                    ? 'یک روز از هفته‌ی مورد نظر را انتخاب کنید.'
+                    ? 'یک روز از هفتهٔ موردنظر را انتخاب کنید.'
                     : 'سرفصل درس را انتخاب کنید.';
                 return;
             }
@@ -444,7 +444,7 @@ document.addEventListener('alpine:init', () => {
                 }
                 this.copyResults = await response.json();
                 const successCount = this.copyResults.filter(r => r.ok).length;
-                this.notice = `کپی هفته انجام شد: ${this.faDigits(successCount)} از ${this.faDigits(this.copyResults.length)} مورد با موفقیت.`;
+                this.notice = `بازه‌های این هفته برای ${this.faDigits(successCount)} نفر از ${this.faDigits(this.copyResults.length)} دانش‌آموز انتخاب‌شده کپی شد.`;
             } catch (e) {
                 this.error = 'ارتباط با سرور برقرار نشد.';
             } finally {
@@ -458,7 +458,7 @@ document.addEventListener('alpine:init', () => {
             }
             if (!this.assignStudentIdInput) {
                 this.notice = '';
-                this.error = 'یک دانش‌آموز را برای تخصیص انتخاب کنید.';
+                this.error = 'یک دانش‌آموز را برای افزودن به برنامه انتخاب کنید.';
                 return;
             }
             this.submittingAssignment = true;
@@ -480,7 +480,7 @@ document.addEventListener('alpine:init', () => {
                     this.blocked = classified.blocking;
                     return;
                 }
-                this.notice = 'برنامه به دانش‌آموز تخصیص داده شد.';
+                this.notice = 'دانش‌آموز به برنامه اضافه شد.';
                 this.assignStudentIdInput = '';
                 await this.loadAssignments(planId);
             } catch (e) {
@@ -549,7 +549,7 @@ document.addEventListener('alpine:init', () => {
                     this.blocked = classified.blocking;
                     return;
                 }
-                this.notice = 'برنامه‌ی زمانی هفتگی ذخیره شد.';
+                this.notice = 'زمان‌های آزاد هفتگی ذخیره شد.';
                 await this.loadSchedule();
             } catch (e) {
                 this.error = 'ارتباط با سرور برقرار نشد.';
@@ -711,7 +711,7 @@ document.addEventListener('alpine:init', () => {
                     this.blocked = classified.blocking;
                     return;
                 }
-                this.notice = 'جدول مطالعه‌ی این هفته پیشنهاد شد.';
+                this.notice = 'بازه‌های پیشنهادی مطالعه برای این هفته آماده‌اند.';
                 await this.loadWeek();
             } catch (e) {
                 this.error = 'ارتباط با سرور برقرار نشد.';
@@ -732,7 +732,7 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
             if (!this.weekDate) {
-                this.error = 'یک روز از هفته‌ی مورد نظر را انتخاب کنید.';
+                this.error = 'یک روز از هفتهٔ موردنظر را انتخاب کنید.';
                 return;
             }
             const weekStart = this.weekStartOf(this.weekDate);
@@ -775,7 +775,7 @@ document.addEventListener('alpine:init', () => {
                     return;
                 }
                 this.confirm = null;
-                this.notice = 'بازه‌های این هفته پاک شد.';
+                this.notice = 'بازه‌های مطالعهٔ این هفته حذف شد.';
                 await this.loadWeek();
             } catch (e) {
                 target.error = 'ارتباط با سرور برقرار نشد.';
@@ -809,7 +809,7 @@ document.addEventListener('alpine:init', () => {
                     this.blocked = classified.blocking;
                     return;
                 }
-                this.notice = 'بازه‌ی مطالعه اضافه شد.';
+                this.notice = 'بازهٔ مطالعه اضافه شد.';
                 this.intervalForm = { topicId: '', start: '', end: '' };
                 await this.loadWeek();
             } catch (e) {
@@ -859,7 +859,7 @@ document.addEventListener('alpine:init', () => {
                     this.error = classified.message;
                     return false;
                 }
-                this.notice = 'بازه‌ی مطالعه حذف شد.';
+                this.notice = 'بازهٔ مطالعه حذف شد.';
                 await this.loadWeek();
                 return true;
             } catch (e) {

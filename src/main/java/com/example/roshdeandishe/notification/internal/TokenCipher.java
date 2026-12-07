@@ -78,7 +78,7 @@ class TokenCipher {
         try {
             byte[] all = Base64.getDecoder().decode(ciphertext);
             if (all.length <= NONCE_BYTES) {
-                throw new IllegalStateException("متن رمزشده‌ی توکن نامعتبر است");
+                throw new IllegalStateException("متن رمز شده‌ی توکن نامعتبر است");
             }
             Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
             cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(TAG_BITS, Arrays.copyOfRange(all, 0, NONCE_BYTES)));

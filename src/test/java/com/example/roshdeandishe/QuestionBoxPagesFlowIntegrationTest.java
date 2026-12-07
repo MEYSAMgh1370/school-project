@@ -35,7 +35,7 @@ class QuestionBoxPagesFlowIntegrationTest extends QuestionBoxTestSupport {
         assertThat(box).contains("href=\"/question-box\"", "href=\"/question-sheets\"");
 
         String sheets = page(f.teacher1(), "/question-sheets");
-        assertThat(sheets).contains("x-data=\"questionSheetsPage()\"", "ذخیره‌ی برگه", "/js/question-sheets.js");
+        assertThat(sheets).contains("x-data=\"questionSheetsPage()\"", "ذخیرهٔ برگه", "/js/question-sheets.js");
 
         String print = page(f.teacher1(), "/question-sheets/42/print");
         assertThat(print).contains("x-data=\"questionSheetPrintPage()\"", "data-sheet-id=\"42\"", "data-school-id=\"" + f.school() + "\"");

@@ -81,7 +81,7 @@ class WebSessionPersistenceFlowIntegrationTest {
                 "select count(*) from iam.spring_session where session_id = ?",
                 Integer.class, createdSessionId);
         assertThat(sessionRows)
-                .as("نشست ذخیره‌شده باید یک ردیف در iam.spring_session داشته باشد")
+                .as("نشست ذخیره شده باید یک ردیف در iam.spring_session داشته باشد")
                 .isEqualTo(1);
 
         Integer attributeRows = jdbc.queryForObject("""

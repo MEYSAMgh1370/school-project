@@ -30,7 +30,7 @@ public class PlatformMoshavereImportController {
     public MoshavereImportResponse importBundle(@RequestBody MoshavereBundleRequest request,
                                                 @RequestParam(defaultValue = "false") boolean dryRun) {
         if (request == null) {
-            throw new CurriculumException(new CurriculumError.InvalidMoshavereBundle("بدنه‌ی درخواست خالی است."));
+            throw new CurriculumException(new CurriculumError.InvalidMoshavereBundle("اطلاعات بستهٔ مشاوره را در بدنهٔ درخواست ارسال کنید."));
         }
         List<MoshavereImportFacade.TopicEntry> topics = request.topics() == null ? null
                 : request.topics().stream()

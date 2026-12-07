@@ -29,8 +29,8 @@ test('pendingDiscounts keeps only the open conditional discounts', () => {
 test('discountStatusLabel and class per status', () => {
     assert.equal(FinanceLogic.discountStatusLabel({ status: 'APPLIED' }), 'دائمی');
     assert.equal(FinanceLogic.discountStatusLabel({ status: 'PENDING' }, '۱۴۰۵/۰۷/۳۰'), 'مشروط تا ۱۴۰۵/۰۷/۳۰');
-    assert.equal(FinanceLogic.discountStatusLabel({ status: 'EARNED' }), 'حاصل شد');
-    assert.equal(FinanceLogic.discountStatusLabel({ status: 'LAPSED' }), 'ساقط شد');
+    assert.equal(FinanceLogic.discountStatusLabel({ status: 'EARNED' }), 'قطعی شد');
+    assert.equal(FinanceLogic.discountStatusLabel({ status: 'LAPSED' }), 'لغو شد');
     assert.equal(FinanceLogic.discountStatusClass({ status: 'PENDING' }), 'is-warning');
     assert.equal(FinanceLogic.discountStatusClass({ status: 'EARNED' }), 'is-success');
     assert.equal(FinanceLogic.discountStatusClass({ status: 'LAPSED' }), 'is-light');

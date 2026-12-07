@@ -53,7 +53,7 @@ class PasswordResetFlowIntegrationTest {
     }
 
     private static final String GENERIC_REPLY =
-            "اگر حسابی با این ایمیل وجود داشته باشد، لینک بازیابی رمز عبور برایش فرستاده شد.";
+            "اگر حسابی با این ایمیل ثبت شده باشد، لینک بازیابی رمز عبور به همین نشانی ارسال می‌شود.";
 
     @Autowired
     private MockMvc mockMvc;
@@ -96,7 +96,7 @@ class PasswordResetFlowIntegrationTest {
     @Test
     void anInvitedButNotActivatedAccountGetsNoResetEmail() throws Exception {
         String email = "invited-" + System.nanoTime() + "@example.test";
-        jdbcTemplate.update("insert into iam.users (email, full_name, status) values (?, 'دعوت‌شده', 'ACTIVE')", email);
+        jdbcTemplate.update("insert into iam.users (email, full_name, status) values (?, 'دعوت شده', 'ACTIVE')", email);
 
         requestReset(email).andExpect(status().isOk());
 

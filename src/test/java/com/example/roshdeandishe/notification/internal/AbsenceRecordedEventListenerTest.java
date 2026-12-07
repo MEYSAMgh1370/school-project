@@ -74,10 +74,10 @@ class AbsenceRecordedEventListenerTest {
     @Test
     void theMessageNamesTheStudentTheSchoolAndTheSolarDate() {
         assertThat(AbsenceRecordedEventListener.buildMessage("علی رضایی", "دبستان رشد", SOLAR))
-                .isEqualTo("غیبت: علی رضایی در مدرسه‌ی دبستان رشد در تاریخ ۱۶ مهر ۱۴۰۳ غایب ثبت شد.");
+                .isEqualTo("غیبت: علی رضایی در «دبستان رشد» در تاریخ ۱۶ مهر ۱۴۰۳ غایب ثبت شده است.");
         // نامِ ناشناخته و مدرسه‌ی بی‌نام: متن همچنان معنا دارد
         assertThat(AbsenceRecordedEventListener.buildMessage(null, " ", SOLAR))
-                .isEqualTo("غیبت: فرزند شما در تاریخ ۱۶ مهر ۱۴۰۳ غایب ثبت شد.");
+                .isEqualTo("غیبت: فرزند شما در تاریخ ۱۶ مهر ۱۴۰۳ غایب ثبت شده است.");
     }
 
     @Test

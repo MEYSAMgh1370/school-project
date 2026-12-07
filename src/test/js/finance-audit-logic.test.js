@@ -24,9 +24,9 @@ test('every action code has a Persian label and an unknown code shows as-is', ()
     assert.equal(L.actionLabel('PAYMENT_RECORDED'), 'ثبت پرداخت');
     assert.equal(L.actionLabel('INVOICE_DISCOUNTED'), 'ثبت تخفیف');
     assert.equal(L.actionLabel('DISCOUNT_EARNED'), 'تخفیف مشروط قطعی شد');
-    assert.equal(L.actionLabel('DISCOUNT_LAPSED'), 'تخفیف مشروط ساقط شد');
+    assert.equal(L.actionLabel('DISCOUNT_LAPSED'), 'تخفیف مشروط لغو شد');
     assert.equal(L.actionLabel('INSTALLMENTS_CHANGED'), 'تغییر اقساط');
-    assert.equal(L.actionLabel('INSTALLMENTS_SETTING_CHANGED'), 'تغییر تنظیم اقساط');
+    assert.equal(L.actionLabel('INSTALLMENTS_SETTING_CHANGED'), 'تغییر تنظیمات اقساط');
     ['EXPENSE_RECORDED', 'EXPENSE_APPROVED', 'EXPENSE_PAID', 'EXPENSE_CANCELLED'].forEach((code) => {
         assert.notEqual(L.actionLabel(code), code);
     });
@@ -54,7 +54,7 @@ test('summaries are plain Persian sentences built from details', () => {
     assert.equal(L.summarize({ action: 'DISCOUNT_EARNED', amount: 5, details: { trigger: 'payment' } }, FMT),
         'تخفیف M5 قطعی شد (با ثبت پرداخت)');
     assert.equal(L.summarize({ action: 'DISCOUNT_LAPSED', amount: 5, details: { trigger: 'sweep' } }, FMT),
-        'تخفیف M5 ساقط شد (بررسی خودکار)');
+        'تخفیف M5 لغو شد (بررسی خودکار)');
     assert.equal(L.summarize({ action: 'INSTALLMENTS_CHANGED', details: { cause: 'EDITED' } }, FMT), 'اقساط: ویرایش دستی');
     assert.equal(L.summarize({ action: 'INSTALLMENTS_CHANGED', details: { cause: 'WHATEVER' } }, FMT), 'اقساط: WHATEVER');
     assert.equal(L.summarize({ action: 'INSTALLMENTS_SETTING_CHANGED', details: { from: false, to: true } }, FMT),

@@ -71,7 +71,7 @@ document.addEventListener('alpine:init', () => {
             return [
                 { key: 'all', label: 'همه', count: this.students.length },
                 { key: 'ACTIVE', label: 'در کلاس', count: this.students.filter(s => this.statusOf(s) === 'ACTIVE').length },
-                { key: 'PENDING', label: 'در انتظار جا دادن در کلاس', count: this.students.filter(s => this.statusOf(s) === 'PENDING').length }
+                { key: 'PENDING', label: 'در انتظار تعیین کلاس', count: this.students.filter(s => this.statusOf(s) === 'PENDING').length }
             ];
         },
 
@@ -141,7 +141,7 @@ document.addEventListener('alpine:init', () => {
             if (student.classId) {
                 return this.className(student.classId);
             }
-            return student.status === 'PENDING' ? 'در انتظار جا دادن در کلاس' : '—';
+            return student.status === 'PENDING' ? 'در انتظار تعیین کلاس' : '—';
         },
 
         studentName(userId) {
@@ -291,7 +291,7 @@ document.addEventListener('alpine:init', () => {
                     await this.showError(response);
                     return;
                 }
-                this.notice = 'ولی با موفقیت لینک شد.';
+                this.notice = 'والد به دانش‌آموز اضافه شد.';
                 this.guardianForm = { guardianUserId: '' };
                 await this.loadGuardiansFor(this.selectedStudentId);
             } catch (e) {
@@ -329,7 +329,7 @@ document.addEventListener('alpine:init', () => {
                     return;
                 }
                 const enrolled = await response.json();
-                this.notice = 'دانش‌آموز با موفقیت ثبت‌نام شد.';
+                this.notice = 'دانش‌آموز ثبت‌نام شد.';
                 this.form = { email: '', fullName: '', classId: '', track: '' };
                 await this.load();
 

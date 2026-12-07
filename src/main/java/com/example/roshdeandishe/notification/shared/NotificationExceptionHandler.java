@@ -26,13 +26,13 @@ public class NotificationExceptionHandler {
         return switch (error) {
             case NotificationError.BotTokenInvalid e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "bale-bot-token-invalid",
-                    "توکن بات نامعتبر است",
-                    "توکن واردشده توسط بله پذیرفته نشد. توکن را از BotFather دوباره کپی کنید."
+                    "توکن ربات نامعتبر است",
+                    "بله توکن واردشده را نپذیرفت. توکن را دوباره از BotFather کپی و در کادر «توکن ربات» وارد کنید."
             );
             case NotificationError.BotAlreadyRegistered e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "bale-bot-already-registered",
-                    "این بات قبلاً ثبت شده است",
-                    "این بات برای مدرسه‌ی دیگری ثبت شده است. برای هر مدرسه باید بات جداگانه بسازید."
+                    "این ربات قبلاً ثبت شده است",
+                    "این ربات برای مدرسهٔ دیگری ثبت شده است. برای این مدرسه ربات جداگانه‌ای در بله بسازید."
             );
             case NotificationError.BaleUnavailable e -> ProblemDetailFactory.problem(
                     HttpStatus.SERVICE_UNAVAILABLE, "bale-unavailable",
@@ -41,18 +41,18 @@ public class NotificationExceptionHandler {
             );
             case NotificationError.BotEncryptionUnavailable e -> ProblemDetailFactory.problem(
                     HttpStatus.SERVICE_UNAVAILABLE, "bale-bot-encryption-unavailable",
-                    "ثبت بات در دسترس نیست",
-                    "کلید رمزنگاری توکن در این محیط تنظیم نشده است؛ با پشتیبانی تماس بگیرید."
+                    "ثبت ربات در دسترس نیست",
+                    "سامانه برای ثبت ربات آماده نیست. با پشتیبانی تماس بگیرید."
             );
             case NotificationError.TooManyAttempts e -> ProblemDetailFactory.problem(
                     HttpStatus.TOO_MANY_REQUESTS, "bale-bot-too-many-attempts",
-                    "تلاش‌های بیش از حد",
-                    "در هر ساعت حداکثر ۱۰ بار می‌توانید بات را ثبت کنید. بعداً دوباره تلاش کنید."
+                    "به حد مجاز تلاش برای ثبت ربات رسیده‌اید",
+                    "در هر ساعت حداکثر ۱۰ بار می‌توانید برای ثبت ربات تلاش کنید. کمی بعد دوباره تلاش کنید."
             );
             case NotificationError.SchoolBotNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "school-bot-not-found",
-                    "باتی ثبت نشده است",
-                    "برای مدرسه‌ی " + e.schoolId() + " باتی ثبت نشده است."
+                    "رباتی ثبت نشده است",
+                    "برای مدرسهٔ " + e.schoolId() + " رباتی ثبت نشده است."
             );
         };
     }

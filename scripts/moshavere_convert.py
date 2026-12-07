@@ -268,7 +268,7 @@ def parse_questions(path, topics):
         questions.append({
             "sourceCode": "%s:Q%02d" % (QUESTION_SOURCE, number),
             "topicSourceCode": topic,
-            "text": QUESTION_STEM,
+            "text": "کدام‌یک از گزینه‌های زیر درست است؟",
             "choices": choices,
             "correctChoice": correct + 1,
             "answer": None,

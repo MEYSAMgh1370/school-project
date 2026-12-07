@@ -28,13 +28,13 @@ final class AttendanceRules {
     /** دلیلِ نامعتبر بودنِ {@code day} برای «ثبت» یا {@code null}: باید روزِ درسی باشد و نه آینده. */
     static String recordDayProblem(WeekStart weekStart, LocalDate day, LocalDate today, boolean closedInCalendar) {
         if (day == null) {
-            return "روز الزامی است.";
+            return "تاریخ را مشخص کنید.";
         }
         if (day.isAfter(today)) {
-            return "برای روزِ آینده نمی‌توان حضور و غیاب ثبت کرد.";
+            return "برای روزهای آینده نمی‌توان حضور و غیاب ثبت کرد.";
         }
         if (!weekStart.schoolDays().contains(day.getDayOfWeek())) {
-            return "این روز در هفته‌ی درسیِ مدرسه نیست.";
+            return "این روز جزو روزهای درسی مدرسه نیست.";
         }
         if (closedInCalendar) {
             return "این روز در تقویم مدرسه تعطیل است.";
@@ -57,10 +57,10 @@ final class AttendanceRules {
     /** دلیلِ نامعتبر بودنِ یادداشتِ عذر یا {@code null}: غیرخالی و حداکثر {@value #MAX_EXCUSE_NOTE} نویسه. */
     static String excuseNoteProblem(String note) {
         if (note == null || note.isBlank()) {
-            return "یادداشتِ عذر الزامی است.";
+            return "دلیل غیبت را بنویسید.";
         }
         if (note.strip().length() > MAX_EXCUSE_NOTE) {
-            return "یادداشتِ عذر حداکثر " + MAX_EXCUSE_NOTE + " نویسه می‌تواند باشد.";
+            return "دلیل غیبت می‌تواند حداکثر " + MAX_EXCUSE_NOTE + " نویسه داشته باشد.";
         }
         return null;
     }
@@ -68,13 +68,13 @@ final class AttendanceRules {
     /** دلیلِ نامعتبر بودنِ بازه‌ی گزارش یا {@code null}: دو سر الزامی، «از» نه بعد از «تا»، حداکثر سقف. */
     static String rangeProblem(LocalDate from, LocalDate to) {
         if (from == null || to == null) {
-            return "بازه با «از» و «تا» مشخص می‌شود.";
+            return "تاریخ شروع و پایان گزارش را مشخص کنید.";
         }
         if (from.isAfter(to)) {
-            return "«از» نباید بعد از «تا» باشد.";
+            return "تاریخ شروع گزارش نباید بعد از تاریخ پایان باشد.";
         }
         if (ChronoUnit.DAYS.between(from, to) + 1 > AttendanceFacade.MAX_REPORT_DAYS) {
-            return "بازه‌ی گزارش حداکثر " + AttendanceFacade.MAX_REPORT_DAYS + " روز است.";
+            return "بازهٔ گزارش می‌تواند حداکثر " + AttendanceFacade.MAX_REPORT_DAYS + " روز باشد.";
         }
         return null;
     }

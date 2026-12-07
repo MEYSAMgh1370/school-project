@@ -17,10 +17,10 @@
     <div class="container">
         @template.layout.page-header(
             title = "حضور و غیاب",
-            subtitle = "کلاس و روز را انتخاب کنید و فقط غایب‌ها و دیرآمدگان را علامت بزنید؛ دانش‌آموزِ بدونِ علامت حاضر است.")
+            subtitle = "کلاس و روز را انتخاب کنید و غیبت یا تأخیر دانش‌آموزان را مشخص کنید. بقیه حاضر ثبت می‌شوند.")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای ثبت حضور و غیاب، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای ثبت حضور و غیاب، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                 <div x-show="!blocked">
@@ -29,7 +29,7 @@
                     @template.layout.empty-state(
                         show = "loaded && !loading && classes.length === 0",
                         art = "people",
-                        message = @`کلاسی برای ثبت پیدا نشد. معلم فقط کلاس‌هایی را می‌بیند که در آن‌ها تدریس می‌کند؛ اگر کلاسی به شما نرسیده، مدیر مدرسه باید شما را به کلاس یا برنامه‌ی کلاسی اضافه کند. مدیر می‌تواند از صفحه‌ی <a href="/classes">کلاس‌ها</a> کلاس بسازد.`)
+                        message = @`کلاسی برای ثبت پیدا نشد. اگر معلم هستید، از مدیر مدرسه بخواهید شما را به کلاس یا برنامهٔ کلاسی اضافه کند. مدیر مدرسه می‌تواند در صفحهٔ <a href="/classes">کلاس‌ها</a> کلاس ایجاد کند.`)
 
                     <div x-show="classes.length > 0">
                         <div class="box">
@@ -61,23 +61,22 @@
 
                         <%-- وضعیتِ همین کلاس-روز: روزِ آینده، روزِ غیردرسی، ثبت‌شده یا هنوز نه --%>
                         <div class="notification is-warning is-light" id="attFutureDay" x-show="roll && futureDay()">
-                            روزِ آینده را نمی‌توان ثبت کرد. روز را به امروز یا یکی از روزهای گذشته برگردانید.
+                            برای روزهای آینده نمی‌توان حضور و غیاب ثبت کرد. امروز یا یک روز گذشته را انتخاب کنید.
                         </div>
                         <div class="notification is-light" id="attNotSchoolDay" x-show="roll && !roll.recordable && !futureDay()">
-                            این روز، روز درسیِ مدرسه نیست (آخرِ هفته یا تعطیلیِ ثبت‌شده در تقویم مدرسه)، پس حضور و غیابی برایش
-                            ثبت نمی‌شود. روزِ دیگری را انتخاب کنید.
+                            این روز طبق تقویم مدرسه تعطیل است. روز دیگری را انتخاب کنید.
                         </div>
                         <div class="tags" x-show="roll && roll.recordable">
-                            <span class="tag is-success is-light" id="attTaken" x-show="roll && roll.taken">حضور و غیابِ این کلاس در این روز ثبت شده است</span>
-                            <span class="tag is-warning is-light" id="attNotTaken" x-show="roll && !roll.taken">هنوز ثبت نشده؛ تا غایب‌ها را علامت نزنید همه حاضر ثبت می‌شوند</span>
+                            <span class="tag is-success is-light" id="attTaken" x-show="roll && roll.taken">حضور و غیاب این کلاس در این روز ثبت شده است</span>
+                            <span class="tag is-warning is-light" id="attNotTaken" x-show="roll && !roll.taken">هنوز ثبت نشده است. دانش‌آموزانی که غیبت یا تأخیرشان را مشخص نکنید، حاضر ثبت می‌شوند.</span>
                         </div>
 
-                        <p x-show="rollLoading">در حال بارگذاری فهرستِ کلاس...</p>
+                        <p x-show="rollLoading">در حال بارگذاری فهرست کلاس…</p>
 
                         @template.layout.empty-state(
                             show = "roll && roll.students.length === 0",
                             art = "people",
-                            message = @`در این کلاس هنوز دانش‌آموزی ثبت‌نام نشده است. از صفحه‌ی <a href="/students">دانش‌آموزان</a> دانش‌آموز را در کلاس ثبت‌نام کنید.`)
+                            message = @`در این کلاس هنوز دانش‌آموزی ثبت‌نام نشده است. برای ثبت‌نام در کلاس به صفحهٔ <a href="/students">دانش‌آموزان</a> بروید.`)
 
                         <div class="box" id="attRosterBox" x-show="rows.length > 0">
                             <h2 class="title is-6">

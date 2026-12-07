@@ -15,15 +15,15 @@
             title = "امور مالی مدرسه")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مدیریت امور مالی، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مدیریت امور مالی، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                 <template x-if="!blocked">
                     <div>
                         <div class="box">
-                            <h2 class="title is-6">شهریه‌ی مصوب - سال جاری</h2>
+                            <h2 class="title is-6">شهریهٔ مصوب سال تحصیلی جاری</h2>
                             <p class="mb-3" x-show="tuitionFee !== null">
-                                شهریه‌ی فعلی: <strong x-text="Money.formatAmount(tuitionFee)"></strong>
+                                شهریهٔ فعلی: <strong x-text="Money.formatAmount(tuitionFee)"></strong>
                             </p>
                             <p class="mb-3" x-show="tuitionFee === null">
                                 هنوز شهریه‌ای برای این مدرسه تنظیم نشده است.
@@ -31,7 +31,7 @@
                             <form @submit.prevent="setTuitionFee">
                                 <div class="field is-grouped">
                                     <div class="control is-expanded">
-                                        <label class="label" for="tuitionAmount">مبلغ شهریه‌ی جدید</label>
+                                        <label class="label" for="tuitionAmount">مبلغ شهریهٔ جدید</label>
                                         <input class="input" dir="ltr" id="tuitionAmount" type="text" inputmode="numeric"
                                                pattern="[0-9]+" x-model="form.amount"
                                                @input="form.amount = Money.normalizeAmountInput($event)" required>
@@ -52,7 +52,7 @@
                             </div>
                             <div class="level-right">
                                 <button class="button is-small" type="button" @click="askBackfill" :class="{ 'is-loading': backfilling }">
-                                    صدور فاکتورهای این سال برای دانش‌آموزان بدون فاکتور
+                                    صدور فاکتورهای باقی‌ماندهٔ سال جاری
                                 </button>
                             </div>
                         </div>
@@ -75,7 +75,7 @@
                         </div>
 
                         <%-- دامنه و فیلتر بدهی: دو گروه chip (§5a)؛ شمارنده‌ی دامنه‌ها زیر همان فیلتر نام/بدهی حساب می‌شود --%>
-                        <div class="app-chips" role="group" aria-label="دامنه‌ی فهرست">
+                        <div class="app-chips" role="group" aria-label="سال تحصیلی دانش‌آموزان">
                             <button class="app-chip" type="button" data-scope-chip="all" :class="{ 'is-selected': scope === 'all' }"
                                     :aria-pressed="scope === 'all' ? 'true' : 'false'" @click="selectScope('all')">
                                 <span>همه</span>
@@ -83,12 +83,12 @@
                             </button>
                             <button class="app-chip" type="button" data-scope-chip="current" :class="{ 'is-selected': scope === 'current' }"
                                     :aria-pressed="scope === 'current' ? 'true' : 'false'" @click="selectScope('current')">
-                                <span>فقط امسال</span>
+                                <span>سال تحصیلی جاری</span>
                                 (<span x-text="fa(counts.current)"></span>)
                             </button>
                             <button class="app-chip" type="button" data-scope-chip="previous" :class="{ 'is-selected': scope === 'previous' }"
                                     :aria-pressed="scope === 'previous' ? 'true' : 'false'" @click="selectScope('previous')">
-                                <span>سال‌های پیش</span>
+                                <span>بدهکاران سال‌های قبل</span>
                                 (<span x-text="fa(counts.previous)"></span>)
                             </button>
                         </div>
@@ -109,12 +109,12 @@
                                         <div class="app-invoice-row__main">
                                             <span class="app-invoice-row__name" x-text="student.fullName"></span>
                                             <span class="is-size-7 has-text-grey">
-                                                بدهی پیشین: <span x-text="Money.formatAmount(student.previousDebt)"></span>
-                                                · مانده‌ی کل: <strong x-text="Money.formatAmount(student.totalRemaining)"></strong>
+                                                بدهی سال‌های قبل: <span x-text="Money.formatAmount(student.previousDebt)"></span>
+                                                · ماندهٔ کل: <strong x-text="Money.formatAmount(student.totalRemaining)"></strong>
                                             </span>
                                         </div>
                                         <span class="tag is-light" x-show="studentStatusLabel(student)" x-text="studentStatusLabel(student)"></span>
-                                        <span class="tag is-danger" x-show="student.overdue && student.currentStatus !== 'OVERDUE'">دیرکرد</span>
+                                        <span class="tag is-danger" x-show="student.overdue && student.currentStatus !== 'OVERDUE'">سررسید گذشته</span>
                                         <span class="tag" :class="student.currentStatus ? statusClass(student.currentStatus) : 'is-light'"
                                               x-text="student.currentStatus ? statusLabel(student.currentStatus) : 'بدون فاکتور امسال'"></span>
                                         <button class="button is-light" type="button" data-student-toggle
@@ -130,14 +130,14 @@
                                             <p class="has-text-grey" role="status" x-show="invoicesLoading">در حال بارگذاری فاکتورها...</p>
                                             <div class="notification is-danger" role="alert" x-show="invoicesError"><span class="app-notice">@template.layout.icon(name = "alert", size = 20)<span x-text="invoicesError"></span></span></div>
                                             <p class="has-text-grey" x-show="!invoicesLoading && !invoicesError && studentInvoices.length === 0">
-                                                این دانش‌آموز هنوز فاکتوری ندارد. پس از ثبت شهریه‌ی سال جاری، با «صدور فاکتورهای این سال برای دانش‌آموزان بدون فاکتور» برایش فاکتور بسازید.
+                                                این دانش‌آموز هنوز فاکتوری ندارد. برای دانش‌آموزان سال جاری، پس از «ثبت شهریه»، «صدور فاکتورهای باقی‌ماندهٔ سال جاری» را بزنید.
                                             </p>
                                             <template x-for="invoice in studentInvoices" :key="'invoice-' + invoice.id">
                                                 <div class="box" data-invoice-panel>
                                                     <div class="is-flex is-justify-content-space-between is-align-items-center is-flex-wrap-wrap mb-2">
                                                         <h3 class="title is-6 mb-0">
                                                             <span x-show="invoice.academicYear">سال تحصیلی <span dir="ltr" x-text="Calendar.digits(invoice.academicYear)"></span></span>
-                                                            <span x-show="!invoice.academicYear">بدون سال</span>
+                                                            <span x-show="!invoice.academicYear">بدون سال تحصیلی</span>
                                                         </h3>
                                                         <span class="tag" :class="statusClass(invoice.status)" x-text="statusLabel(invoice.status)"></span>
                                                     </div>
@@ -164,13 +164,13 @@
                                         </p>
                                         <%-- سابقه‌ی تغییرات همین فاکتور (صفحه‌ی فقط‌خواندنیِ /finance-audit؛ فیلتر از query string پر می‌شود) --%>
                                         <p class="mb-3">
-                                            <a data-invoice-audit-link :href="'/finance-audit?invoiceId=' + encodeURIComponent(invoice.id)">سابقه‌ی این فاکتور</a>
+                                            <a data-invoice-audit-link :href="'/finance-audit?invoiceId=' + encodeURIComponent(invoice.id)">سابقهٔ این فاکتور</a>
                                         </p>
                                         <template x-for="pending in pendingDiscounts()" :key="'pending-' + pending.id">
                                             <p class="help is-warning mb-3" data-pending-discount>
                                                 تخفیف مشروط (<span x-text="Money.formatAmount(pending.amount)"></span>) تا
                                                 <span x-text="Calendar.formatDate(pending.deadline)"></span>
-                                                — در صورت عدم تسویه‌ی کامل ساقط می‌شود
+                                                — اگر تا پایان مهلت تسویه نشود، تخفیف لغو می‌شود
                                             </p>
                                         </template>
 
@@ -266,17 +266,17 @@
                                                 </label>
                                             </div>
                                             <div class="field" x-show="discountForm.conditional">
-                                                <label class="label" :for="'discountDeadline-' + invoice.id">در صورت تسویه‌ی کامل تا تاریخ</label>
+                                                <label class="label" :for="'discountDeadline-' + invoice.id">مهلت تسویهٔ کامل</label>
                                                 <div class="control">
                                                     <input class="input" dir="ltr" :id="'discountDeadline-' + invoice.id" type="text"
                                                            inputmode="numeric" autocomplete="off" :placeholder="exampleDate()"
                                                            x-model="discountForm.deadline" :required="discountForm.conditional">
                                                 </div>
-                                                <p class="help">اگر تا پایان این روز کل مبلغ قابل پرداخت تسویه نشود، تخفیف خودکار لغو می‌شود.</p>
+                                                <p class="help">اگر فاکتور تا پایان این روز تسویه نشود، تخفیف به‌طور خودکار لغو می‌شود.</p>
                                             </div>
-                                            <p class="help">تخفیف از مانده کم می‌شود و بیشتر از مانده‌ی فاکتور نمی‌شود. تخفیف قابل حذف نیست.</p>
+                                            <p class="help">تخفیف از مانده کم می‌شود و نباید بیشتر از ماندهٔ فاکتور باشد. تخفیف پس از ثبت قابل حذف نیست.</p>
                                         </form>
-                                        <p class="help" x-show="remaining(invoice) <= 0">این فاکتور تسویه شده است؛ تخفیف تازه ممکن نیست.</p>
+                                        <p class="help" x-show="remaining(invoice) <= 0">این فاکتور تسویه شده است و امکان ثبت تخفیف جدید وجود ندارد.</p>
 
                                         <p class="mt-3" x-show="discountsLoading">در حال بارگذاری...</p>
                                         <ul aria-label="تخفیف‌ها" x-show="!discountsLoading && discounts.length > 0">
@@ -298,7 +298,7 @@
                                             </template>
                                         </ul>
                                         <p class="help" x-show="!discountsLoading && discounts.some(d => d.status === 'LAPSED')">
-                                            تخفیف‌های «ساقط‌شده» در مبلغ قابل پرداخت حساب نمی‌شوند.
+                                            تخفیف‌های لغوشده از مبلغ قابل پرداخت کم نمی‌شوند.
                                         </p>
                                         <p class="mt-3" x-show="!discountsLoading && discounts.length === 0">هنوز تخفیفی برای این فاکتور ثبت نشده است.</p>
 
@@ -309,7 +309,7 @@
 
                                         <p class="has-text-grey" id="installmentsOffHint"
                                            x-show="!installmentsLoading && !installmentsEnabled && installments.length === 0">
-                                            تقسیط شهریه برای این مدرسه خاموش است؛ گزینه‌ی «اقساط شهریه» را در <a href="/settings" data-installments-settings-link>تنظیمات مدرسه</a> فعال کنید.
+                                            تقسیط شهریه برای این مدرسه غیرفعال است. گزینهٔ «اقساط شهریه» را در <a href="/settings" data-installments-settings-link>تنظیمات مدرسه</a> فعال کنید.
                                         </p>
 
                                         <template x-if="!installmentsLoading && installments.length > 0">
@@ -353,7 +353,7 @@
                                                                                    x-model="editRow(item).dueDate">
                                                                         </div>
                                                                         <p class="help" :id="'installmentDueHelp-' + item.id"
-                                                                           x-show="editRow(item).undated">اختیاری — تاریخ را بعداً هم می‌شود تعیین کرد</p>
+                                                                           x-show="editRow(item).undated">اختیاری. می‌توانید سررسید را بعداً تعیین کنید.</p>
                                                                         <p class="help is-danger" x-show="editRow(item).dateError"
                                                                            x-text="editRow(item).dateError"></p>
                                                                     </div>
@@ -370,7 +370,7 @@
                                                 </ul>
 
                                                 <p class="has-text-grey" x-show="!installmentsEnabled">
-                                                    اقساط تعریف‌شده فقط‌خواندنی است؛ برای تغییر، «اقساط شهریه» را در <a href="/settings" data-installments-settings-link>تنظیمات مدرسه</a> فعال کنید.
+                                                    اقساط فعلی قابل ویرایش نیستند. برای ویرایش، «اقساط شهریه» را در <a href="/settings" data-installments-settings-link>تنظیمات مدرسه</a> فعال کنید.
                                                 </p>
 
                                                 <button class="button is-light" type="button" x-ref="editInstallmentsButton"
@@ -382,15 +382,15 @@
                                                 <div x-show="editing">
                                                     <p role="status" :class="FinanceLogic.sumMatches(editRows, expectedSum(invoice)) ? 'has-text-success' : 'has-text-danger'">
                                                         جمع اقساط: <strong x-text="Money.formatAmount(editedSum())"></strong>
-                                                        - باید برابر باشد با <strong x-text="Money.formatAmount(expectedSum(invoice))"></strong>
+                                                        باید برابر با این مبلغ باشد: <strong x-text="Money.formatAmount(expectedSum(invoice))"></strong>
                                                         <span x-text="FinanceLogic.sumMatches(editRows, expectedSum(invoice)) ? '(برابر است)' : '(برابر نیست)'"></span>
                                                     </p>
-                                                    <p class="help">اقساط پرداخت‌شده قابل ویرایش نیست و در جمع نمی‌آید.</p>
+                                                    <p class="help">اقساط پرداخت‌شده قابل ویرایش نیستند و در جمع لحاظ نمی‌شوند.</p>
                                                     <div class="buttons mt-3">
                                                         <button class="button is-link" type="button" @click="saveEditing(invoice)"
                                                                 :disabled="planSaving || !canSaveEdit(invoice)"
                                                                 :class="{ 'is-loading': planSaving }">
-                                                            ذخیره‌ی اقساط
+                                                            ذخیرهٔ اقساط
                                                         </button>
                                                         <button class="button" type="button" @click="cancelEditing()">انصراف</button>
                                                     </div>
@@ -403,7 +403,7 @@
                                               x-show="installmentsEnabled && !editing && !installmentsLoading && remaining(invoice) > 0">
                                             <h5 class="label" x-text="installments.length > 0 ? 'تغییر تعداد اقساط' : 'تعریف اقساط'"></h5>
                                             <p class="help mb-3" x-show="installments.length > 0">
-                                                فقط اقساط پرداخت‌نشده جایگزین می‌شوند؛ اقساط پرداخت‌شده می‌مانند و مانده به تعداد جدید تقسیم می‌شود.
+                                                ماندهٔ فاکتور بین اقساط جدید تقسیم می‌شود. اقساط پرداخت‌شده و سوابق پرداخت حفظ می‌شوند.
                                             </p>
                                             <div class="field is-grouped is-grouped-multiline">
                                                 <div class="control">
@@ -419,7 +419,7 @@
                                                            x-model="planForm.firstDue">
                                                 </div>
                                                 <div class="control">
-                                                    <label class="label" :for="'planInterval-' + invoice.id">فاصله (ماه)</label>
+                                                    <label class="label" :for="'planInterval-' + invoice.id">فاصلهٔ بین اقساط (ماه)</label>
                                                     <input class="input" dir="ltr" :id="'planInterval-' + invoice.id" type="text"
                                                            inputmode="numeric" pattern="[0-9]+" x-model="planForm.interval"
                                                            @input="planForm.interval = digitsOnly($event)" required>
@@ -427,12 +427,12 @@
                                                 <div class="control app-control-align-end">
                                                     <button class="button is-link" type="submit"
                                                             :disabled="planSaving" :class="{ 'is-loading': planSaving }"
-                                                            x-text="installments.length > 0 ? 'تغییر تعداد' : 'تعریف اقساط'">
+                                                            x-text="installments.length > 0 ? 'تغییر تعداد اقساط' : 'تعریف اقساط'">
                                                     </button>
                                                 </div>
                                             </div>
                                             <p class="help is-danger" role="alert" x-show="planForm.error" x-text="planForm.error"></p>
-                                            <p class="help" x-show="!planForm.error">تاریخ را به شکل سال/ماه/روز بنویسید؛ ارقام فارسی هم پذیرفته می‌شود. مبلغ هر قسط به‌طور مساوی تقسیم می‌شود و بعداً قابل ویرایش است.</p>
+                                            <p class="help" x-show="!planForm.error">تاریخ را به شکل سال/ماه/روز وارد کنید. رقم‌های فارسی هم پذیرفته می‌شوند. ماندهٔ فاکتور تقریباً به‌طور مساوی بین اقساط تقسیم می‌شود. مبلغ اقساط را می‌توانید بعداً ویرایش کنید.</p>
                                         </form>
                                                         </div>
                                                     </template>
@@ -452,13 +452,13 @@
                         @template.layout.empty-state(
                             show = "listLoaded && !listLoading && students.length === 0 && !hasFilters() && !error",
                             art = "money",
-                            message = @`هنوز فاکتوری برای این مدرسه صادر نشده است. ابتدا شهریه‌ی سال جاری را بالا ثبت کنید، سپس «صدور فاکتورهای این سال برای دانش‌آموزان بدون فاکتور» را بزنید.`)
+                            message = @`دانش‌آموزی برای نمایش وجود ندارد.`)
                         <div x-show="listLoaded && !listLoading && students.length === 0 && hasFilters() && !error">
                             @template.layout.empty-state(
                                 show = "true",
                                 art = "list",
                                 message = @`دانش‌آموزی با این جست‌وجو و فیلتر پیدا نشد.`)
-                            <button class="button is-light" type="button" id="financeClearFilters" @click="clearFilters()">پاک‌کردن جست‌وجو و فیلترها</button>
+                            <button class="button is-light" type="button" id="financeClearFilters" @click="clearFilters()">پاک کردن جست‌وجو و فیلترها</button>
                         </div>
                     </div>
                 </template>
@@ -477,10 +477,10 @@
                             <div class="notification is-danger" role="alert"
                                  x-show="confirm && confirm.error"><span class="app-notice">@template.layout.icon(name = "alert", size = 20)<span x-text="confirm ? confirm.error : ''"></span></span></div>
                             <p class="has-text-weight-semibold">
-                                برای همه‌ی دانش‌آموزانِ بدون فاکتور در سال جاری فاکتور صادر شود؟
+                                برای همهٔ دانش‌آموزان سال جاری که فاکتور ندارند، فاکتور صادر شود؟
                             </p>
                             <p class="has-text-grey is-size-7">
-                                دانش‌آموزی که از قبل فاکتور دارد دوباره فاکتور نمی‌گیرد. فاکتورهای صادرشده در همین صفحه دیده می‌شوند.
+                                فاکتورهای موجود تغییر نمی‌کنند. فاکتورهای جدید در همین صفحه نمایش داده می‌شوند.
                             </p>
                         </section>
                         <footer class="modal-card-foot">

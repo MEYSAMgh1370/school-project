@@ -271,7 +271,8 @@ class SchoolYearlyPlanFacadeTest {
         assertInvalidRange(() -> facade.setYearlyPlanRange(SCHOOL, YEAR, first.plusDays(1), last));
         assertInvalidRange(() -> facade.setYearlyPlanRange(SCHOOL, YEAR, first, last.minusDays(1)));
         assertThatThrownBy(() -> facade.setYearlyPlanRange(SCHOOL, YEAR, first.plusDays(1), last))
-                .hasMessageContaining("گسترش").hasMessageContaining("1405-1406");
+                .hasMessageContaining("بازهٔ برنامهٔ سالانه باید همهٔ این تاریخ‌ها را در بر بگیرد")
+                .hasMessageContaining("1405-1406");
         verify(ranges, never()).save(any());
         verify(ranges, never()).delete(any());
     }

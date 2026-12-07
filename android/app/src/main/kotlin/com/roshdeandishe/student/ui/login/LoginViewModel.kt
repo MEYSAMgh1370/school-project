@@ -59,11 +59,11 @@ class LoginViewModel @Inject constructor(
                 val message = if (e.code() == 401) {
                     "ایمیل یا رمز عبور نادرست است."
                 } else {
-                    "خطایی در ورود رخ داد. دوباره تلاش کنید."
+                    "ورود انجام نشد. دوباره روی «ورود» بزنید."
                 }
                 _uiState.value = LoginUiState.Error(message)
             } catch (e: IOException) {
-                _uiState.value = LoginUiState.Error("اتصال به سرور برقرار نشد.")
+                _uiState.value = LoginUiState.Error("ورود کامل نشد. اتصال اینترنت را بررسی کنید و دوباره روی «ورود» بزنید.")
             }
         }
     }

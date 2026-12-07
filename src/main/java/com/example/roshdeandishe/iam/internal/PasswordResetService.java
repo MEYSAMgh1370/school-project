@@ -97,7 +97,7 @@ class PasswordResetService {
         // طولِ رمز پیش از لمس‌کردنِ توکن چک می‌شود، تا رمزِ کوتاه توکن را مصرف نکند.
         if (newPassword == null || newPassword.isBlank() || newPassword.length() < MIN_PASSWORD_LENGTH) {
             throw new IamException(new IamError.InvalidPassword(
-                    "رمز عبور باید حداقل " + MIN_PASSWORD_LENGTH + " کاراکتر باشد."));
+                    "رمز عبور باید دست‌کم " + MIN_PASSWORD_LENGTH + " نویسه داشته باشد."));
         }
         Instant now = Instant.now();
         PasswordResetTokenEntity entity = token == null ? null

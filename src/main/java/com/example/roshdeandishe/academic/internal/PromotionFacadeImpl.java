@@ -26,9 +26,9 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
- * انتساب، ارتقا، برگرداندن و جا‌دادن (openspec/changes/academic-year.md، «Phase 3 design»). قاعده‌های مهم:
- * ارتقا همیشه به سالِ جاریِ مدرسه است؛ هیچ چیزی حذف نمی‌شود؛ هر اجرا وضعیتِ قبلیِ دانش‌آموزان را نگه می‌دارد تا
- * برگشت‌پذیر باشد؛ ارتقا فاکتور صادر نمی‌کند (صدورِ فاکتورِ سال یک اقدامِ جدا در finance است).
+ * تعیین سال تحصیلی سوابق، ارتقای پایه، لغو ارتقا و تعیین کلاس مقصد.
+ * مقصد ارتقا همیشه سال تحصیلی جاری مدرسه است. وضعیت قبلی هر دانش‌آموز برای لغو ارتقا حفظ می‌شود.
+ * صدور فاکتور سال تحصیلی به عهدهٔ ماژول مالی است (openspec/changes/academic-year.md، بخش «Phase 3 design»).
  */
 @Service
 class PromotionFacadeImpl implements PromotionFacade {
@@ -58,7 +58,7 @@ class PromotionFacadeImpl implements PromotionFacade {
         this.iamFacade = iamFacade;
     }
 
-    // ---- انتساب ----
+    // ---- تعیین سال تحصیلی سوابق ----
 
     @Override
     public UnattributedSummary unattributedSummary(Long schoolId) {
@@ -74,7 +74,7 @@ class PromotionFacadeImpl implements PromotionFacade {
         AcademicYearInfo year = listedYear(academicYear);
         if (year.startYear() > current.startYear()) {
             throw new AcademicException(new AcademicError.InvalidRollover(
-                    "سالِ انتساب نباید بعد از سالِ جاریِ مدرسه («" + current.code() + "») باشد."));
+                    "برای کلاس‌ها و ثبت‌نام‌های قبلی، سال تحصیلی جاری مدرسه («" + current.code() + "») یا یکی از سال‌های قبل را انتخاب کنید."));
         }
 
         List<ClassEntity> classes = classRepository.findBySchoolId(schoolId);
@@ -94,7 +94,7 @@ class PromotionFacadeImpl implements PromotionFacade {
             if (c == null) {
                 continue;
             }
-            // کلاسی که از قبل سالِ خودش را دارد سالِ ردیف را تعیین می‌کند؛ وگرنه سالِ انتخاب‌شده
+            // اگر سال تحصیلی کلاس مشخص باشد، ثبت‌نام دانش‌آموز در همان سال ثبت می‌شود.
             String rowYear = c.getAcademicYear() != null ? c.getAcademicYear() : year.code();
             enrollmentRepository.save(new EnrollmentEntity(schoolId, student.getId(), rowYear, c.getId(),
                     c.getGradeLevel(), EnrollmentEntity.Status.ENROLLED, null));
@@ -124,7 +124,7 @@ class PromotionFacadeImpl implements PromotionFacade {
         List<Candidate> candidates = candidates(schoolId, from, current);
         if (candidates.isEmpty()) {
             throw new AcademicException(new AcademicError.InvalidRollover(
-                    "دانش‌آموزی برای ارتقا از سال «" + from.code() + "» باقی نمانده است."));
+                    "دانش‌آموزی برای ارتقا از سال تحصیلی «" + from.code() + "» باقی نمانده است."));
         }
         return execute(schoolId, from, current, candidates, decisions == null ? Map.of() : decisions,
                 PromotionRunEntity.Mode.MANUAL);
@@ -158,21 +158,21 @@ class PromotionFacadeImpl implements PromotionFacade {
         for (Long decided : decisions.keySet()) {
             if (!candidateIds.contains(decided)) {
                 throw new AcademicException(new AcademicError.InvalidRollover(
-                        "دانش‌آموز " + decided + " در سال «" + from.code() + "» ارتقاپذیر نیست."));
+                        "دانش‌آموز با شناسهٔ " + decided + " در فهرست دانش‌آموزان واجد شرایط ارتقا از سال تحصیلی «" + from.code() + "» نیست."));
             }
         }
-        // همه‌ی نتیجه‌ها پیش از نوشتن سنجیده می‌شوند تا اجرا یا کامل باشد یا هیچ
+        // پیش از ثبت هر تغییری، نتیجهٔ همهٔ دانش‌آموزان بررسی می‌شود.
         Map<Long, PromotionOutcome> outcomes = new HashMap<>();
         for (Candidate c : candidates) {
             int level = c.row().getGradeLevel();
             PromotionOutcome outcome = decisions.getOrDefault(c.student().getId(), defaultOutcome(level, maxGrade));
             if (outcome == PromotionOutcome.PROMOTE && level >= maxGrade) {
                 throw new AcademicException(new AcademicError.InvalidRollover(
-                        "دانش‌آموز " + c.student().getId() + " در آخرین پایه‌ی مدرسه است؛ فارغ‌التحصیل یا تکرار پایه را انتخاب کنید."));
+                        "دانش‌آموز با شناسهٔ " + c.student().getId() + " در آخرین پایهٔ مدرسه است. «فارغ‌التحصیل» یا «تکرار پایه» را انتخاب کنید."));
             }
             if (outcome == PromotionOutcome.GRADUATE && level < maxGrade) {
                 throw new AcademicException(new AcademicError.InvalidRollover(
-                        "دانش‌آموز " + c.student().getId() + " هنوز در آخرین پایه‌ی مدرسه نیست و فارغ‌التحصیل نمی‌شود."));
+                        "دانش‌آموز با شناسهٔ " + c.student().getId() + " هنوز به آخرین پایهٔ مدرسه نرسیده است. «ارتقا به پایهٔ بعد» یا «تکرار پایه» را انتخاب کنید."));
             }
             outcomes.put(c.student().getId(), outcome);
         }
@@ -205,7 +205,7 @@ class PromotionFacadeImpl implements PromotionFacade {
             studentRepository.save(student);
             counts.merge(outcome, 1, Integer::sum);
         }
-        // یک اجرای تازه‌ساخته تازه‌ترین است و هنوز کسی را جا نداده، پس برگشت‌پذیر است
+        // در این مرحله هنوز کلاس مقصد دانش‌آموزان تعیین نشده است و می‌توان ارتقا را لغو کرد.
         return toRunInfo(run, counts, true);
     }
 
@@ -228,16 +228,16 @@ class PromotionFacadeImpl implements PromotionFacade {
                 .orElseThrow(() -> new AcademicException(new AcademicError.PromotionRunNotFound(runId)));
         if (run.getUndoneAt() != null) {
             throw new AcademicException(new AcademicError.PromotionRunNotUndoable(runId,
-                    "این اجرا قبلاً برگردانده شده است."));
+                    "این نوبت ارتقا قبلاً لغو شده است."));
         }
         if (runRepository.existsBySchoolIdAndIdGreaterThanAndUndoneAtIsNull(schoolId, runId)) {
             throw new AcademicException(new AcademicError.PromotionRunNotUndoable(runId,
-                    "اجرای جدیدتری هست؛ اول آن را برگردانید."));
+                    "پس از این نوبت، ارتقای دیگری انجام شده است. ابتدا آخرین نوبت ارتقا را لغو کنید."));
         }
         if (anyPlaced(runId)) {
             throw new AcademicException(new AcademicError.PromotionRunNotUndoable(runId,
-                    "دانش‌آموزی از این اجرا در کلاس جا داده شده است؛ با برگرداندن، کارِ جا‌دادن از بین می‌رفت. "
-                            + "آن دانش‌آموزان را دستی جابه‌جا کنید."));
+                    "کلاس مقصد دست‌کم یکی از دانش‌آموزان تعیین شده است و دیگر نمی‌توان این نوبت ارتقا را لغو کرد. "
+                            + "برای تغییر کلاس، در صفحهٔ «دانش‌آموزان» همان ایمیل را وارد کنید، کلاس درست را انتخاب کنید و «ثبت‌نام» را بزنید."));
         }
         for (PromotionRunStudentEntity rs : runStudentRepository.findByRunId(runId)) {
             studentRepository.findById(rs.getStudentId()).ifPresent(student -> {
@@ -259,30 +259,31 @@ class PromotionFacadeImpl implements PromotionFacade {
     public void changeOutcome(Long schoolId, Long studentId, PromotionOutcome outcome) {
         if (outcome != PromotionOutcome.REPEAT && outcome != PromotionOutcome.PROMOTE) {
             throw new AcademicException(new AcademicError.InvalidRollover(
-                    "فقط «تکرار پایه» یا «ارتقا» را می‌شود دستی عوض کرد."));
+                    "برای تغییر نتیجهٔ ارتقا، «تکرار پایه» یا «ارتقا به پایهٔ بعد» را انتخاب کنید."));
         }
         AcademicYearInfo current = currentOrThrow(schoolId);
         PromotionRunEntity run = runRepository
                 .findFirstBySchoolIdAndToYearAndUndoneAtIsNullOrderByIdDesc(schoolId, current.code())
                 .orElseThrow(() -> new AcademicException(new AcademicError.InvalidRollover(
-                        "برای سالِ جاری اجرای ارتقایی نیست.")));
+                        "برای سال تحصیلی جاری، هیچ نوبت ارتقایی برای ویرایش وجود ندارد.")));
         PromotionRunStudentEntity runStudent = runStudentRepository.findByRunIdAndStudentId(run.getId(), studentId)
                 .orElseThrow(() -> new AcademicException(new AcademicError.InvalidRollover(
-                        "دانش‌آموز " + studentId + " در اجرای ارتقای امسال نیست.")));
+                        "دانش‌آموز با شناسهٔ " + studentId + " در فهرست آخرین نوبت ارتقای سال تحصیلی جاری نیست.")));
         StudentEntity student = studentRepository.findById(studentId)
                 .filter(s -> s.getSchoolId().equals(schoolId))
                 .orElseThrow(() -> new AcademicException(new AcademicError.StudentNotFound(studentId)));
         if (student.getStatus() != StudentStatus.PENDING && student.getStatus() != StudentStatus.GRADUATED) {
             throw new AcademicException(new AcademicError.InvalidRollover(
-                    "فقط دانش‌آموزِ جا‌نشده یا فارغ‌التحصیل را می‌شود دستی عوض کرد؛ دانش‌آموزِ جا‌شده را با جابه‌جایی کلاس جابه‌جا کنید."));
+                    "تغییر نتیجهٔ ارتقا فقط برای دانش‌آموزان منتظر تعیین کلاس یا فارغ‌التحصیل امکان دارد. "
+                            + "اگر دانش‌آموز کلاس دارد، در صفحهٔ «دانش‌آموزان» همان ایمیل را وارد کنید، کلاس درست را انتخاب کنید و «ثبت‌نام» را بزنید."));
         }
         EnrollmentEntity fromRow = enrollmentRepository.findByStudentIdAndAcademicYear(studentId, run.getFromYear())
                 .orElseThrow(() -> new AcademicException(new AcademicError.InvalidRollover(
-                        "ثبت‌نامِ سالِ قبلِ دانش‌آموز " + studentId + " پیدا نشد.")));
+                        "برای دانش‌آموز با شناسهٔ " + studentId + " در سال تحصیلی «" + run.getFromYear() + "» سابقهٔ ثبت‌نام پیدا نشد.")));
         int level = fromRow.getGradeLevel();
         if (outcome == PromotionOutcome.PROMOTE && level >= maxGrade(schoolId)) {
             throw new AcademicException(new AcademicError.InvalidRollover(
-                    "دانش‌آموز در آخرین پایه‌ی مدرسه است و پایه‌ی بعدی ندارد."));
+                    "این دانش‌آموز در آخرین پایهٔ مدرسه است و نمی‌تواند به پایهٔ بالاتر برود."));
         }
         int target = level + (outcome == PromotionOutcome.PROMOTE ? 1 : 0);
         EnrollmentEntity row = enrollmentRepository.findByStudentIdAndAcademicYear(studentId, current.code())
@@ -296,7 +297,7 @@ class PromotionFacadeImpl implements PromotionFacade {
         runStudentRepository.save(runStudent);
     }
 
-    // ---- جا‌دادن ----
+    // ---- تعیین کلاس مقصد ----
 
     @Override
     public List<PendingStudent> listPending(Long schoolId) {
@@ -333,7 +334,7 @@ class PromotionFacadeImpl implements PromotionFacade {
                 .orElse(List.of());
     }
 
-    /** پایه‌ی آخرین ثبت‌نامِ قبل از سالِ جاری. */
+    /** پایهٔ دانش‌آموز در آخرین ثبت‌نام پیش از سال تحصیلی جاری. */
     private Integer previousLevel(Long studentId, String currentYear) {
         return enrollmentRepository.findByStudentIdIn(List.of(studentId)).stream()
                 .filter(r -> r.getAcademicYear().compareTo(currentYear) < 0)
@@ -353,7 +354,7 @@ class PromotionFacadeImpl implements PromotionFacade {
                     .orElseThrow(() -> new AcademicException(new AcademicError.StudentNotFound(placement.studentId())));
             if (student.getStatus() != StudentStatus.PENDING) {
                 throw new AcademicException(new AcademicError.InvalidRollover(
-                        "دانش‌آموز " + student.getId() + " در انتظارِ جا‌دادن نیست."));
+                        "تعیین کلاس مقصد فقط برای دانش‌آموزان منتظر تعیین کلاس امکان دارد. دانش‌آموز با شناسهٔ " + student.getId() + " در این فهرست نیست."));
             }
             ClassEntity classEntity = classRepository.findById(placement.classId())
                     .filter(c -> c.getSchoolId().equals(schoolId))
@@ -364,9 +365,9 @@ class PromotionFacadeImpl implements PromotionFacade {
         return placed;
     }
 
-    // ---- کمکی ----
+    // ---- توابع کمکی ----
 
-    /** دانش‌آموزِ ACTIVEی که در {@code from} ثبت‌نام (ENROLLED) داشته و هنوز ردیفی در سالِ جاری ندارد. */
+    /** دانش‌آموزان فعالی که در سال مبدأ ثبت‌نام کرده‌اند و هنوز برای سال جاری سابقهٔ ثبت‌نام ندارند. */
     private List<Candidate> candidates(Long schoolId, AcademicYearInfo from, AcademicYearInfo current) {
         Set<Long> alreadyInCurrent = new HashSet<>();
         enrollmentRepository.findBySchoolIdAndAcademicYear(schoolId, current.code())
@@ -393,7 +394,7 @@ class PromotionFacadeImpl implements PromotionFacade {
         return gradeLevel >= maxGrade ? PromotionOutcome.GRADUATE : PromotionOutcome.PROMOTE;
     }
 
-    /** آخرین پایه‌ی مدرسه: با مقطعِ تکِ مدرسه (سؤال ۱۰ برای چند مقطع به تعویق افتاده). */
+    /** آخرین پایه بر اساس مقطع تحصیلی مدرسه تعیین می‌شود. */
     private int maxGrade(Long schoolId) {
         return schoolFacade.findSchool(new SchoolId(schoolId))
                 .orElseThrow(() -> new AcademicException(new AcademicError.SchoolNotFound(schoolId)))
@@ -417,12 +418,12 @@ class PromotionFacadeImpl implements PromotionFacade {
         AcademicYearInfo from = listedYear(fromYear);
         if (from.startYear() >= current.startYear()) {
             throw new AcademicException(new AcademicError.InvalidRollover(
-                    "سالِ مبدأ («" + from.code() + "») باید قبل از سالِ جاری («" + current.code() + "») باشد."));
+                    "سال تحصیلی «" + from.code() + "» برای شروع ارتقا معتبر نیست. سالی پیش از سال تحصیلی جاری («" + current.code() + "») را انتخاب کنید."));
         }
         return from;
     }
 
-    /** @return آیا حداقل یک عضویتِ STUDENT تغییر کرد */
+    /** @return آیا وضعیت دست‌کم یکی از عضویت‌های دانش‌آموزی تغییر کرده است؟ */
     private boolean setStudentMembershipsActive(Long schoolId, Long userId, boolean active) {
         boolean changed = false;
         for (IamFacade.MembershipInfo m : iamFacade.findMembershipsByUser(new IamFacade.UserId(userId))) {

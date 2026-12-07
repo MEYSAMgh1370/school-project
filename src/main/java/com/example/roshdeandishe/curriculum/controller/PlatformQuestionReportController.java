@@ -37,7 +37,7 @@ public class PlatformQuestionReportController {
     public QuestionReportResponse updateStatus(@PathVariable Long reportId,
                                                @RequestBody UpdateQuestionReportStatusRequest request) {
         if (request == null) {
-            throw new CurriculumException(new CurriculumError.InvalidReport("وضعیت جدید الزامی است."));
+            throw new CurriculumException(new CurriculumError.InvalidReport("وضعیت جدید گزارش را مشخص کنید."));
         }
         return QuestionReportResponse.from(curriculumFacade.updatePlatformReport(
                 reportId, request.status(), request.resolutionNote()));

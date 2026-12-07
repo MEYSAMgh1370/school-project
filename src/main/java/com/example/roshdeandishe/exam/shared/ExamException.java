@@ -22,15 +22,15 @@ public final class ExamException extends RuntimeException {
             case ExamError.StudentNotFound e -> "دانش‌آموزی با شناسه " + e.studentId() + " در این مدرسه یافت نشد.";
             case ExamError.InvalidExam e -> e.detail();
             case ExamError.DuplicateSection e ->
-                    "برای آزمون " + e.examId() + " روی سرفصل " + e.topicId() + " قبلاً بخشی ساخته شده است.";
+                    "در آزمون " + e.examId() + " قبلاً برای سرفصل " + e.topicId() + " بخشی ساخته شده است.";
             case ExamError.InsufficientQuestions e ->
-                    "سرفصل " + e.topicId() + " فقط " + e.available() + " سؤال دارد، " + e.requested() + " سؤال لازم بود.";
+                    "سرفصل " + e.topicId() + " فقط " + e.available() + " سؤال دارد. شما " + e.requested() + " سؤال درخواست کرده‌اید.";
             case ExamError.CannotAttempt e -> e.detail();
             case ExamError.AttemptExpired e ->
-                    "تلاش دانش‌آموز " + e.studentId() + " برای آزمون " + e.examId() + " منقضی شده است.";
+                    "مهلت پاسخ‌گویی دانش‌آموز " + e.studentId() + " در آزمون " + e.examId() + " تمام شده است.";
             case ExamError.InvalidExamToken e -> e.detail();
             case ExamError.ExamNotEnded e -> "آزمون " + e.examId() + " هنوز به پایان نرسیده است.";
-            case ExamError.NoAttempt e -> "دانش‌آموز " + e.studentId() + " برای آزمون " + e.examId() + " تلاشی ثبت نکرده است.";
+            case ExamError.NoAttempt e -> "برای دانش‌آموز " + e.studentId() + " شرکت در آزمون " + e.examId() + " ثبت نشده است.";
             case ExamError.InvalidSubmission e -> e.detail();
         };
     }

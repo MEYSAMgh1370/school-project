@@ -3,8 +3,8 @@
 // ISO میلادی می‌رود (date-input.js). API: GET/POST/DELETE /api/admin/schools/{id}/calendar (CALENDAR_MANAGE).
 document.addEventListener('alpine:init', () => {
     const MESSAGES = {
-        entitled: 'این مدرسه ماژول مورد نیاز را فعال ندارد. برای فعال‌سازی با پشتیبانی تماس بگیرید.',
-        denied: 'نقش انتخاب‌شده‌ی شما اجازه‌ی مدیریت تقویم مدرسه را ندارد.'
+        entitled: 'تقویم مدرسه برای این مدرسه فعال نیست. برای فعال‌سازی با پشتیبانی تماس بگیرید.',
+        denied: 'با نقش فعلی نمی‌توانید تقویم مدرسه را مدیریت کنید.'
     };
     const BASE = (schoolId) => `/api/admin/schools/${schoolId}/calendar`;
 
@@ -178,7 +178,7 @@ document.addEventListener('alpine:init', () => {
             form.error = '';
             const iso = DateInput.parse(form.date);
             if (iso === null) {
-                form.dateError = 'تاریخ را به شکل سال/ماه/روز بنویسید، مثل ' + this.exampleDate() + '.';
+                form.dateError = 'تاریخ را به شکل سال/ماه/روز وارد کنید، مانند ' + this.exampleDate() + '.';
             }
             const title = form.title.trim();
             if (!title) {
@@ -187,7 +187,7 @@ document.addEventListener('alpine:init', () => {
                 form.titleError = 'عنوان نباید بیشتر از ۱۲۸ نویسه باشد.';
             }
             if (form.dateError || form.titleError) {
-                form.error = 'فرم را کامل و درست پر کنید.';
+                form.error = 'موارد مشخص‌شده را اصلاح کنید.';
                 return null;
             }
             return { day: iso, kind: 'CLOSED', title };

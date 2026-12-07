@@ -170,7 +170,7 @@ public class TenantResolverFilter extends OncePerRequestFilter {
                 if (headerValue == null || headerValue.isBlank()) {
                     response.sendError(
                             HttpServletResponse.SC_BAD_REQUEST,
-                            "هدر " + TENANT_HEADER + " الزامی است."
+                            "شناسهٔ مدرسه را در هدر " + TENANT_HEADER + " ارسال کنید."
                     );
                     return;
                 }
@@ -179,7 +179,7 @@ public class TenantResolverFilter extends OncePerRequestFilter {
                 } catch (NumberFormatException e) {
                     response.sendError(
                             HttpServletResponse.SC_BAD_REQUEST,
-                            "مقدار هدر " + TENANT_HEADER + " باید عددی باشد."
+                            "شناسهٔ مدرسه در هدر " + TENANT_HEADER + " باید عددی باشد."
                     );
                     return;
                 }

@@ -19,7 +19,7 @@
                 <div>
                     @template.layout.page-header(
                         title = "غیبت‌های من",
-                        subtitle = "غیبت و تأخیرِ شما یا فرزندانتان در بازه‌ی انتخابی؛ والد می‌تواند برای هر غیبت عذر بفرستد.")
+                        subtitle = "غیبت و تأخیر خود یا فرزندانتان را در بازهٔ انتخابی ببینید. والدین می‌توانند دلیل غیبت فرزندشان را برای مدرسه بفرستند.")
                 </div>
             </div>
             <div class="level-right" x-cloak x-show="schoolId">
@@ -29,7 +29,7 @@
         </div>
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای دیدنِ غیبت‌ها، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای دیدنِ غیبت‌ها، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                 <div x-show="!blocked">
@@ -50,7 +50,7 @@
                                 <p class="help is-danger" role="alert" id="myAttToError" x-show="toError"><span class="app-notice">@template.layout.icon(name = "alert", size = 16)<span x-text="toError"></span></span></p>
                             </div>
                         </div>
-                        <p class="help">بازه حداکثر ۳۶۶ روز است؛ ارقام فارسی هم پذیرفته می‌شود.</p>
+                        <p class="help">حداکثر بازهٔ گزارش ۳۶۶ روز است. رقم‌های فارسی هم پذیرفته می‌شوند.</p>
                     </div>
 
                     <p x-show="loading && !loaded">در حال بارگذاری...</p>
@@ -58,7 +58,7 @@
                     @template.layout.empty-state(
                         show = "loaded && !loading && !hasAnyDay()",
                         art = "calendar",
-                        message = @`در این بازه غیبت یا تأخیری ثبت نشده است. بازه را بزرگ‌تر کنید؛ غیبت و تأخیر را معلم‌ها در حضور و غیابِ روزانه ثبت می‌کنند.`)
+                        message = @`در این بازه غیبت یا تأخیری ثبت نشده است. اگر می‌خواهید روزهای دیگری را بررسی کنید، بازه را تغییر دهید و «نمایش» را بزنید.`)
 
                     <div id="myAttendanceList" x-show="loaded && hasAnyDay()">
                         <template x-for="student in students" :key="student.studentId">
@@ -77,7 +77,7 @@
                                         <tr>
                                             <th scope="col">روز</th>
                                             <th scope="col">وضعیت</th>
-                                            <th scope="col">عذر</th>
+                                            <th scope="col">دلیل غیبت</th>
                                             <th scope="col"><span class="is-sr-only">عملیات</span></th>
                                         </tr>
                                         </thead>
@@ -99,7 +99,7 @@
                                                         </span>
                                                     </template>
                                                     <template x-if="day.excuse === null">
-                                                        <span class="has-text-grey" aria-label="بدون عذر">—</span>
+                                                        <span class="has-text-grey" aria-label="بدون دلیل ثبت‌شده">—</span>
                                                     </template>
                                                 </td>
                                                 <td>
@@ -126,7 +126,7 @@
                     <template x-if="excuse">
                         <form class="modal-card" @submit.prevent="submitExcuse" novalidate>
                             <header class="modal-card-head">
-                                <p class="modal-card-title" id="myAttExcuseTitle">عذر غیبت</p>
+                                <p class="modal-card-title" id="myAttExcuseTitle">دلیل غیبت</p>
                                 <button class="delete" type="button" aria-label="بستن" @click="closeExcuse"></button>
                             </header>
                             <section class="modal-card-body">
@@ -139,7 +139,7 @@
                                 </p>
 
                                 <div class="field">
-                                    <label class="label" for="myAttNote">دلیلِ غیبت</label>
+                                    <label class="label" for="myAttNote">دلیل غیبت</label>
                                     <div class="control">
                                         <textarea class="textarea" id="myAttNote" rows="4" x-model="excuse.note"
                                                   :class="{ 'is-danger': excuse.noteError }"></textarea>
@@ -152,7 +152,7 @@
                             </section>
                             <footer class="modal-card-foot">
                                 <button class="button is-link" type="submit" id="myAttExcuseSubmit"
-                                        :class="{ 'is-loading': saving }">ارسال عذر</button>
+                                        :class="{ 'is-loading': saving }">ارسال دلیل غیبت</button>
                                 <button class="button" type="button" @click="closeExcuse">انصراف</button>
                             </footer>
                         </form>

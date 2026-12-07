@@ -89,7 +89,7 @@ public class AcademicYearController {
             @PathVariable Long schoolId, @RequestBody SetAutoPromotionRequest request) {
         TenantContext.requireMatches(schoolId);
         if (request == null || request.enabled() == null) {
-            throw new SchoolException(new SchoolError.InvalidSetting("مقدار روشن/خاموش الزامی است."));
+            throw new SchoolException(new SchoolError.InvalidSetting("مشخص کنید ارتقای خودکار دانش‌آموزان فعال باشد یا غیرفعال."));
         }
         schoolFacade.setAutoPromotion(new SchoolId(schoolId), request.enabled());
         return settingsFor(schoolId);

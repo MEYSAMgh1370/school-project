@@ -8,9 +8,9 @@ window.FinanceAuditLogic = (function () {
         PAYMENT_RECORDED: 'ثبت پرداخت',
         INVOICE_DISCOUNTED: 'ثبت تخفیف',
         DISCOUNT_EARNED: 'تخفیف مشروط قطعی شد',
-        DISCOUNT_LAPSED: 'تخفیف مشروط ساقط شد',
+        DISCOUNT_LAPSED: 'تخفیف مشروط لغو شد',
         INSTALLMENTS_CHANGED: 'تغییر اقساط',
-        INSTALLMENTS_SETTING_CHANGED: 'تغییر تنظیم اقساط',
+        INSTALLMENTS_SETTING_CHANGED: 'تغییر تنظیمات اقساط',
         EXPENSE_RECORDED: 'ثبت هزینه',
         EXPENSE_APPROVED: 'تأیید هزینه',
         EXPENSE_PAID: 'پرداخت هزینه',
@@ -37,7 +37,7 @@ window.FinanceAuditLogic = (function () {
         GENERATED: 'تعریف اقساط',
         EDITED: 'ویرایش دستی',
         DISCOUNT_RESPLIT: 'تقسیم دوباره پس از تخفیف',
-        DISCOUNT_LAPSE_RESPLIT: 'تقسیم دوباره پس از ساقط‌شدن تخفیف'
+        DISCOUNT_LAPSE_RESPLIT: 'تقسیم دوباره پس از لغو تخفیف'
     };
 
     // محرکِ گذار در DiscountEarned/Lapsed (FinanceFacadeImpl)
@@ -52,7 +52,7 @@ window.FinanceAuditLogic = (function () {
         APPLIED: 'دائمی',
         PENDING: 'مشروط',
         EARNED: 'قطعی‌شده',
-        LAPSED: 'ساقط‌شده'
+        LAPSED: 'لغوشده'
     };
 
     const UNDATED = 'بدون سررسید';
@@ -125,7 +125,7 @@ window.FinanceAuditLogic = (function () {
             }
             case 'DISCOUNT_EARNED':
             case 'DISCOUNT_LAPSED': {
-                const verb = item.action === 'DISCOUNT_EARNED' ? 'قطعی شد' : 'ساقط شد';
+                const verb = item.action === 'DISCOUNT_EARNED' ? 'قطعی شد' : 'لغو شد';
                 let text = 'تخفیف' + (isPresent(item.amount) ? ' ' + fmt.amount(item.amount) : '') + ' ' + verb;
                 if (isPresent(d.trigger)) {
                     text += ' (' + triggerLabel(d.trigger) + ')';
@@ -193,7 +193,7 @@ window.FinanceAuditLogic = (function () {
             case 'DISCOUNT_LAPSED':
                 add('شناسه‌ی تخفیف', isPresent(d.discountId) ? fmt.number(d.discountId) : null);
                 add('مهلت تسویه', isPresent(d.deadline) ? fmt.date(d.deadline) : null);
-                add('محرک', isPresent(d.trigger) ? triggerLabel(d.trigger) : null);
+                add('علت تغییر', isPresent(d.trigger) ? triggerLabel(d.trigger) : null);
                 break;
             case 'INSTALLMENTS_SETTING_CHANGED':
                 add('پیش از تغییر', isPresent(d.from) ? onOff(d.from) : null);
@@ -245,7 +245,7 @@ window.FinanceAuditLogic = (function () {
         if (invoiceText !== '') {
             value.invoiceId = positiveId(invoiceText, helpers.toAscii);
             if (value.invoiceId === '') {
-                errors.invoiceId = 'شماره‌ی فاکتور را فقط با رقم و بزرگ‌تر از صفر بنویسید.';
+                errors.invoiceId = 'شمارهٔ فاکتور را با رقم وارد کنید. شماره باید بزرگ‌تر از صفر باشد.';
             }
         }
         const dateError = 'تاریخ را به شکل سال/ماه/روز بنویسید، مثل ' + helpers.example + '.';

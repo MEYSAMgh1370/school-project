@@ -100,7 +100,7 @@ class QuestionBoxQuestionsFlowIntegrationTest extends QuestionBoxTestSupport {
     @Test
     void orphanedQuestionEditableByAnyTeacher() throws Exception {
         Fixture f = fixture();
-        long id = create(f, f.teacher1(), essay("سؤال معلم جداشده"));
+        long id = create(f, f.teacher1(), essay("سؤال معلم جدا شده"));
         iamFacade.setMembershipActive(f.school(), f.teacher1MembershipId(), false);
         send(f.teacher2(), f.school(), put(f.base() + "/questions/" + id), essay("تصاحب"))
                 .andExpect(status().isOk())

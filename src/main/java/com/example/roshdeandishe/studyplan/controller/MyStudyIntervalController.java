@@ -91,7 +91,7 @@ public class MyStudyIntervalController {
     private Long requireStudentId(Long userId, Long schoolId) {
         Long studentId = resolveStudentId(userId, schoolId);
         if (studentId == null) {
-            throw new StudyPlanException(new StudyPlanError.InvalidInterval("شما در این مدرسه دانش‌آموز نیستید."));
+            throw new StudyPlanException(new StudyPlanError.InvalidInterval("برای ثبت مطالعه باید در این مدرسه عضویت فعال با نقش دانش‌آموز داشته باشید."));
         }
         return studentId;
     }

@@ -259,7 +259,7 @@ class ExamQuestionReportFlowIntegrationTest {
         long notInAnyExam = insertQuestion(1L, "EQR-" + tag + " بدون آزمون");
         long inOthersExam = insertQuestion(1L, "EQR-" + tag + " آزمون همکلاسی");
         examWithQuestion(admin, inOthersExam, other.studentId(), -5);
-        long inUnassignedExam = insertQuestion(1L, "EQR-" + tag + " آزمون تخصیص‌نیافته");
+        long inUnassignedExam = insertQuestion(1L, "EQR-" + tag + " آزمون تخصیص نیافته");
         examWithQuestion(admin, inUnassignedExam, null, -5);
         long inFutureExam = insertQuestion(1L, "EQR-" + tag + " آزمون آینده");
         examWithQuestion(admin, inFutureExam, student.studentId(), 60);

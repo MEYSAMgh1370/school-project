@@ -20,7 +20,7 @@
                 <div>
                     @template.layout.page-header(
                         title = "تعطیلی‌های سراسری",
-                        subtitle = "این روزها در برنامه‌ی سالانه‌ی همه‌ی مدرسه‌ها می‌آیند و روز را در همه‌ی مدرسه‌ها تعطیل می‌کنند")
+                        subtitle = "تعطیلی‌های سراسری برای همهٔ مدرسه‌ها اعمال می‌شوند و در برنامهٔ سالانهٔ آن‌ها نمایش داده می‌شوند.")
                 </div>
             </div>
             <div class="level-right">
@@ -64,7 +64,7 @@
         @template.layout.empty-state(
             show = "loaded && !loading && year && items.length === 0",
             art = "calendar",
-            message = @`برای این سال هنوز تعطیلی سراسری‌ای ثبت نشده است. تعطیلی‌های ملی و مذهبی را اینجا با «افزودن تعطیلی» ثبت کنید؛ هر مدرسه آن‌ها را خودکار در برنامه‌ی سالانه‌اش می‌بیند و روز در همه‌ی مدرسه‌ها تعطیل می‌شود.`)
+            message = @`برای این سال تعطیلی سراسری ثبت نشده است. برای ثبت تعطیلی ملی یا مذهبی «افزودن تعطیلی» را بزنید.`)
 
         <div x-show="groups.length > 0" id="platformHolidaysList">
             <template x-for="group in groups" :key="group.key">
@@ -162,7 +162,7 @@
                         (<span x-text="confirm ? dayShort(confirm.day) : ''"></span>) مطمئن هستید؟
                     </p>
                     <p class="has-text-grey is-size-7">
-                        بعد از حذف، این روز از برنامه‌ی سالانه‌ی همه‌ی مدرسه‌ها برداشته می‌شود و دیگر در همه‌ی مدرسه‌ها تعطیل نیست.
+                        این تعطیلی از برنامهٔ سالانهٔ همهٔ مدرسه‌ها حذف می‌شود.
                     </p>
                 </section>
                 <footer class="modal-card-foot">

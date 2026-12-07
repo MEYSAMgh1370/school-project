@@ -18,7 +18,7 @@
                 <div>
                     @template.layout.page-header(
                         title = "گزارش حضور و غیاب",
-                        subtitle = "غایبینِ یک روز، یا غیبت و تأخیرِ دانش‌آموزان در یک بازه.")
+                        subtitle = "غایبان هر روز و گزارش غیبت و تأخیر دانش‌آموزان، کلاس‌ها و معلمان.")
                 </div>
             </div>
             <div class="level-right" x-cloak x-show="schoolId">
@@ -28,7 +28,7 @@
         </div>
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای دیدنِ گزارش، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای دیدنِ گزارش، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                 <div x-show="!blocked">
@@ -36,7 +36,7 @@
                         <ul role="tablist">
                             <li :class="{ 'is-active': tab === 'day' }" role="presentation">
                                 <a href="#" role="tab" id="attTabDay" :aria-selected="tab === 'day'"
-                                   @click.prevent="showTab('day')">غایبین روز</a>
+                                   @click.prevent="showTab('day')">غایبان روز</a>
                             </li>
                             <li :class="{ 'is-active': tab === 'range' }" role="presentation">
                                 <a href="#" role="tab" id="attTabRange" :aria-selected="tab === 'range'"
@@ -48,11 +48,11 @@
                             </li>
                             <li :class="{ 'is-active': tab === 'teachers' }" role="presentation">
                                 <a href="#" role="tab" id="attTabTeachers" :aria-selected="tab === 'teachers'"
-                                   @click.prevent="showTab('teachers')">معلم‌ها</a>
+                                   @click.prevent="showTab('teachers')">معلمان</a>
                             </li>
                             <li :class="{ 'is-active': tab === 'excuses' }" role="presentation">
                                 <a href="#" role="tab" id="attTabExcuses" :aria-selected="tab === 'excuses'"
-                                   @click.prevent="showTab('excuses')">عذرخواهی‌ها</a>
+                                   @click.prevent="showTab('excuses')">درخواست‌های موجه‌کردن غیبت</a>
                             </li>
                         </ul>
                     </div>
@@ -80,14 +80,12 @@
 
                         <%-- رقمِ مدیر: فقط روی کلاس‌هایی که حضور و غیابشان گرفته شده؛ کلاسِ ثبت‌نشده هرگز حاضر شمرده نمی‌شود --%>
                         <div class="box" id="attSummaryBox" x-show="summaryClosed() || summaryEmpty() || summaryFigure()">
-                            <h2 class="title is-5 mb-2">رقمِ روز</h2>
+                            <h2 class="title is-5 mb-2">خلاصهٔ حضور و غیاب روز</h2>
                             <p id="attSummaryClosed" x-show="summaryClosed()">
-                                این روز، روز درسیِ مدرسه نیست (آخرِ هفته یا تعطیلیِ ثبت‌شده در
-                                <a href="/calendar">تقویم مدرسه</a>)؛ رقمی ندارد.
+                                این روز طبق <a href="/calendar">تقویم مدرسه</a> تعطیل است و گزارشی ندارد.
                             </p>
                             <p id="attSummaryEmpty" x-show="summaryEmpty()">
-                                هنوز حضور و غیابی ثبت نشده است. بعد از اینکه معلم‌ها از صفحه‌ی
-                                <a href="/attendance">حضور و غیاب</a> کلاس‌هایشان را ثبت کنند، رقم اینجا می‌آید.
+                                هنوز حضور و غیابی ثبت نشده است. گزارش پس از ثبت در صفحهٔ <a href="/attendance">حضور و غیاب</a> نمایش داده می‌شود.
                             </p>
                             <div id="attSummaryFigure" x-show="summaryFigure()">
                                 <p class="mb-2">
@@ -99,14 +97,14 @@
                                           :value="summary && summary.presentPercent !== null ? summary.presentPercent : 0"></progress>
                                 <p class="is-size-7 has-text-grey mb-0">
                                     <span x-show="summary && summary.excusedAbsent > 0">
-                                        از غایب‌ها <span x-text="Calendar.digits(summary ? summary.excusedAbsent : 0)"></span> نفر موجه‌اند.
+                                        غیبت <span x-text="Calendar.digits(summary ? summary.excusedAbsent : 0)"></span> نفر موجه است.
                                     </span>
                                     <span x-text="Calendar.digits(summary ? summary.classesTaken : 0)"></span>
                                     کلاس از
                                     <span x-text="Calendar.digits(summary ? summary.classesTotal : 0)"></span>
-                                    کلاس ثبت شده؛
-                                    <span id="attClassesWithoutRoll"><span x-text="Calendar.digits(classesWithoutRoll())"></span> کلاس بدون ثبت</span>
-                                    در درصد نیامده است.
+                                    کلاس ثبت شده است.
+                                    <span id="attClassesWithoutRoll"><span x-text="Calendar.digits(classesWithoutRoll())"></span> کلاس بدون حضور و غیاب</span>
+                                    در محاسبهٔ درصد حضور لحاظ نشده‌اند.
                                 </p>
                             </div>
                         </div>
@@ -114,7 +112,7 @@
                         @template.layout.empty-state(
                             show = "dayLoaded && summary && summary.schoolDay && cards.length === 0",
                             art = "people",
-                            message = @`برای سال تحصیلی جاری هنوز کلاسی ندارید. از صفحه‌ی <a href="/classes">کلاس‌ها</a> کلاس بسازید.`)
+                            message = @`برای سال تحصیلی جاری هنوز کلاسی ندارید. در صفحهٔ <a href="/classes">کلاس‌ها</a> کلاس ایجاد کنید.`)
 
                         <div class="columns is-multiline is-variable is-3" id="attCards" x-show="summary && summary.schoolDay">
                             <template x-for="card in cards" :key="card.classId">
@@ -131,7 +129,7 @@
                                             · تأخیر: <span x-text="Calendar.digits(card.late)"></span>
                                             · از <span x-text="Calendar.digits(card.expected)"></span> دانش‌آموز
                                         </p>
-                                        <p class="mb-0" x-show="!card.taken">حضور و غیابِ این کلاس در این روز هنوز ثبت نشده است.</p>
+                                        <p class="mb-0" x-show="!card.taken">حضور و غیاب این کلاس در این روز هنوز ثبت نشده است.</p>
                                         <p class="mb-0" x-show="card.taken && card.students.length === 0">همه حاضر بودند.</p>
                                         <ul>
                                             <template x-for="student in card.students" :key="student.studentId">
@@ -171,7 +169,7 @@
                                     <label class="label" for="attClassFilter">کلاس</label>
                                     <div class="select">
                                         <select id="attClassFilter" x-model="classFilter">
-                                            <option value="">همه‌ی کلاس‌ها</option>
+                                            <option value="">همهٔ کلاس‌ها</option>
                                             <template x-for="item in classes" :key="item.classId">
                                                 <option :value="String(item.classId)" :selected="String(item.classId) === String(classFilter)" x-text="classLabel(item)"></option>
                                             </template>
@@ -184,7 +182,7 @@
                                            x-model="name" @keydown.enter.prevent="run()">
                                 </div>
                             </div>
-                            <p class="help">بازه حداکثر ۳۶۶ روز است. <span x-show="tab === 'range'">بخشی از نام کافی است.</span></p>
+                            <p class="help">حداکثر بازهٔ گزارش ۳۶۶ روز است. <span x-show="tab === 'range'">بخشی از نام کافی است.</span></p>
                     </div>
 
                     <%-- ------------------------------------------------ گزارش بازه‌ای --%>
@@ -195,7 +193,7 @@
                         @template.layout.empty-state(
                             show = "rangeLoaded && !rangeLoading && rows.length === 0",
                             art = "list",
-                            message = @`در این بازه حضور و غیابی ثبت نشده است. بازه را بزرگ‌تر کنید یا فیلتر کلاس و نام را بردارید؛ حضور و غیاب را معلم‌ها از صفحه‌ی <a href="/attendance">حضور و غیاب</a> ثبت می‌کنند.`)
+                            message = @`در این بازه حضور و غیابی ثبت نشده است. بازهٔ دیگری انتخاب کنید یا فیلتر کلاس و نام را بردارید. حضور و غیاب در صفحهٔ <a href="/attendance">حضور و غیاب</a> ثبت می‌شود.`)
 
                         <div x-show="rows.length > 0">
                             <p class="is-size-7 has-text-grey mb-2" id="attRangeLabel">
@@ -221,7 +219,7 @@
                                             <td>
                                                 <span x-text="row.studentName"></span><br>
                                                 <a class="is-size-7" :href="sheetHref(row)" target="_blank" rel="noopener"
-                                                   :aria-label="'برگه‌ی حضور ' + row.studentName">برگه‌ی حضور</a>
+                                                   :aria-label="'برگهٔ حضور و غیاب ' + row.studentName">برگهٔ حضور و غیاب</a>
                                             </td>
                                             <td class="app-att-pct">
                                                 <strong x-text="pct(row.presentPercent)"></strong>
@@ -261,14 +259,14 @@
                         @template.layout.empty-state(
                             show = "classReportLoaded && !classReportLoading && classRows.length === 0",
                             art = "list",
-                            message = @`در این بازه حضور و غیابی ثبت نشده است. بازه را بزرگ‌تر کنید یا فیلتر کلاس را بردارید؛ حضور و غیاب را معلم‌ها از صفحه‌ی <a href="/attendance">حضور و غیاب</a> ثبت می‌کنند.`)
+                            message = @`در این بازه حضور و غیابی ثبت نشده است. بازهٔ دیگری انتخاب کنید یا فیلتر کلاس را بردارید. حضور و غیاب در صفحهٔ <a href="/attendance">حضور و غیاب</a> ثبت می‌شود.`)
 
                         <div x-show="classRows.length > 0" id="attClassList">
                             <p class="is-size-7 has-text-grey mb-2">
                                 از <span x-text="classReportLabel()"></span> ·
                                 <span x-text="Calendar.digits(classRows.length)"></span> کلاس
                             </p>
-                            <p class="is-size-7 has-text-grey mb-3">کلاس‌هایی که در این بازه حضور و غیابشان ثبت نشده در فهرست نیستند.</p>
+                            <p class="is-size-7 has-text-grey mb-3">فقط کلاس‌هایی در فهرست‌اند که در این بازه برایشان حضور و غیاب ثبت شده است.</p>
                             <ul class="app-att-list">
                                 <template x-for="item in classRows" :key="item.classId">
                                     <li class="app-att-report-row">
@@ -280,7 +278,7 @@
                                                   :value="bar(item.presentPercent)"
                                                   :aria-label="'درصد حضور کلاس ' + item.className"></progress>
                                         <p class="is-size-7 has-text-grey mb-0">
-                                            <span x-text="Calendar.digits(item.daysTaken)"></span> روز ثبت شده
+                                            <span x-text="Calendar.digits(item.daysTaken)"></span> روز با حضور و غیاب ثبت‌شده
                                             · غایب: <span x-text="Calendar.digits(item.absentDays)"></span>
                                             · تأخیر: <span x-text="Calendar.digits(item.lateDays)"></span>
                                             · حاضر: <span x-text="Calendar.digits(item.presentDays)"></span>
@@ -303,14 +301,14 @@
                         @template.layout.empty-state(
                             show = "teacherLoaded && !teacherLoading && teacherRows.length === 0",
                             art = "list",
-                            message = @`در این بازه حضور و غیابی ثبت نشده است. بازه را بزرگ‌تر کنید؛ حضور و غیاب را معلم‌ها از صفحه‌ی <a href="/attendance">حضور و غیاب</a> ثبت می‌کنند.`)
+                            message = @`در این بازه حضور و غیابی ثبت نشده است. بازهٔ دیگری انتخاب کنید. حضور و غیاب در صفحهٔ <a href="/attendance">حضور و غیاب</a> ثبت می‌شود.`)
 
                         <div x-show="teacherRows.length > 0" id="attTeacherList">
                             <p class="is-size-7 has-text-grey mb-2">
                                 از <span x-text="teacherRangeLabel()"></span> ·
                                 <span x-text="Calendar.digits(teacherRows.length)"></span> معلم
                             </p>
-                            <p class="is-size-7 has-text-grey mb-3" id="attTeacherNote">اگر یک کلاس چند معلم داشته باشد، در فهرست هر کدام جداگانه می‌آید؛ جمع ردیف‌ها با جمع مدرسه برابر نیست.</p>
+                            <p class="is-size-7 has-text-grey mb-3" id="attTeacherNote">کلاس مشترک در گزارش هر معلم تکرار می‌شود. بنابراین مجموع ردیف‌ها ممکن است از آمار مدرسه بیشتر باشد.</p>
                             <ul class="app-att-list">
                                 <template x-for="item in teacherRows" :key="item.teacherUserId">
                                     <li class="app-att-report-row">
@@ -323,7 +321,7 @@
                                                   :aria-label="'درصد حضور ' + teacherLabel(item)"></progress>
                                         <p class="is-size-7 has-text-grey mb-0">
                                             <span x-text="Calendar.digits(item.classCount)"></span> کلاس
-                                            · <span x-text="Calendar.digits(item.daysTaken)"></span> روز ثبت شده
+                                            · <span x-text="Calendar.digits(item.daysTaken)"></span> روز با حضور و غیاب ثبت‌شده
                                             · غایب: <span x-text="Calendar.digits(item.absentDays)"></span>
                                             · تأخیر: <span x-text="Calendar.digits(item.lateDays)"></span>
                                         </p>
@@ -365,9 +363,9 @@
                                     <label class="label" for="attExcStatus">وضعیت</label>
                                     <div class="select">
                                         <select id="attExcStatus" x-model="excStatus" @change="loadExcuses()">
-                                            <option value="PENDING">در انتظار</option>
-                                            <option value="APPROVED">تأیید شده</option>
-                                            <option value="REJECTED">رد شده</option>
+                                            <option value="PENDING">در انتظار بررسی</option>
+                                            <option value="APPROVED">تأییدشده</option>
+                                            <option value="REJECTED">ردشده</option>
                                         </select>
                                     </div>
                                 </div>
@@ -386,7 +384,7 @@
                                     <p class="help is-danger" role="alert" id="attExcToError" x-show="excToError"><span class="app-notice">@template.layout.icon(name = "alert", size = 16)<span x-text="excToError"></span></span></p>
                                 </div>
                             </div>
-                            <p class="help">تاریخ‌ها اختیاری‌اند و روزِ غیبت را فیلتر می‌کنند؛ ارقام فارسی هم پذیرفته می‌شود.</p>
+                            <p class="help">واردکردن تاریخ اختیاری است. بازه بر اساس تاریخ غیبت اعمال می‌شود. رقم‌های فارسی هم پذیرفته می‌شوند.</p>
                         </div>
 
                         <p x-show="excusesLoading && !excusesLoaded">در حال بارگذاری...</p>
@@ -394,18 +392,18 @@
                         @template.layout.empty-state(
                             show = "excusesLoaded && !excusesLoading && excuses.length === 0",
                             art = "list",
-                            message = @`<span id="attExcEmpty" x-text="excusesEmptyText()"></span> عذرها را والدین از صفحه‌ی «غیبت‌های من» می‌فرستند.`)
+                            message = @`<span id="attExcEmpty" x-text="excusesEmptyText()"></span> والدین دلیل غیبت را از صفحهٔ «غیبت‌های من» می‌فرستند.`)
 
                         <div x-show="excuses.length > 0">
                             <div class="table-container">
                                 <table class="table is-fullwidth is-striped" id="attExcTable">
-                                    <caption class="is-sr-only">عذرخواهی‌های غیبت</caption>
+                                    <caption class="is-sr-only">درخواست‌های موجه‌کردن غیبت</caption>
                                     <thead>
                                     <tr>
                                         <th scope="col">دانش‌آموز</th>
                                         <th scope="col">کلاس</th>
-                                        <th scope="col">روزِ غیبت</th>
-                                        <th scope="col">یادداشت</th>
+                                        <th scope="col">تاریخ غیبت</th>
+                                        <th scope="col">دلیل غیبت</th>
                                         <th scope="col">وضعیت</th>
                                         <th scope="col"><span class="is-sr-only">عملیات</span></th>
                                     </tr>
@@ -423,11 +421,11 @@
                                                     <div class="buttons">
                                                         <button class="button is-light" type="button"
                                                                 :class="{ 'is-loading': isDeciding(row, 'APPROVED') }"
-                                                                :aria-label="'تأیید عذر ' + row.studentName"
+                                                                :aria-label="'تأیید دلیل غیبت ' + row.studentName"
                                                                 @click="decide(row, 'APPROVED')">تأیید</button>
                                                         <button class="button is-light" type="button"
                                                                 :class="{ 'is-loading': isDeciding(row, 'REJECTED') }"
-                                                                :aria-label="'رد عذر ' + row.studentName"
+                                                                :aria-label="'رد دلیل غیبت ' + row.studentName"
                                                                 @click="decide(row, 'REJECTED')">رد</button>
                                                     </div>
                                                 </template>
@@ -437,7 +435,7 @@
                                     </tbody>
                                 </table>
                             </div>
-                            <nav class="pagination is-centered" role="navigation" aria-label="صفحه‌بندی عذرها" x-show="excPaginated()" id="attExcPagination">
+                            <nav class="pagination is-centered" role="navigation" aria-label="صفحه‌بندی درخواست‌های موجه‌کردن غیبت" x-show="excPaginated()" id="attExcPagination">
                                 <button class="pagination-previous" type="button" :disabled="excPage <= 1" @click="previousExcPage">قبلی</button>
                                 <button class="pagination-next" type="button" :disabled="excPage >= excPageCount()" @click="nextExcPage">بعدی</button>
                                 <ul class="pagination-list">

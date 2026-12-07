@@ -4,8 +4,8 @@
 // نمایش: تاریخِ جلالی و ارقام فارسی؛ منطقِ خالص در attendance-sheet-logic.js.
 document.addEventListener('alpine:init', () => {
     const MESSAGES = {
-        entitled: 'این مدرسه ماژول حضور و غیاب را فعال ندارد. برای فعال‌سازی با پشتیبانی تماس بگیرید.',
-        denied: 'نقش انتخاب‌شده‌ی شما اجازه‌ی دیدنِ گزارش حضور و غیاب را ندارد.'
+        entitled: 'بخش حضور و غیاب برای این مدرسه فعال نیست. برای فعال‌سازی با پشتیبانی تماس بگیرید.',
+        denied: 'با نقش فعلی نمی‌توانید گزارش حضور و غیاب را ببینید.'
     };
     const L = window.AttendanceSheetLogic;
     const FMT = {
@@ -32,14 +32,14 @@ document.addEventListener('alpine:init', () => {
             this.schoolId = Number.isInteger(saved) ? saved : null;
             this.studentId = this.$el.dataset.studentId;
             if (!this.schoolId) {
-                this.error = 'مدرسه‌ای انتخاب نشده است؛ از صفحه‌ی گزارش حضور و غیاب دوباره وارد شوید.';
+                this.error = 'مدرسه‌ای انتخاب نشده است. برگه را دوباره از صفحهٔ «گزارش حضور و غیاب» باز کنید.';
                 return;
             }
             const holder = document.querySelector('[data-school-id="' + this.schoolId + '"]');
             this.schoolName = holder ? holder.dataset.schoolName : '';
             this.range = L.rangeFromSearch(window.location.search);
             if (this.range === null) {
-                this.error = 'بازه‌ی گزارش معتبر نیست؛ از صفحه‌ی گزارش حضور و غیاب، «برگه‌ی حضور» را دوباره بزنید.';
+                this.error = 'بازهٔ گزارش معتبر نیست. در صفحهٔ «گزارش حضور و غیاب» بازه را اصلاح کنید و «برگهٔ حضور و غیاب» را بزنید.';
                 return;
             }
             await this.load();

@@ -11,7 +11,7 @@
             title = "هزینه‌های مدرسه")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مدیریت هزینه‌ها، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مدیریت هزینه‌ها، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                 <template x-if="!blocked">
@@ -42,10 +42,10 @@
                                     </table>
                                     </div>
                                     <form @submit.prevent="createCategory">
-                                        <label class="label" for="expenseCategoryName">نام دسته‌ی تازه</label>
+                                        <label class="label" for="expenseCategoryName">نام دستهٔ جدید</label>
                                         <div class="field has-addons">
                                             <div class="control is-expanded">
-                                                <input class="input" id="expenseCategoryName" type="text" placeholder="نام دسته‌ی تازه"
+                                                <input class="input" id="expenseCategoryName" type="text" placeholder="نام دستهٔ جدید"
                                                        x-model="categoryForm.name" required>
                                             </div>
                                             <div class="control">
@@ -79,10 +79,10 @@
                                     </table>
                                     </div>
                                     <form @submit.prevent="createVendor">
-                                        <label class="label" for="expenseVendorName">نام طرف حساب تازه</label>
+                                        <label class="label" for="expenseVendorName">نام طرف‌حساب جدید</label>
                                         <div class="field has-addons">
                                             <div class="control is-expanded">
-                                                <input class="input" id="expenseVendorName" type="text" placeholder="نام طرف حساب تازه"
+                                                <input class="input" id="expenseVendorName" type="text" placeholder="نام طرف‌حساب جدید"
                                                        x-model="vendorForm.name" required>
                                             </div>
                                             <div class="control">
@@ -96,7 +96,7 @@
                         </div>
 
                         <div class="box">
-                            <h2 class="title is-6">ثبت هزینه‌ی تازه</h2>
+                            <h2 class="title is-6">ثبت هزینهٔ جدید</h2>
                             <form @submit.prevent="createExpense">
                                 <div class="field is-grouped is-grouped-multiline">
                                     <div class="control">
@@ -114,7 +114,7 @@
                                         <label class="label" for="expenseCategory">دسته</label>
                                         <div class="select">
                                             <select id="expenseCategory" x-model="expenseForm.categoryId" required>
-                                                <option value="">— انتخاب کنید —</option>
+                                                <option value="">یک دسته انتخاب کنید</option>
                                                 <template x-for="category in categories.filter(c => c.active)" :key="category.id">
                                                     <option :value="category.id" x-text="category.name"></option>
                                                 </template>
@@ -122,7 +122,7 @@
                                         </div>
                                     </div>
                                     <div class="control">
-                                        <label class="label" for="expenseVendor">طرف حساب (اختیاری)</label>
+                                        <label class="label" for="expenseVendor">طرف‌حساب (اختیاری)</label>
                                         <div class="select">
                                             <select id="expenseVendor" x-model="expenseForm.vendorId">
                                                 <option value="">—</option>
@@ -195,7 +195,7 @@
                                     <label class="label is-sr-only" for="expenseSearch">جست‌وجو در هزینه‌ها</label>
                                     <div class="control">
                                         <input class="input" id="expenseSearch" type="search" x-model="filterText"
-                                               placeholder="جست‌وجوی دسته یا طرف حساب">
+                                               placeholder="جست‌وجوی دسته یا طرف‌حساب">
                                     </div>
                                 </div>
                                 <div class="app-list" role="list">
@@ -247,7 +247,7 @@
                                             <td dir="ltr" x-text="Calendar.digits(Math.round(attachment.sizeBytes / 1024)) + ' کیلوبایت'"></td>
                                             <td>
                                                 <div class="buttons are-small">
-                                                    <button class="button" @click="downloadAttachment(expense, attachment)">دانلود</button>
+                                                    <button class="button" @click="downloadAttachment(expense, attachment)">دریافت فایل</button>
                                                     <button class="button is-danger is-light"
                                                             @click="askDeleteAttachment(expense, attachment)">حذف</button>
                                                 </div>
@@ -259,14 +259,14 @@
                                 </div>
                                 <p x-show="!attachmentsLoading && attachments.length === 0">هنوز پیوستی ثبت نشده است.</p>
                                 <div class="field" x-show="expense.status !== 'CANCELLED'">
-                                    <label class="label" :for="'expenseAttachment-' + expense.id">افزودن پیوست (رسید/فاکتور - حداکثر ۵ مگابایت)</label>
+                                    <label class="label" :for="'expenseAttachment-' + expense.id">افزودن رسید یا فاکتور (حداکثر ۵ مگابایت)</label>
                                     <input class="input" :id="'expenseAttachment-' + expense.id" type="file" @change="uploadAttachment(expense, $event)">
                                 </div>
                             </div>
                         </template>
 
                         <div class="box">
-                            <h2 class="title is-6">گزارش هزینه‌ها (بازه‌ی جلالی)</h2>
+                            <h2 class="title is-6">گزارش هزینه‌ها بر اساس تقویم شمسی</h2>
                             <div class="field is-grouped is-grouped-multiline">
                                 <div class="control">
                                     <label class="label" for="expenseSummaryYear">سال</label>
@@ -293,7 +293,7 @@
                                     <div class="select">
                                         <select id="expenseSummaryGroupBy" x-model="summaryGroupBy">
                                             <option value="category">دسته</option>
-                                            <option value="vendor">طرف حساب</option>
+                                            <option value="vendor">طرف‌حساب</option>
                                             <option value="paymentMethod">روش پرداخت</option>
                                         </select>
                                     </div>
@@ -324,7 +324,7 @@
 
                             <div class="notification is-info" x-show="financeSummaryResult" x-cloak>
                                 درآمد بازه: <strong x-text="Money.formatAmount(financeSummaryResult ? financeSummaryResult.income : null)"></strong> -
-                                هزینه‌ی بازه: <strong x-text="Money.formatAmount(financeSummaryResult ? financeSummaryResult.expense : null)"></strong>
+                                هزینهٔ بازه: <strong x-text="Money.formatAmount(financeSummaryResult ? financeSummaryResult.expense : null)"></strong>
                             </div>
                         </div>
                     </div>

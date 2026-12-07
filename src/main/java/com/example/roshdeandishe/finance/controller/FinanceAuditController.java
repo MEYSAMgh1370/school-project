@@ -61,7 +61,7 @@ public class FinanceAuditController {
             return LocalDate.parse(value.trim());
         } catch (DateTimeParseException e) {
             throw new FinanceException(new FinanceError.InvalidAuditFilter(
-                    "پارامتر " + name + " باید تاریخی به شکل yyyy-MM-dd باشد."));
+                    "تاریخ را در پارامتر " + name + " با قالب yyyy-MM-dd ارسال کنید."));
         }
     }
 }

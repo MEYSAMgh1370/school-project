@@ -374,7 +374,7 @@ class ExamFlowIntegrationTest {
     @Test
     void weeklyExamIsGeneratedFromRecentStudyTopics() throws Exception {
         MockHttpSession adminSession = loginAsAdmin();
-        long topicId = createTopic(adminSession, "سرفصل مطالعه‌شده‌ی اخیر");
+        long topicId = createTopic(adminSession, "سرفصل مطالعه شده‌ی اخیر");
         for (int i = 0; i < 3; i++) {
             createQuestion(adminSession, topicId, "سؤال هفتگی " + i);
         }
@@ -442,7 +442,7 @@ class ExamFlowIntegrationTest {
                                 + "\"roleCode\":\"TEACHER\"}"))
                 .andExpect(status().isOk());
 
-        long examId = createExam(teacherSession, "آزمون تألیف‌شده‌ی معلم",
+        long examId = createExam(teacherSession, "آزمون تألیف شده‌ی معلم",
                 LocalDateTime.now().minusMinutes(1), LocalDateTime.now().plusHours(1), 20);
         assertThat(examId).isPositive();
 

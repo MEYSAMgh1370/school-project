@@ -48,7 +48,7 @@ class TeacherDashboardFlowIntegrationTest {
                 .andExpect(content().string(containsString("سلام، معلم داشبورد")))
                 .andExpect(content().string(containsString("معلم در ")))
                 .andExpect(content().string(containsString("کلاس‌های من")))
-                .andExpect(content().string(containsString("هنوز کلاسی به شما واگذار نشده است")));
+                .andExpect(content().string(containsString("هنوز کلاسی برای تدریس ندارید")));
 
         String className = "کلاس معلم " + System.nanoTime();
         String classBody = postAsAdmin(admin, "/api/admin/schools/1/classes",
@@ -62,7 +62,7 @@ class TeacherDashboardFlowIntegrationTest {
                 .andExpect(content().string(containsString(className)))
                 .andExpect(content().string(containsString("1 دانش‌آموز")))
                 .andExpect(content().string(containsString("ثبت حضور و غیاب امروز")))
-                .andExpect(content().string(not(containsString("هنوز کلاسی به شما واگذار نشده است"))));
+                .andExpect(content().string(not(containsString("هنوز کلاسی برای تدریس ندارید"))));
     }
 
     @Test

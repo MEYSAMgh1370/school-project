@@ -72,7 +72,7 @@ test('effective range falls back to the year defaults and the custom tag follows
     assert.ok(YearlyPlanLogic.isCustom(custom));
     assert.ok(!YearlyPlanLogic.isCustom({ ...custom, custom: false }));
     assert.ok(!YearlyPlanLogic.isCustom(null));
-    assert.equal(YearlyPlanLogic.CUSTOM_TAG, 'بازه‌ی سفارشی');
+    assert.equal(YearlyPlanLogic.CUSTOM_TAG, 'بازهٔ سفارشی');
 
     const help = YearlyPlanLogic.rangeHelp(YEAR, custom);
     assert.ok(help.includes('۲۰ مرداد ۱۴۰۵') && help.includes('۳۱ مرداد ۱۴۰۶') && !help.includes('۳۱ خرداد'), help);

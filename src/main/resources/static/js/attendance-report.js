@@ -6,8 +6,8 @@
 // روزها در ورودی جلالی با ارقام فارسی‌اند و روی سیم ISO می‌روند (date-input.js). مجوز: ATTENDANCE_VIEW_ALL.
 document.addEventListener('alpine:init', () => {
     const MESSAGES = {
-        entitled: 'این مدرسه ماژول حضور و غیاب را فعال ندارد. برای فعال‌سازی با پشتیبانی تماس بگیرید.',
-        denied: 'نقش انتخاب‌شده‌ی شما اجازه‌ی دیدنِ گزارش حضور و غیاب را ندارد.'
+        entitled: 'بخش حضور و غیاب برای این مدرسه فعال نیست. برای فعال‌سازی با پشتیبانی تماس بگیرید.',
+        denied: 'با نقش فعلی نمی‌توانید گزارش حضور و غیاب را ببینید.'
     };
     const Report = window.AttendanceReportLogic;
     const BASE = (schoolId) => `/api/admin/schools/${schoolId}/attendance`;
@@ -16,15 +16,15 @@ document.addEventListener('alpine:init', () => {
     const STATUS_LABELS = { ABSENT: 'غایب', LATE: 'تأخیر' };
     const EXCUSE_LABELS = { PENDING: 'در انتظار بررسی', APPROVED: 'تأیید شد', REJECTED: 'رد شد' };
     const EXCUSE_EMPTY = {
-        PENDING: 'عذر در انتظاری وجود ندارد.',
-        APPROVED: 'عذر تأییدشده‌ای در این بازه وجود ندارد.',
-        REJECTED: 'عذرِ ردشده‌ای در این بازه وجود ندارد.'
+        PENDING: 'درخواستی در انتظار بررسی نیست.',
+        APPROVED: 'در این بازه درخواستی تأیید نشده است.',
+        REJECTED: 'در این بازه درخواستی رد نشده است.'
     };
-    const DECIDED = { APPROVED: 'عذر تأیید شد.', REJECTED: 'عذر رد شد.' };
+    const DECIDED = { APPROVED: 'درخواست تأیید شد و غیبت موجه ثبت شد.', REJECTED: 'درخواست موجه‌کردن غیبت رد شد.' };
     // تأیید/ردّ مجوزِ جدا (ATTENDANCE_RECORD_ANY) می‌خواهد؛ 403 آن فقط در ناحیه‌ی پیام می‌آید و صفحه بسته نمی‌شود
     const DECIDE_MESSAGES = {
         entitled: MESSAGES.entitled,
-        denied: 'نقش انتخاب‌شده‌ی شما اجازه‌ی تأیید یا ردِ عذر را ندارد.'
+        denied: 'با نقش فعلی نمی‌توانید درخواست موجه‌کردن غیبت را تأیید یا رد کنید.'
     };
 
     Alpine.data('attendanceReportPage', () => ({
@@ -290,7 +290,7 @@ document.addEventListener('alpine:init', () => {
             const iso = DateInput.parse(this.dayText);
             if (iso === null) {
                 this.dayError = this.dateProblem();
-                this.error = 'روز را درست بنویسید، بعد گزارش را نمایش دهید.';
+                this.error = 'تاریخ را اصلاح کنید و دوباره «نمایش گزارش» را بزنید.';
                 return;
             }
             this.setDay(iso);
@@ -367,7 +367,7 @@ document.addEventListener('alpine:init', () => {
             if (from !== null && to !== null) {
                 const days = DateInput.daysBetweenInclusive(from, to);
                 if (days === 0) {
-                    this.toError = 'تاریخ پایان باید همان روزِ شروع یا بعد از آن باشد.';
+                    this.toError = 'تاریخ پایان نباید پیش از تاریخ شروع باشد.';
                 } else if (days > MAX_REPORT_DAYS) {
                     this.toError = 'بازه نباید بیشتر از ' + Calendar.digits(MAX_REPORT_DAYS) + ' روز باشد.';
                 }
@@ -384,7 +384,7 @@ document.addEventListener('alpine:init', () => {
             }
             const range = this.validateRange();
             if (range === null) {
-                this.error = 'بازه را درست بنویسید، بعد گزارش را نمایش دهید.';
+                this.error = 'بازه را اصلاح کنید و دوباره «نمایش گزارش» را بزنید.';
                 return;
             }
             this.setFrom(range.from);
@@ -464,7 +464,7 @@ document.addEventListener('alpine:init', () => {
             }
             const range = this.validateRange();
             if (range === null) {
-                this.error = 'بازه را درست بنویسید، بعد گزارش را نمایش دهید.';
+                this.error = 'بازه را اصلاح کنید و دوباره «نمایش گزارش» را بزنید.';
                 return;
             }
             this.setFrom(range.from);
@@ -558,7 +558,7 @@ document.addEventListener('alpine:init', () => {
             this.excFromError = from === null ? this.dateProblem() : '';
             this.excToError = to === null ? this.dateProblem() : '';
             if (from && to && DateInput.daysBetweenInclusive(from, to) === 0) {
-                this.excToError = 'تاریخ پایان باید همان روزِ شروع یا بعد از آن باشد.';
+                this.excToError = 'تاریخ پایان نباید پیش از تاریخ شروع باشد.';
             }
             if (this.excFromError || this.excToError) {
                 return null;
@@ -572,7 +572,7 @@ document.addEventListener('alpine:init', () => {
             }
             const range = this.validateExcuseRange();
             if (range === null) {
-                this.error = 'بازه را درست بنویسید، بعد گزارش را نمایش دهید.';
+                this.error = 'بازه را اصلاح کنید و دوباره «نمایش گزارش» را بزنید.';
                 return;
             }
             if (range.from) {

@@ -9,10 +9,10 @@
     <div class="container">
         @template.layout.page-header(
             title = "ارتقای پایه",
-            subtitle = "دانش‌آموزان سال قبل را به سال تحصیلی جاری ارتقا بدهید و آن‌ها را در کلاس‌های جدید بگذارید. هیچ اطلاعاتی حذف نمی‌شود و هر اجرا قابل برگرداندن است.")
+            subtitle = "نتیجهٔ ارتقای دانش‌آموزان سال‌های قبل را ثبت کنید و کلاس مقصدشان را در سال تحصیلی جاری تعیین کنید.")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای ارتقای دانش‌آموزان، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای ارتقای دانش‌آموزان، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                 <p x-show="loading">در حال بارگذاری...</p>
@@ -21,35 +21,35 @@
                     <div>
                         <%-- بدونِ سالِ جاری ارتقا معنا ندارد (هیچ سالی حدس زده نمی‌شود) --%>
                         <div class="notification is-warning is-light" id="promotionNoYear" x-show="!current">
-                            ابتدا در صفحه‌ی <a href="/settings">تنظیمات مدرسه</a> سالِ جاریِ مدرسه را انتخاب کنید.
+                            ابتدا در صفحه‌ی <a href="/settings">تنظیمات مدرسه</a> سال تحصیلی جاری را انتخاب کنید.
                         </div>
 
                         <div class="notification is-warning is-light" id="promotionUnattributed"
                              x-show="current && (unattributed.classes > 0 || unattributed.students > 0)">
                             <span x-text="Calendar.digits(String(unattributed.classes))"></span> کلاس و
                             <span x-text="Calendar.digits(String(unattributed.students))"></span> دانش‌آموز هنوز به هیچ سالی
-                            نسبت داده نشده‌اند و در ارتقا نمی‌آیند. در صفحه‌ی <a href="/settings">تنظیمات مدرسه</a>
-                            آن‌ها را به یک سال نسبت دهید.
+                            سال تحصیلی ندارند و در ارتقا لحاظ نمی‌شوند. در صفحه‌ی <a href="/settings">تنظیمات مدرسه</a>
+                            سال تحصیلی آن‌ها را مشخص کنید.
                         </div>
 
                         <template x-if="current">
                             <div>
                                 <%-- ۱) دانش‌آموزانِ ارتقایافته که کلاسشان هنوز مشخص نیست --%>
                                 <div class="box" id="promotionPending" x-show="pending.length > 0">
-                                    <h2 class="title is-6">در انتظار جا دادن در کلاس
+                                    <h2 class="title is-6">در انتظار تعیین کلاس
                                         <span class="tag is-light app-inline-gap" x-text="Calendar.digits(String(pending.length))"></span>
                                     </h2>
                                     <p class="help mb-3">
-                                        برای هر دانش‌آموز کلاسی از سال <span dir="ltr" x-text="Calendar.digits(current)"></span>
-                                        و هم‌پایه‌ی او را انتخاب کنید. اگر کلاسِ سالِ جدید هنوز ساخته نشده،
-                                        ابتدا از صفحه‌ی <a href="/classes">کلاس‌ها</a> بسازید.
+                                        برای هر دانش‌آموز کلاسی در سال تحصیلی <span dir="ltr" x-text="Calendar.digits(current)"></span>
+                                        و در پایهٔ او انتخاب کنید. اگر کلاس مناسبی وجود ندارد،
+                                        ابتدا در صفحهٔ <a href="/classes">کلاس‌ها</a> کلاس را ایجاد کنید.
                                     </p>
                                     <div class="table-container">
                                         <table class="table is-fullwidth is-striped">
                                             <thead>
                                             <tr>
                                                 <th scope="col">نام دانش‌آموز</th>
-                                                <th scope="col">پایه‌ی سال جدید</th>
+                                                <th scope="col">پایهٔ سال جدید</th>
                                                 <th scope="col">کلاس</th>
                                                 <th scope="col">رشته</th>
                                                 <th scope="col">نتیجه</th>
@@ -89,7 +89,7 @@
                                                     <td>
                                                         <button class="button is-small is-light" type="button"
                                                                 @click="changeOutcome(item.studentId, item.previousGradeLevel === item.gradeLevel ? 'PROMOTE' : 'REPEAT')">
-                                                            <span x-text="item.previousGradeLevel === item.gradeLevel ? 'ارتقا به پایه‌ی بعد' : 'تکرار پایه'"></span>
+                                                            <span x-text="item.previousGradeLevel === item.gradeLevel ? 'ارتقا به پایهٔ بعد' : 'تکرار پایه'"></span>
                                                         </button>
                                                     </td>
                                                 </tr>
@@ -98,21 +98,21 @@
                                         </table>
                                     </div>
                                     <p class="help is-danger mb-2" role="alert" x-show="classesOfGradeMissing()">
-                                        <span class="app-notice">@template.layout.icon(name = "alert", size = 16)<span>برای بعضی پایه‌ها کلاسی در این سال نیست.</span></span>
+                                        <span class="app-notice">@template.layout.icon(name = "alert", size = 16)<span>برای بعضی پایه‌ها در سال تحصیلی جاری کلاسی تعریف نشده است.</span></span>
                                     </p>
                                     <button class="button is-link" type="button" id="promotionPlaceButton"
                                             @click="place()" :disabled="placing"
                                             :class="{ 'is-loading': placing }">
-                                        جا دادن در کلاس‌ها
+                                        تعیین کلاس مقصد
                                     </button>
                                 </div>
 
                                 <%-- ۲) فارغ‌التحصیل‌شدگانِ اجرای امسال: می‌توان به‌جای آن تکرار پایه گذاشت --%>
                                 <div class="box" id="promotionGraduates" x-show="graduates.length > 0">
-                                    <h2 class="title is-6">فارغ‌التحصیل‌شدگانِ این اجرا
+                                    <h2 class="title is-6">فارغ‌التحصیلان این نوبت ارتقا
                                         <span class="tag is-light app-inline-gap" x-text="Calendar.digits(String(graduates.length))"></span>
                                     </h2>
-                                    <p class="help mb-3">آخرین پایه‌ی مدرسه را تمام کرده‌اند. اگر کسی باید پایه را تکرار کند، «تکرار پایه» را بزنید.</p>
+                                    <p class="help mb-3">اگر دانش‌آموزی باید آخرین پایه را دوباره بگذراند، برای او «تکرار پایه» را بزنید.</p>
                                     <div class="table-container">
                                         <table class="table is-fullwidth is-narrow">
                                             <tbody>
@@ -133,10 +133,10 @@
 
                                 <%-- ۳) اجرای ارتقا --%>
                                 <div class="box" id="promotionRun">
-                                    <h2 class="title is-6">اجرای ارتقا</h2>
+                                    <h2 class="title is-6">ثبت ارتقا</h2>
                                     <div class="field is-grouped is-grouped-multiline">
                                         <div class="control">
-                                            <label class="label" for="promotionFromYear">دانش‌آموزان سالِ</label>
+                                            <label class="label" for="promotionFromYear">سال تحصیلی مبدأ</label>
                                             <div class="select">
                                                 <select id="promotionFromYear" dir="ltr"
                                                         @change="fromYear = $event.target.value; loadPreview()">
@@ -148,15 +148,15 @@
                                             </div>
                                         </div>
                                         <div class="control is-expanded">
-                                            <label class="label" for="promotionFilter">جستجو</label>
+                                            <label class="label" for="promotionFilter">جست‌وجو</label>
                                             <input class="input" id="promotionFilter" type="search" x-model="filterText"
                                                    placeholder="نام دانش‌آموز">
                                         </div>
                                     </div>
                                     <p class="help mb-3">
-                                        پیش‌فرض: همه به پایه‌ی بعد می‌روند و کسانی که در آخرین پایه‌ی مدرسه‌اند فارغ‌التحصیل می‌شوند.
-                                        برای کسی که پایه را تکرار می‌کند یا مدرسه را ترک می‌کند، نتیجه‌اش را عوض کنید. ترک مدرسه
-                                        دسترسیِ دانش‌آموز را غیرفعال می‌کند ولی اطلاعاتش حذف نمی‌شود.
+                                        به‌طور پیش‌فرض، دانش‌آموزان به پایهٔ بعد می‌روند و دانش‌آموزانِ آخرین پایه فارغ‌التحصیل می‌شوند.
+                                        برای دانش‌آموزی که پایه را تکرار می‌کند یا از مدرسه می‌رود، نتیجهٔ دیگری انتخاب کنید. «ترک مدرسه»
+                                        دسترسی دانش‌آموز به مدرسه را غیرفعال می‌کند و سوابقش را حفظ می‌کند.
                                     </p>
 
                                     <p x-show="previewLoading">در حال بارگذاری...</p>
@@ -166,7 +166,7 @@
                                             <thead>
                                             <tr>
                                                 <th scope="col">نام دانش‌آموز</th>
-                                                <th scope="col">کلاس سال قبل</th>
+                                                <th scope="col">کلاس در سال مبدأ</th>
                                                 <th scope="col">پایه</th>
                                                 <th scope="col">نتیجه</th>
                                             </tr>
@@ -181,7 +181,7 @@
                                                         <div class="select">
                                                             <select :aria-label="'نتیجه ' + studentName(item.userId)"
                                                                     x-model="decisions[item.studentId]">
-                                                                <option value="PROMOTE" :disabled="item.defaultOutcome === 'GRADUATE'">ارتقا به پایه‌ی بعد</option>
+                                                                <option value="PROMOTE" :disabled="item.defaultOutcome === 'GRADUATE'">ارتقا به پایهٔ بعد</option>
                                                                 <option value="REPEAT">تکرار پایه</option>
                                                                 <option value="GRADUATE" :disabled="item.defaultOutcome !== 'GRADUATE'">فارغ‌التحصیل</option>
                                                                 <option value="LEAVE">ترک مدرسه</option>
@@ -197,25 +197,25 @@
                                     @template.layout.empty-state(
                                         show = "fromYear && !previewLoading && plan.length === 0",
                                         art = "people",
-                                        message = @`دانش‌آموزی برای ارتقا از این سال نمانده است (یا قبلاً ارتقا یافته‌اند).`)
+                                        message = @`در سال انتخاب‌شده دانش‌آموزی برای ارتقا وجود ندارد.`)
 
                                     <p class="mb-3" id="promotionSummary" x-show="plan.length > 0" x-text="summaryText()"></p>
                                     <button class="button is-link" type="button" id="promotionRunButton"
                                             @click="openConfirm('run', null, $event)"
                                             :disabled="running" :class="{ 'is-loading': running }">
-                                        اجرای ارتقا
+                                        ثبت ارتقا
                                     </button>
                                 </div>
 
                                 <%-- ۴) اجراهای قبلی --%>
                                 <div class="box" id="promotionRuns" x-show="runs.length > 0">
-                                    <h2 class="title is-6">اجراهای ارتقا</h2>
+                                    <h2 class="title is-6">سابقهٔ ارتقا</h2>
                                     <div class="table-container">
                                         <table class="table is-fullwidth is-narrow">
                                             <thead>
                                             <tr>
                                                 <th scope="col">تاریخ</th>
-                                                <th scope="col">از سال تا سال</th>
+                                                <th scope="col">سال مبدأ و مقصد</th>
                                                 <th scope="col">نوع</th>
                                                 <th scope="col">نتیجه</th>
                                                 <th scope="col">وضعیت</th>
@@ -229,12 +229,12 @@
                                                     <td x-text="run.mode === 'AUTO' ? 'خودکار' : 'دستی'"></td>
                                                     <td x-text="countsText(run.counts)"></td>
                                                     <td>
-                                                        <span class="tag is-light" x-show="run.undoneAt">برگردانده شد</span>
+                                                        <span class="tag is-light" x-show="run.undoneAt">لغو شد</span>
                                                         <button class="button is-small is-light" type="button"
                                                                 x-show="!run.undoneAt && run.undoable"
-                                                                @click="openConfirm('undo', run, $event)">برگرداندن</button>
+                                                                @click="openConfirm('undo', run, $event)">لغو ارتقا</button>
                                                         <span class="help" x-show="!run.undoneAt && !run.undoable">
-                                                            قابل برگرداندن نیست (کسی از آن در کلاس جا شده یا اجرای جدیدتری هست)
+                                                            این نوبت پس از تعیین کلاس مقصد یا ثبت نوبت جدیدتر قابل لغو نیست.
                                                         </span>
                                                     </td>
                                                 </tr>
@@ -256,20 +256,20 @@
                     <div class="modal-card">
                         <header class="modal-card-head">
                             <p class="modal-card-title" id="promotionConfirmTitle"
-                               x-text="confirm && confirm.kind === 'run' ? 'اجرای ارتقا' : 'برگرداندن اجرای ارتقا'"></p>
+                               x-text="confirm && confirm.kind === 'run' ? 'ثبت ارتقا' : 'لغو ارتقا'"></p>
                             <button class="delete" type="button" aria-label="بستن" @click="closeConfirm"></button>
                         </header>
                         <section class="modal-card-body" x-show="confirm">
                             <p x-show="confirm && confirm.kind === 'run'" x-text="runConfirmText()"></p>
                             <p x-show="confirm && confirm.kind === 'undo'">
-                                وضعیت و کلاسِ همه‌ی دانش‌آموزانِ این اجرا به پیش از اجرا برمی‌گردد و ثبت‌نام‌های ساخته‌شده‌ی
-                                این اجرا پاک می‌شود؛ دسترسیِ کسانی که ترک مدرسه کرده بودند دوباره فعال می‌شود.
+                                وضعیت و کلاس دانش‌آموزان به حالت پیش از ارتقا برمی‌گردد و ثبت‌نام‌های
+                                این نوبت حذف می‌شود. دسترسی دانش‌آموزانی که با این نوبت غیرفعال شده بود دوباره فعال می‌شود.
                             </p>
                         </section>
                         <footer class="modal-card-foot">
                             <button class="button is-link" type="button" id="promotionConfirmButton" @click="doConfirm()"
                                     :class="{ 'is-loading': running || undoing }">
-                                <span x-text="confirm && confirm.kind === 'run' ? 'اجرا' : 'برگرداندن'"></span>
+                                <span x-text="confirm && confirm.kind === 'run' ? 'ثبت ارتقا' : 'لغو ارتقا'"></span>
                             </button>
                             <button class="button" type="button" @click="closeConfirm">انصراف</button>
                         </footer>

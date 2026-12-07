@@ -11,7 +11,7 @@
             title = "آزمون‌ها")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مدیریت آزمون‌ها، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مدیریت آزمون‌ها، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                 @template.layout.course-picker()
@@ -25,7 +25,7 @@
                                 show = "!loading && exams.length === 0",
                                 art = "exam",
                                 tone = "is-light",
-                                message = @`این مدرسه هنوز آزمون تألیفی‌ای ندارد. اولین آزمون را از فرم زیر بسازید.`)
+                                message = @`هنوز آزمون تألیفی ثبت نشده است. از فرم «ساخت آزمون تألیفی جدید» شروع کنید.`)
 
                             <%-- فهرست ردیفی (DESIGN.md §5a): هر آزمون یک ردیف با عنوان، بازه‌ی زمانی و مدت، و دکمه‌ی
                                  مدیریت که پنل زیرِ همین فهرست را باز می‌کند. --%>
@@ -60,7 +60,7 @@
                                                 <a href="#" @click.prevent="examTab = 'sections'">بخش‌ها</a>
                                             </li>
                                             <li :class="{ 'is-active': examTab === 'assign' }">
-                                                <a href="#" @click.prevent="examTab = 'assign'">تخصیص دانش‌آموز</a>
+                                                <a href="#" @click.prevent="examTab = 'assign'">شرکت‌کنندگان</a>
                                             </li>
                                             <li :class="{ 'is-active': examTab === 'results' }">
                                                 <a href="#" @click.prevent="examTab = 'results'">نتایج</a>
@@ -89,7 +89,7 @@
                                             هنوز بخشی برای این آزمون ساخته نشده است.
                                         </p>
 
-                                        <h4 class="title is-6">افزودن بخش با انتخاب دستیِ سؤال</h4>
+                                        <h4 class="title is-6">افزودن بخش با انتخاب دستی سؤال</h4>
                                         <form @submit.prevent="createManualSection(exam.id)">
                                             <div class="field is-grouped is-grouped-multiline">
                                                 <div class="control is-expanded">
@@ -160,7 +160,7 @@
                                                 <div class="control app-control-align-center">
                                                     <label class="checkbox">
                                                         <input type="checkbox" x-model="autoSectionForm.lazy">
-                                                        در صورت کمبود سؤال، همان تعداد موجود انتخاب شود
+                                                        اگر تعداد سؤال کافی نیست، همهٔ سؤال‌های موجود انتخاب شوند
                                                     </label>
                                                 </div>
                                                 <div class="control">
@@ -184,13 +184,13 @@
                                         </table>
                                         </div>
                                         <p class="has-text-grey mb-3" x-show="assignedStudentIds.length === 0">
-                                            هنوز دانش‌آموزی به این آزمون تخصیص داده نشده است.
+                                            هنوز دانش‌آموزی به این آزمون اضافه نشده است.
                                         </p>
                                         <div class="field has-addons">
                                             <div class="control is-expanded">
                                                 <div class="select is-fullwidth">
-                                                    <select x-model="assignStudentIdInput" aria-label="دانش‌آموز برای تخصیص آزمون">
-                                                        <option value="">— انتخاب دانش‌آموز —</option>
+                                                    <select x-model="assignStudentIdInput" aria-label="دانش‌آموز برای افزودن به آزمون">
+                                                        <option value="">دانش‌آموز را انتخاب کنید</option>
                                                         <template x-for="student in students" :key="'as-opt-' + student.studentId">
                                                             <option :value="student.studentId" x-text="studentLabel(student.studentId)"></option>
                                                         </template>
@@ -202,7 +202,7 @@
                                                         :disabled="submittingAssignment"
                                                         :class="{ 'is-loading': submittingAssignment }"
                                                         @click="assignStudent(exam.id)">
-                                                    تخصیص
+                                                    افزودن دانش‌آموز
                                                 </button>
                                             </div>
                                         </div>
@@ -221,7 +221,7 @@
                                                         <button type="button" class="button is-small"
                                                                 :class="{ 'is-link': expandedResultStudentId === attempt.studentId }"
                                                                 @click="toggleResult(exam.id, attempt.studentId)">
-                                                            مشاهده نتیجه
+                                                            مشاهدهٔ نتیجه
                                                         </button>
                                                     </td>
                                                 </tr>
@@ -230,13 +230,13 @@
                                         </table>
                                         </div>
                                         <p class="has-text-grey" x-show="attemptedStudents.length === 0">
-                                            هنوز دانش‌آموزی برای این آزمون تلاشی ثبت نکرده است.
+                                            هنوز هیچ دانش‌آموزی این آزمون را شروع نکرده است.
                                         </p>
 
                                         <template x-if="studentResult">
                                             <div class="box">
                                                 <p class="mb-3">
-                                                    نمره‌ی کل:
+                                                    نمرهٔ کل:
                                                     <strong dir="ltr" x-text="Calendar.digits(studentResult.overallScore)"></strong>
                                                 </p>
                                                 <div class="table-container">
@@ -266,7 +266,7 @@
                             </template>
 
                             <hr>
-                            <h3 class="title is-6">ساخت آزمون تألیفی تازه</h3>
+                            <h3 class="title is-6">ساخت آزمون تألیفی جدید</h3>
                             <form @submit.prevent="createExam">
                                 <div class="field is-grouped is-grouped-multiline">
                                     <div class="control is-expanded">
@@ -296,9 +296,9 @@
                         </div>
 
                         <div class="box">
-                            <h2 class="title is-6">ساخت آزمون هفتگیِ خودکار</h2>
+                            <h2 class="title is-6">ساخت خودکار آزمون هفتگی</h2>
                             <p class="has-text-grey mb-3">
-                                از سرفصل‌های مطالعه‌شده‌ی اخیر دانش‌آموز، یک آزمون شخصی برای هفته‌ی انتخابی می‌سازد.
+                                برای هفتهٔ انتخاب‌شده، یک آزمون بر اساس سرفصل‌هایی بسازید که دانش‌آموز به‌تازگی مطالعه کرده است.
                             </p>
                             <div class="field is-grouped is-grouped-multiline">
                                 <div class="control is-expanded">

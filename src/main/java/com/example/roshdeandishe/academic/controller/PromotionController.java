@@ -60,7 +60,7 @@ public class PromotionController {
             for (Decision d : request.decisions()) {
                 if (d == null || d.studentId() == null || d.outcome() == null) {
                     throw new AcademicException(new AcademicError.InvalidRollover(
-                            "هر تصمیم باید شناسه‌ی دانش‌آموز و نتیجه داشته باشد."));
+                            "برای هر دانش‌آموز، شناسه و نتیجهٔ ارتقا را ارسال کنید."));
                 }
                 decisions.put(d.studentId(), d.outcome());
             }
@@ -86,7 +86,7 @@ public class PromotionController {
         TenantContext.requireMatches(schoolId);
         if (request == null || request.studentId() == null || request.outcome() == null) {
             throw new AcademicException(new AcademicError.InvalidRollover(
-                    "شناسه‌ی دانش‌آموز و نتیجه الزامی است."));
+                    "شناسهٔ دانش‌آموز و نتیجهٔ ارتقا را ارسال کنید."));
         }
         promotionFacade.changeOutcome(schoolId, request.studentId(), request.outcome());
         return ResponseEntity.noContent().build();
@@ -108,7 +108,8 @@ public class PromotionController {
     public PlacementResponse place(@PathVariable Long schoolId, @RequestBody PlacementRequest request) {
         TenantContext.requireMatches(schoolId);
         if (request == null || request.placements() == null) {
-            throw new AcademicException(new AcademicError.InvalidRollover("فهرست جا‌دادن الزامی است."));
+            throw new AcademicException(new AcademicError.InvalidRollover(
+                    "فهرست دانش‌آموزان و کلاس مقصد هر کدام را ارسال کنید."));
         }
         List<PromotionFacade.Placement> placements = request.placements().stream()
                 .map(p -> new PromotionFacade.Placement(p.studentId(), p.classId(), p.track()))

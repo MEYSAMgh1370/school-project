@@ -5,7 +5,7 @@
 
 <%-- صفحه‌ی چاپ برگه (openspec/changes/question-box.md): عمداً بدون ناوبار تا فقط خودِ برگه روی کاغذ بیاید.
      مرجع چاپ Chrome است (@media print در /css/question-box.css). نام مدرسه‌ها از data-attribute خوانده می‌شود. --%>
-@template.layout.main(title = "چاپ برگه‌ی سؤال", styles = java.util.List.of("/webjars/katex/0.16.22/dist/katex.min.css", "/css/question-box.css"), scripts = java.util.List.of("/js/digits.js", "/js/jalali.js", "/js/calendar.js", "/webjars/katex/0.16.22/dist/katex.min.js", "/js/math.js", "/js/question-box-common.js", "/js/question-sheet-print.js"), content = @`
+@template.layout.main(title = "چاپ برگهٔ سؤال", styles = java.util.List.of("/webjars/katex/0.16.22/dist/katex.min.css", "/css/question-box.css"), scripts = java.util.List.of("/js/digits.js", "/js/jalali.js", "/js/calendar.js", "/webjars/katex/0.16.22/dist/katex.min.js", "/js/math.js", "/js/question-box-common.js", "/js/question-sheet-print.js"), content = @`
 <main id="main-content" role="main" tabindex="-1" x-data="questionSheetPrintPage()" data-sheet-id="${sheetId}">
     @for(var school : navbar.schools())
         <span hidden data-school-id="${school.id()}" data-school-name="${school.name()}"></span>
@@ -22,7 +22,7 @@
             </div>
         </div>
         <div class="notification is-danger" role="alert" x-show="error" x-text="error"></div>
-        <p class="help" x-show="sheet">برای ذخیره به‌صورت PDF، در پنجره‌ی چاپ مقصد را «Save as PDF» بگذارید.</p>
+        <p class="help" x-show="sheet">برای ذخیره، در پنجرهٔ چاپ «ذخیره به‌صورت PDF» (Save as PDF) را انتخاب کنید.</p>
     </div>
 
     <article class="qb-sheet" x-show="sheet" x-cloak>
@@ -99,7 +99,7 @@
 
         <%-- پاسخنامه در صفحه‌ی جدا --%>
         <section class="qb-answer-key" x-show="sheet && sheet.includeAnswerKey">
-            <h2 class="qb-sheet-title">پاسخنامه — <span x-text="sheet ? sheet.title : ''"></span></h2>
+            <h2 class="qb-sheet-title">پاسخ‌نامه — <span x-text="sheet ? sheet.title : ''"></span></h2>
             <template x-for="item in answerKeyItems()" :key="'a' + item.number">
                 <div class="qb-key-row">
                     <span class="qb-question-number" x-text="num(item.number) + '.'"></span>

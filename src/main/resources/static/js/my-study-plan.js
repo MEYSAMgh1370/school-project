@@ -391,9 +391,9 @@ document.addEventListener('alpine:init', () => {
 
         get kpis() {
             return [
-                { label: 'مجموع ساعات برنامه‌ریزی‌شده', value: this.formatDuration(this.totalHours) },
-                { label: 'نرخ انجام جلسات', value: this.faDigits(this.completionPct) + '٪' },
-                { label: 'جلسات کامل‌شده', value: this.faDigits(this.doneIntervals.length) + ' از ' + this.faDigits(this.intervals.length) },
+                { label: 'مجموع زمان برنامه‌ریزی‌شده', value: this.formatDuration(this.totalHours) },
+                { label: 'درصد جلسه‌های انجام‌شده', value: this.faDigits(this.completionPct) + '٪' },
+                { label: 'جلسه‌های تکمیل‌شده', value: this.faDigits(this.doneIntervals.length) + ' از ' + this.faDigits(this.intervals.length) },
                 { label: 'تعداد تست‌های ثبت‌شده', value: this.faDigits(this.totalTestCount) }
             ];
         },

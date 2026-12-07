@@ -91,7 +91,7 @@ class SettingsPageRenderTest {
             assertThat(section(html, id)).as(id).contains("<fieldset").contains("<legend");
         }
         assertThat(section(html, "settingsBot"))
-                .contains("اگر هیچ نقشی انتخاب نشود، همه‌ی نقش‌ها می‌توانند از بات استفاده کنند.");
+                .contains("اگر هیچ نقشی انتخاب نشود، همه‌ی نقش‌ها می‌توانند از ربات استفاده کنند.");
     }
 
     @Test
@@ -113,8 +113,8 @@ class SettingsPageRenderTest {
         String finance = section(render(), "settingsFinance").replaceAll("\\s+", " ");
 
         assertThat(finance).contains("id=\"settingsInstallmentsEnabled\"").contains("x-model=\"installmentsEnabled\"")
-                .contains("تقسیط شهریه در این مدرسه فعال باشد")
-                .contains("فقط تعریف یا ویرایشِ اقساط بسته می‌شود");
+                .contains("اقساط شهریه")
+                .contains("اقساط ثبت‌شده همچنان معتبرند و امکان تعریف یا ویرایش اقساط وجود ندارد");
     }
 
     @Test

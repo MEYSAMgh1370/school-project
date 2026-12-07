@@ -44,12 +44,12 @@ public class StudyPlanProblemResolver {
             case StudyPlanError.DuplicateWeekCourse e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "duplicate-week-course",
                     "سرفصل هفتگی تکراری",
-                    "برای این برنامه در هفته‌ی " + e.weekStart() + " سرفصل " + e.courseTopicId()
+                    "برای این برنامه در هفتهٔ شروع‌شده از " + e.weekStart() + " سرفصل " + e.courseTopicId()
                             + " قبلاً ثبت شده است."
             );
             case StudyPlanError.InvalidSchedule e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-schedule",
-                    "برنامه‌ی زمانی نامعتبر",
+                    "برنامهٔ زمانی نامعتبر است",
                     e.detail()
             );
             case StudyPlanError.InvalidWeekStart e -> ProblemDetailFactory.problem(
@@ -59,32 +59,32 @@ public class StudyPlanProblemResolver {
             );
             case StudyPlanError.WeekNotEmpty e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "week-not-empty",
-                    "هفته خالی نیست",
-                    "برای هفته‌ی " + e.weekStart() + " بازه‌ی مطالعه از قبل ثبت شده است - اول هفته را خالی کنید."
+                    "برای این هفته بازهٔ مطالعه ثبت شده است",
+                    "برای هفتهٔ شروع‌شده از " + e.weekStart() + " بازهٔ مطالعه ثبت شده است. برای ساخت پیشنهاد جدید، «حذف بازه‌های این هفته» را انتخاب کنید."
             );
             case StudyPlanError.ScheduleTooSmall e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "schedule-too-small",
                     "زمان آزاد برنامه کافی نیست",
-                    "مجموع زمان آزاد برنامه (" + e.totalMinutes() + " دقیقه) کمتر از ۱۸۰ دقیقه است."
+                    "زمان آزاد برای پیشنهاد برنامه باید دست‌کم ۱۸۰ دقیقه باشد. زمان آزاد فعلی " + e.totalMinutes() + " دقیقه است."
             );
             case StudyPlanError.PlanNotAssigned e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "plan-not-assigned",
-                    "برنامه‌ای تخصیص داده نشده",
-                    "دانش‌آموز " + e.studentId() + " هنوز به هیچ برنامه‌ای تخصیص داده نشده است."
+                    "برنامهٔ مطالعه تعیین نشده است",
+                    "هنوز برنامهٔ مطالعه‌ای برای دانش‌آموز " + e.studentId() + " تعیین نشده است."
             );
             case StudyPlanError.IntervalNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "interval-not-found",
-                    "بازه‌ی مطالعه یافت نشد",
+                    "بازهٔ مطالعه یافت نشد",
                     "بازه‌ای با شناسه " + e.intervalId() + " در این مدرسه وجود ندارد."
             );
             case StudyPlanError.IntervalOverlaps e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "interval-overlaps",
-                    "هم‌پوشانی بازه‌ی مطالعه",
+                    "بازهٔ مطالعه هم‌پوشانی دارد",
                     e.detail()
             );
             case StudyPlanError.InvalidInterval e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-interval",
-                    "بازه‌ی مطالعه نامعتبر",
+                    "بازهٔ مطالعه نامعتبر است",
                     e.detail()
             );
         };

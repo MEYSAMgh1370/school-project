@@ -26,7 +26,7 @@ public class PlatformCourseController {
     @RequiresPermission("PLATFORM_HOLIDAY_MANAGE")
     public CourseResponse upsert(@RequestBody UpsertPlatformCourseRequest request) {
         if (request == null) {
-            throw new AcademicException(new AcademicError.InvalidCourse("پایه و نام درس الزامی است."));
+            throw new AcademicException(new AcademicError.InvalidCourse("پایه و نام درس را وارد کنید."));
         }
         CourseInfo info = academicFacade.upsertPlatformCourse(
                 request.gradeLevel(), request.name(), request.track(), request.topicId());

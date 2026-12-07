@@ -168,7 +168,7 @@ class SchoolEntryFlowIntegrationTest {
         mockMvc.perform(post("/api/admin/schools")
                         .with(csrf()).session(session)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(createSchoolJson("مدرسه‌ی احرازشده", "\"ehraz-shode\"")))
+                        .content(createSchoolJson("مدرسه‌ی احراز شده", "\"ehraz-shode\"")))
                 .andExpect(status().isOk());
 
         mockMvc.perform(get("/s/ehraz-shode").session(session))

@@ -158,14 +158,14 @@ class RegistrationFlowIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"admin@roshdeandishe.test\",\"fullName\":\"مزاحم\",\"password\":\"password123\"}"))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.title").value("ایمیل قبلاً ثبت شده"));
+                .andExpect(jsonPath("$.title").value("ایمیل قبلاً ثبت شده است"));
     }
 
     @Test
     void invitedButNotActivatedAccountCannotBeClaimedByRegistration() throws Exception {
         // کاربری که ادمین ساخته (passwordHash=null) - ثبت‌نام عمومی با همان
         // ایمیل باید رد شود؛ مسیر مجاز فقط توکن دعوتِ ایمیل‌شده است
-        iamFacade.findOrCreateUser("invited@example.test", "دعوت‌شده");
+        iamFacade.findOrCreateUser("invited@example.test", "دعوت شده");
 
         mockMvc.perform(post("/api/auth/register")
                         .with(csrf())

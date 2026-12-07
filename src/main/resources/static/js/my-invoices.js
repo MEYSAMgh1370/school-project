@@ -121,9 +121,9 @@ document.addEventListener('alpine:init', () => {
         statusLabel(status) {
             return {
                 PAID: 'تسویه‌شده',
-                PARTIAL: 'پرداخت جزئی',
+                PARTIAL: 'بخشی پرداخت‌شده',
                 UNPAID: 'پرداخت‌نشده',
-                OVERDUE: 'دیرکرد'
+                OVERDUE: 'سررسید گذشته'
             }[status] || status;
         },
 

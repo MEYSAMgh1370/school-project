@@ -5,8 +5,8 @@
 // API: GET .../classes?day=، GET|PUT .../classes/{classId}/days/{day} زیر /api/admin/schools/{id}/attendance.
 document.addEventListener('alpine:init', () => {
     const MESSAGES = {
-        entitled: 'این مدرسه ماژول حضور و غیاب را فعال ندارد. برای فعال‌سازی با پشتیبانی تماس بگیرید.',
-        denied: 'نقش انتخاب‌شده‌ی شما اجازه‌ی ثبت حضور و غیاب را ندارد.'
+        entitled: 'بخش حضور و غیاب برای این مدرسه فعال نیست. برای فعال‌سازی با پشتیبانی تماس بگیرید.',
+        denied: 'با نقش فعلی نمی‌توانید حضور و غیاب ثبت کنید.'
     };
     const BASE = (schoolId) => `/api/admin/schools/${schoolId}/attendance`;
     const NOTE_MAX = 255;
@@ -212,7 +212,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         classLabel(item) {
-            return item.name + (item.section ? ' ' + item.section : '') + (item.taken ? ' (ثبت شده)' : '');
+            return item.name + (item.section ? ' ' + item.section : '') + (item.taken ? ' (ثبت‌شده)' : '');
         },
 
         // ---------------------------------------------------------------- ردیف‌ها
@@ -237,7 +237,7 @@ document.addEventListener('alpine:init', () => {
 
         // بدونِ هیچ غایب/تأخیری یک ضربه کافی است: «همه حاضرند»
         saveLabel() {
-            return this.rows.some((r) => r.status !== 'PRESENT') ? 'ثبت حضور و غیاب' : 'همه حاضرند - ثبت';
+            return this.rows.some((r) => r.status !== 'PRESENT') ? 'ثبت حضور و غیاب' : 'ثبت حضور همه';
         },
 
         countOf(code) {
@@ -276,7 +276,7 @@ document.addEventListener('alpine:init', () => {
             this.notice = '';
             // روزِ تایپ‌شده‌ی هنوز اعمال‌نشده، مبنای ذخیره نیست: اول باید معتبر شود
             if (!this.syncDay()) {
-                this.error = 'روز را درست بنویسید، بعد حضور و غیاب را ثبت کنید.';
+                this.error = 'تاریخ را اصلاح کنید و دوباره «ثبت حضور و غیاب» را بزنید.';
                 return;
             }
             if (!this.canSave()) {
@@ -286,7 +286,7 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
             if (!this.validate()) {
-                this.error = 'یادداشت‌ها را بررسی کنید و دوباره ثبت کنید.';
+                this.error = 'یادداشت‌های مشخص‌شده را اصلاح کنید و دوباره «ثبت حضور و غیاب» را بزنید.';
                 return;
             }
             const classId = this.classId;

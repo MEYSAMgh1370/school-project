@@ -114,7 +114,7 @@ document.addEventListener('alpine:init', () => {
         vendorName(vendorId) {
             if (!vendorId) return '—';
             const vendor = this.vendors.find(v => v.id === vendorId);
-            return vendor ? vendor.name : 'طرف حساب #' + vendorId;
+            return vendor ? vendor.name : 'طرف‌حساب #' + vendorId;
         },
 
         statusLabel(status) {
@@ -138,10 +138,10 @@ document.addEventListener('alpine:init', () => {
                 const body = await response.json();
                 const type = body.type || '';
                 if (type.endsWith('module-not-entitled')) {
-                    return { blocking: true, message: 'این مدرسه ماژول مالی را نخریده است. برای فعال‌سازی با پشتیبانی تماس بگیرید.' };
+                    return { blocking: true, message: 'بخش مالی برای این مدرسه فعال نیست. برای فعال‌سازی با پشتیبانی تماس بگیرید.' };
                 }
                 if (type.endsWith('permission-denied')) {
-                    return { blocking: true, message: 'نقش انتخاب‌شده‌ی شما اجازه‌ی دسترسی به این بخش را ندارد.' };
+                    return { blocking: true, message: 'با نقش فعلی نمی‌توانید هزینه‌های مدرسه را مدیریت کنید.' };
                 }
                 return { blocking: false, message: body.detail || body.title || 'خطایی رخ داد.' };
             } catch (e) {
@@ -203,7 +203,7 @@ document.addEventListener('alpine:init', () => {
                 }
                 const result = await response.json();
                 this.notice = result.createdCount > 0
-                    ? `${result.createdCount} دسته‌ی پیش‌فرض اضافه شد.`
+                    ? `${result.createdCount} دستهٔ پیش‌فرض اضافه شد.`
                     : 'همه‌ی دسته‌های پیش‌فرض از قبل وجود دارند.';
                 await this.load();
             } catch (e) {
@@ -216,7 +216,7 @@ document.addEventListener('alpine:init', () => {
         async createCategory() {
             await this.submitJson(this.categoriesBase(), { name: this.categoryForm.name }, () => {
                 this.categoryForm = { name: '' };
-                this.notice = 'دسته با موفقیت ثبت شد.';
+                this.notice = 'دسته ثبت شد.';
             });
         },
 
@@ -230,13 +230,13 @@ document.addEventListener('alpine:init', () => {
         async createVendor() {
             await this.submitJson(this.vendorsBase(), this.vendorForm, () => {
                 this.vendorForm = { name: '', phone: '', nationalId: '', economicCode: '', address: '' };
-                this.notice = 'طرف حساب با موفقیت ثبت شد.';
+                this.notice = 'طرف‌حساب ثبت شد.';
             });
         },
 
         async toggleVendorActive(vendor) {
             await this.submitJson(`${this.vendorsBase()}/${vendor.id}`, { active: !vendor.active },
-                () => { this.notice = 'وضعیت طرف حساب به‌روزرسانی شد.'; }, 'PUT');
+                () => { this.notice = 'وضعیت طرف‌حساب به‌روزرسانی شد.'; }, 'PUT');
         },
 
         async createExpense() {
@@ -249,7 +249,7 @@ document.addEventListener('alpine:init', () => {
                     expenseDate: '', amount: '', categoryId: '', vendorId: '', paymentMethod: 'CASH',
                     description: '', receiptNumber: '', invoiceNumber: '', documentNumber: ''
                 };
-                this.notice = 'هزینه با موفقیت ثبت شد.';
+                this.notice = 'هزینه ثبت شد.';
             });
         },
 
@@ -272,7 +272,7 @@ document.addEventListener('alpine:init', () => {
                 kind: 'expense',
                 expense,
                 attachment: null,
-                message: `آیا از لغو این هزینه‌ی «${name}» مطمئن هستید؟`,
+                message: `هزینهٔ «${name}» لغو شود؟`,
                 confirmLabel: 'لغو هزینه'
             });
         },
@@ -282,7 +282,7 @@ document.addEventListener('alpine:init', () => {
                 kind: 'attachment',
                 expense,
                 attachment,
-                message: `آیا از حذف پیوست «${attachment.fileName}» مطمئن هستید؟`,
+                message: `پیوست «${attachment.fileName}» حذف شود؟`,
                 confirmLabel: 'حذف پیوست'
             });
         },
@@ -417,7 +417,7 @@ document.addEventListener('alpine:init', () => {
                     this.error = classified.message;
                     return;
                 }
-                this.notice = 'پیوست با موفقیت آپلود شد.';
+                this.notice = 'پیوست بارگذاری شد.';
                 this.expandedExpenseId = null;
                 await this.toggleAttachments(expense);
             } catch (e) {

@@ -35,7 +35,7 @@ document.addEventListener('alpine:init', () => {
             this.token = params.get('token') || '';
             const expireAtParam = params.get('expireAt');
             if (!this.token) {
-                this.fatalError = 'لینک آزمون نامعتبر است — پارامتر token وجود ندارد.';
+                this.fatalError = 'لینک آزمون کامل نیست. از صفحهٔ «آزمون‌های من» دوباره آزمون را باز کنید.';
                 this.loading = false;
                 return;
             }
@@ -106,7 +106,7 @@ document.addEventListener('alpine:init', () => {
             }
             const schoolId = this.reportSchoolId();
             if (!schoolId) {
-                this.report.error = 'مدرسه‌ی این آزمون مشخص نیست. صفحه را دوباره بارگذاری کنید.';
+                this.report.error = 'مدرسهٔ آزمون مشخص نیست. صفحه را دوباره بارگذاری کنید.';
                 return;
             }
             this.submittingReport = true;

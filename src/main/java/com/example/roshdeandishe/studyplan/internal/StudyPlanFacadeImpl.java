@@ -86,10 +86,10 @@ class StudyPlanFacadeImpl implements StudyPlanFacade {
     @Transactional
     public PlanId createPlan(Long schoolId, String title, List<CourseWeight> weights) {
         if (title == null || title.isBlank()) {
-            throw new StudyPlanException(new StudyPlanError.InvalidPlan("عنوان برنامه نمی‌تواند خالی باشد."));
+            throw new StudyPlanException(new StudyPlanError.InvalidPlan("عنوان برنامهٔ مطالعه را وارد کنید."));
         }
         if (weights == null || weights.isEmpty()) {
-            throw new StudyPlanException(new StudyPlanError.InvalidPlan("برنامه باید دست‌کم یک درس وزن‌دهی‌شده داشته باشد."));
+            throw new StudyPlanException(new StudyPlanError.InvalidPlan("برای ساخت برنامهٔ مطالعه، وزن دست‌کم یک درس را تعیین کنید."));
         }
         Set<Long> schoolTopicIds = schoolTopicIds(schoolId);
         Set<Long> seen = new LinkedHashSet<>();
@@ -106,7 +106,7 @@ class StudyPlanFacadeImpl implements StudyPlanFacade {
             }
             if (!seen.add(weight.topicId())) {
                 throw new StudyPlanException(new StudyPlanError.InvalidPlan(
-                        "سرفصل " + weight.topicId() + " بیش از یک بار وزن‌دهی شده است."));
+                        "سرفصل " + weight.topicId() + " بیش از یک بار در فهرست وزن‌دهی درس‌ها آمده است."));
             }
         }
 
@@ -141,7 +141,7 @@ class StudyPlanFacadeImpl implements StudyPlanFacade {
         List<Long> subTopics = subTopicIds == null ? List.of() : subTopicIds;
         if (subTopics.size() > 10) {
             // سقف ArrayField(size=10) موshavere
-            throw new StudyPlanException(new StudyPlanError.InvalidWeekCourse("حداکثر ۱۰ زیرسرفصل مجاز است."));
+            throw new StudyPlanException(new StudyPlanError.InvalidWeekCourse("برای هر درس در هفته حداکثر ۱۰ زیرسرفصل انتخاب کنید."));
         }
         Set<Long> seen = new LinkedHashSet<>();
         for (Long subTopicId : subTopics) {
@@ -171,7 +171,7 @@ class StudyPlanFacadeImpl implements StudyPlanFacade {
                                                     List<WeekCourseImportItem> items) {
         requirePlanInSchool(schoolId, planId);
         if (items == null || items.isEmpty()) {
-            throw new StudyPlanException(new StudyPlanError.InvalidWeekCourse("فهرست موارد ایمپورت نمی‌تواند خالی باشد."));
+            throw new StudyPlanException(new StudyPlanError.InvalidWeekCourse("فهرست سرفصل‌های هفتگی برای ورود گروهی را ارسال کنید."));
         }
         if (items.size() > MAX_IMPORT_ITEMS) {
             throw new StudyPlanException(new StudyPlanError.InvalidWeekCourse(
@@ -203,7 +203,7 @@ class StudyPlanFacadeImpl implements StudyPlanFacade {
             String reason = null;
             try {
                 if (item == null) {
-                    throw new StudyPlanException(new StudyPlanError.InvalidWeekCourse("مورد خالی است."));
+                    throw new StudyPlanException(new StudyPlanError.InvalidWeekCourse("یکی از ردیف‌های فهرست سرفصل‌های هفتگی خالی است."));
                 }
                 String courseCode = item.courseTopicCode() == null ? null : item.courseTopicCode().strip();
                 Long courseId = courseCode == null ? null : idByCode.get(courseCode);
@@ -223,7 +223,7 @@ class StudyPlanFacadeImpl implements StudyPlanFacade {
                     }
                     if (!descendants.contains(subId)) {
                         throw new StudyPlanException(new StudyPlanError.InvalidWeekCourse(
-                                "زیرسرفصل «" + code + "» زیرمجموعه‌ی سرفصل درس «" + courseCode + "» نیست."));
+                                "زیرسرفصل «" + code + "» زیرمجموعهٔ سرفصل درس «" + courseCode + "» نیست."));
                     }
                     subIds.add(subId);
                 }
@@ -338,7 +338,7 @@ class StudyPlanFacadeImpl implements StudyPlanFacade {
     public void setDefaultSchedule(Long schoolId, Long studentId, Map<Weekday, List<TimeRange>> schedule) {
         requireStudentInSchool(schoolId, studentId);
         if (schedule == null) {
-            throw new StudyPlanException(new StudyPlanError.InvalidSchedule("برنامه‌ی زمانی پیش‌فرض نمی‌تواند خالی باشد."));
+            throw new StudyPlanException(new StudyPlanError.InvalidSchedule("برنامهٔ زمانی پیش‌فرض را ارسال کنید."));
         }
         Map<Weekday, List<TimeRange>> normalized = validateAndNormalize(schedule);
         IntervalScheduleEntity entity = scheduleRepository.findByStudentId(studentId)
@@ -446,7 +446,7 @@ class StudyPlanFacadeImpl implements StudyPlanFacade {
                 for (StudyIntervalEntity interval : source) {
                     if (intervalRepository.overlaps(targetStudentId, interval.getStartTime(), interval.getEndTime())) {
                         throw new StudyPlanException(new StudyPlanError.IntervalOverlaps(
-                                "بازه‌ی " + interval.getStartTime() + " تا " + interval.getEndTime()
+                                "بازهٔ " + interval.getStartTime() + " تا " + interval.getEndTime()
                                         + " با بازه‌های موجود دانش‌آموز " + targetStudentId + " هم‌پوشانی دارد."));
                     }
                 }
@@ -478,11 +478,11 @@ class StudyPlanFacadeImpl implements StudyPlanFacade {
             }
         }
         if (start == null || end == null || !start.isBefore(end)) {
-            throw new StudyPlanException(new StudyPlanError.InvalidInterval("شروع بازه باید قبل از پایان آن باشد."));
+            throw new StudyPlanException(new StudyPlanError.InvalidInterval("زمان شروع مطالعه باید قبل از زمان پایان باشد."));
         }
         if (intervalRepository.overlaps(studentId, start, end)) {
             throw new StudyPlanException(new StudyPlanError.IntervalOverlaps(
-                    "بازه‌ی جدید با بازه‌های مطالعه‌ی موجود هم‌پوشانی دارد."));
+                    "بازهٔ جدید با یکی از بازه‌های مطالعهٔ ثبت‌شده هم‌پوشانی دارد."));
         }
 
         StudyIntervalEntity saved = intervalRepository.save(
@@ -512,7 +512,7 @@ class StudyPlanFacadeImpl implements StudyPlanFacade {
 
     private IntervalInfo applyIntervalUpdate(StudyIntervalEntity interval, Boolean done, Integer testCount) {
         if (testCount != null && testCount < 0) {
-            throw new StudyPlanException(new StudyPlanError.InvalidInterval("تعداد تست نمی‌تواند منفی باشد."));
+            throw new StudyPlanException(new StudyPlanError.InvalidInterval("تعداد تست‌ها نمی‌تواند منفی باشد."));
         }
         if (done != null) {
             interval.setDone(done);
@@ -653,7 +653,7 @@ class StudyPlanFacadeImpl implements StudyPlanFacade {
         if (weekStart == null || weekStart.getDayOfWeek() != week.firstDay()) {
             String day = week == WeekStart.MONDAY ? "دوشنبه" : "شنبه";
             throw new StudyPlanException(new StudyPlanError.InvalidWeekStart(
-                    "شروع هفته باید " + day + " باشد (هفته‌ی درسی این مدرسه از " + day + " آغاز می‌شود)."));
+                    "تاریخ شروع هفته را برای روز " + day + " انتخاب کنید. هفتهٔ درسی این مدرسه از " + day + " شروع می‌شود."));
         }
         return week;
     }
@@ -713,7 +713,7 @@ class StudyPlanFacadeImpl implements StudyPlanFacade {
                 LocalTime end = parseTime(range == null ? null : range.end());
                 if (!start.isBefore(end)) {
                     throw new StudyPlanException(new StudyPlanError.InvalidSchedule(
-                            "شروع بازه باید قبل از پایان آن باشد (" + range.start() + " تا " + range.end() + ")."));
+                            "زمان شروع باید قبل از زمان پایان باشد (بازهٔ واردشده: " + range.start() + " تا " + range.end() + ")."));
                 }
                 for (LocalTime[] other : parsed) {
                     if (overlap(start, end, other[0], other[1])) {
@@ -735,14 +735,14 @@ class StudyPlanFacadeImpl implements StudyPlanFacade {
     private static LocalTime parseTime(String hhmm) {
         if (hhmm == null || !hhmm.matches("\\d{1,2}:\\d{2}")) {
             throw new StudyPlanException(new StudyPlanError.InvalidSchedule(
-                    "قالب ساعت باید HH:mm باشد (مقدار دریافتی: " + hhmm + ")."));
+                    "ساعت را با قالب HH:mm وارد کنید، مانند 08:30 (مقدار واردشده:" + hhmm + ")."));
         }
         String[] parts = hhmm.split(":");
         int hour = Integer.parseInt(parts[0]);
         int minute = Integer.parseInt(parts[1]);
         if (hour > 23 || minute > 59) {
             throw new StudyPlanException(new StudyPlanError.InvalidSchedule(
-                    "ساعت نامعتبر است: " + hhmm));
+                    "ساعت واردشده نامعتبر است: " + hhmm));
         }
         return LocalTime.of(hour, minute);
     }

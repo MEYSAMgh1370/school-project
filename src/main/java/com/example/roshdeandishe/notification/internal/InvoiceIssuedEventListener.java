@@ -52,7 +52,7 @@ class InvoiceIssuedEventListener {
                 return;
             }
             StudentInfo student = found.get();
-            String text = "فاکتور جدیدی به مبلغ " + event.amount() + " برای دانش‌آموز صادر شد.";
+            String text = "فاکتور شهریه به مبلغ " + event.amount() + " صادر شد.";
 
             List<Long> recipients = new ArrayList<>();
             recipients.add(student.userId());

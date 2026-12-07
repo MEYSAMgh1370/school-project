@@ -11,13 +11,13 @@
             title = "اعضای مدرسه")
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مدیریت اعضا، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مدیریت اعضا، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                 <div class="box" x-show="invite && !invite.emailSent">
                     <p class="mb-2">
                         ارسال ایمیل دعوت برای <strong x-text="invite && invite.fullName"></strong> ناموفق بود.
-                        لینک فعال‌سازی را دستی به او بدهید:
+                        این لینک فعال‌سازی را برای او بفرستید:
                     </p>
                     <div class="field has-addons">
                         <div class="control is-expanded">
@@ -84,7 +84,7 @@
                                     <div class="app-member-row__status">
                                         <span class="tag is-success" x-show="member.active && member.hasPassword">فعال</span>
                                         <span class="tag is-danger" x-show="!member.active">غیرفعال</span>
-                                        <span class="tag is-light" x-show="member.hasPassword">فعال‌سازی شده</span>
+                                        <span class="tag is-light" x-show="member.hasPassword">حساب فعال است</span>
                                         <span class="tag is-warning" x-show="!member.hasPassword">در انتظار فعال‌سازی</span>
                                     </div>
                                     <div class="app-member-row__actions">
@@ -93,7 +93,7 @@
                                             <span x-show="!member.active">فعال کردن</span>
                                         </button>
                                         <button class="button is-light" type="button" @click="sendInvite(member)">
-                                            ارسال/تکرار دعوت
+                                            ارسال دعوت‌نامه
                                         </button>
                                     </div>
                                 </div>
@@ -129,10 +129,10 @@
                             <div class="notification is-danger" role="alert"
                                  x-show="confirm && confirm.error"><span class="app-notice">@template.layout.icon(name = "alert", size = 20)<span x-text="confirm ? confirm.error : ''"></span></span></div>
                             <p class="has-text-weight-semibold">
-                                عضویتِ <span x-text="confirm ? confirm.member.fullName : ''"></span> در این مدرسه غیرفعال شود؟
+                                عضویت <span x-text="confirm ? confirm.member.fullName : ''"></span> در این مدرسه غیرفعال شود؟
                             </p>
                             <p class="has-text-grey is-size-7">
-                                دسترسیِ این عضو با این نقش به مدرسه بسته می‌شود. حساب کاربری و اطلاعاتش حذف نمی‌شود و هر وقت خواستید می‌توانید دوباره فعالش کنید.
+                                این عضو دسترسی خود را به مدرسه با این نقش از دست می‌دهد. حساب و اطلاعاتش باقی می‌ماند و می‌توانید عضویت او را دوباره فعال کنید.
                             </p>
                         </section>
                         <footer class="modal-card-foot">

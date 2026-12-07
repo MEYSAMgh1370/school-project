@@ -57,7 +57,7 @@ class HeaderService {
         requireEditable(new EditRule(iamFacade, schoolId, actorUserId), entity);
         if (sheetRepository.existsByHeaderId(headerId)) {
             throw new QuestionBoxException(new QuestionBoxError.InvalidSheet(
-                    "این سربرگ در برگه‌ای استفاده شده است؛ اول آن را از برگه‌ها بردارید."));
+                    "این سربرگ در برگه‌ای استفاده شده است. پیش از حذف سربرگ، آن را از برگه‌ها بردارید."));
         }
         headerRepository.delete(entity);
     }
@@ -75,7 +75,7 @@ class HeaderService {
         EditRule rule = new EditRule(iamFacade, schoolId, actorUserId);
         requireEditable(rule, entity);
         if (entity.getMode() != HeaderMode.IMAGE) {
-            throw new QuestionBoxException(new QuestionBoxError.InvalidSheet("فقط سربرگِ تصویری تصویر می‌گیرد."));
+            throw new QuestionBoxException(new QuestionBoxError.InvalidSheet("بارگذاری تصویر فقط برای سربرگ تصویری ممکن است."));
         }
         entity.setImageContentType(ImageValidator.validate(content));
         entity.setImage(content);
@@ -105,16 +105,16 @@ class HeaderService {
 
     private static void validate(NewHeader h) {
         if (h == null || h.name() == null || h.name().isBlank()) {
-            throw new QuestionBoxException(new QuestionBoxError.InvalidSheet("نام سربرگ نباید خالی باشد."));
+            throw new QuestionBoxException(new QuestionBoxError.InvalidSheet("نام سربرگ را وارد کنید."));
         }
         if (h.name().strip().length() > 128) {
-            throw new QuestionBoxException(new QuestionBoxError.InvalidSheet("نام سربرگ حداکثر ۱۲۸ نویسه است."));
+            throw new QuestionBoxException(new QuestionBoxError.InvalidSheet("نام سربرگ می‌تواند حداکثر ۱۲۸ نویسه داشته باشد."));
         }
         if (h.mode() == null) {
             throw new QuestionBoxException(new QuestionBoxError.InvalidSheet("حالت سربرگ را مشخص کنید."));
         }
         if (h.mode() == HeaderMode.LAYOUT && h.layout() == null) {
-            throw new QuestionBoxException(new QuestionBoxError.InvalidSheet("برای سربرگِ قالبی یک چیدمان انتخاب کنید."));
+            throw new QuestionBoxException(new QuestionBoxError.InvalidSheet("برای سربرگ قالبی یک چیدمان انتخاب کنید."));
         }
     }
 

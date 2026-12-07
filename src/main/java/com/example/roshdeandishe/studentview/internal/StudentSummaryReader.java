@@ -83,7 +83,7 @@ class StudentSummaryReader {
         } else {
             value = g.numericScore() == null ? "—" : g.numericScore().stripTrailingZeros().toPlainString();
         }
-        return new StudentSummary.GradeLine(g.courseName() == null ? "نمره‌ی کل" : g.courseName(),
+        return new StudentSummary.GradeLine(g.courseName() == null ? "نمرهٔ کل" : g.courseName(),
                 g.term() == null ? "" : g.term().name().equals("FIRST") ? "نوبت اول" : "نوبت دوم", value);
     }
 

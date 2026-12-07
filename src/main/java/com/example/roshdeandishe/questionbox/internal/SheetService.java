@@ -161,30 +161,30 @@ class SheetService {
 
     private static void validateShape(SheetDraft d) {
         if (d == null || d.title() == null || d.title().isBlank()) {
-            throw invalid("عنوان برگه نباید خالی باشد.");
+            throw invalid("عنوان برگه را وارد کنید.");
         }
         if (d.title().strip().length() > MAX_TITLE) {
-            throw invalid("عنوان برگه حداکثر " + MAX_TITLE + " نویسه است.");
+            throw invalid("عنوان برگه می‌تواند حداکثر " + MAX_TITLE + " نویسه داشته باشد.");
         }
         if (d.sections() == null || d.sections().isEmpty()) {
             throw invalid("برگه باید دست‌کم یک بخش داشته باشد.");
         }
         for (SectionDraft s : d.sections()) {
             if (s == null || s.title() == null || s.title().isBlank()) {
-                throw invalid("هر بخش باید عنوان داشته باشد.");
+                throw invalid("برای هر بخش عنوانی وارد کنید.");
             }
             if (s.title().strip().length() > MAX_TITLE) {
-                throw invalid("عنوان بخش حداکثر " + MAX_TITLE + " نویسه است.");
+                throw invalid("عنوان بخش می‌تواند حداکثر " + MAX_TITLE + " نویسه داشته باشد.");
             }
             for (ItemRef item : s.items() == null ? List.<ItemRef>of() : s.items()) {
                 if (item == null || item.source() == null || item.questionId() == null) {
-                    throw invalid("هر آیتم باید منبع و شناسه‌ی سؤال داشته باشد.");
+                    throw invalid("برای هر سؤال در برگه، منبع و شناسهٔ سؤال را مشخص کنید.");
                 }
             }
         }
         if (d.headerValues() != null && d.headerValues().values().stream()
                 .anyMatch(v -> v != null && v.strip().length() > MAX_VALUE)) {
-            throw invalid("مقدار فیلدهای سربرگ حداکثر " + MAX_VALUE + " نویسه است.");
+            throw invalid("متن هر فیلد سربرگ می‌تواند حداکثر " + MAX_VALUE + " نویسه داشته باشد.");
         }
     }
 
@@ -213,10 +213,10 @@ class SheetService {
                     .map(QuestionImageRepository.ImageMeta::getQuestionId).collect(Collectors.toSet());
             for (Long id : newBox) {
                 if (!found.containsKey(id)) {
-                    throw invalid("سؤال " + id + " در باکس این مدرسه نیست یا حذف شده است.");
+                    throw invalid("سؤال " + id + " در باکس سؤالات این مدرسه در دسترس نیست.");
                 }
                 if (needStem.contains(id) && !withStem.contains(id)) {
-                    throw invalid("سؤال فقط‌تصویر " + id + " هنوز تصویر ندارد.");
+                    throw invalid("برای سؤال «فقط تصویر» با شناسهٔ " + id + " هنوز تصویری بارگذاری نشده است.");
                 }
             }
         }
@@ -225,20 +225,20 @@ class SheetService {
             boolean bankEntitled = iamFacade.checkAccess(new IamFacade.UserId(actorUserId),
                     new IamFacade.ModuleCode("CURRICULUM"), new AccessContext.SchoolContext(schoolId)).isGranted();
             if (!bankEntitled) {
-                throw invalid("بانک سؤال برای این مدرسه فعال نیست؛ فقط سؤال‌های باکس را می‌توانید به برگه اضافه کنید.");
+                throw invalid("بانک سؤال برای این مدرسه فعال نیست. می‌توانید از باکس سؤالات به برگه سؤال اضافه کنید.");
             }
             Set<Long> visible = curriculumFacade.findQuestionsVisibleToSchool(schoolId, newBank).stream()
                     .map(q -> q.id().value()).collect(Collectors.toSet());
             for (Long id : newBank) {
                 if (!visible.contains(id)) {
-                    throw invalid("سؤال بانک " + id + " برای این مدرسه در دسترس نیست.");
+                    throw invalid("سؤال با شناسهٔ " + id + " در بانک سؤال این مدرسه در دسترس نیست.");
                 }
             }
         }
         Long headerId = d.headerId();
         if (headerId != null && !headerId.equals(currentHeaderId)) {
             HeaderRow header = headerRepository.findRowByIdAndSchoolId(headerId, schoolId)
-                    .orElseThrow(() -> invalid("سربرگ " + headerId + " در این مدرسه نیست."));
+                    .orElseThrow(() -> invalid("سربرگ با شناسهٔ " + headerId + " در این مدرسه یافت نشد."));
             if (!HeaderService.toInfo(header, false).complete()) {
                 throw invalid("سربرگ «" + header.name() + "» هنوز تصویر ندارد.");
             }

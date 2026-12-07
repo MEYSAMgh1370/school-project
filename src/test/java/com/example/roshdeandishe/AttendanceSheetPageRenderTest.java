@@ -15,7 +15,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * قالبِ «برگه‌ی حضور و غیابِ دانش‌آموز» (openspec/changes/attendance-reports.md) بدون Spring و Docker: کنترل‌های
+ * قالبِ «برگهٔ حضور و غیابِ دانش‌آموز» (openspec/changes/attendance-reports.md) بدون Spring و Docker: کنترل‌های
  * پنهان در چاپ، ساختارِ برگه، حالت‌ها، ترتیبِ اسکریپت‌ها و نبودنِ ویژگیِ فیزیکیِ راست/چپ. رفتارِ چاپ در مرورگر دیده می‌شود.
  */
 class AttendanceSheetPageRenderTest {
@@ -43,9 +43,9 @@ class AttendanceSheetPageRenderTest {
         String html = render();
 
         assertThat(html).contains("x-data=\"attendanceSheetPage()\"", "data-student-id=\"41\"");
-        assertThat(html).contains("id=\"sheetPrint\"", "@click=\"printSheet\"", "چاپ / ذخیره PDF</button>");
+        assertThat(html).contains("id=\"sheetPrint\"", "@click=\"printSheet\"", "چاپ یا ذخیرهٔ PDF</button>");
         assertThat(html).contains("id=\"sheetBack\"", "href=\"/attendance/report\"", "بازگشت به گزارش");
-        assertThat(html).contains("بازه از صفحه‌ی گزارش می‌آید");
+        assertThat(html).contains("برای تغییر بازه، به صفحهٔ «گزارش حضور و غیاب» برگردید");
         assertThat(html.split("button is-link", -1).length - 1).isEqualTo(1);
         // نوار کنترل و پیام‌های صفحه با no-print از چاپ حذف می‌شوند؛ خودِ برگه نه
         assertThat(html).contains("app-sheet-toolbar no-print", "app-sheet-notice no-print");
@@ -59,7 +59,7 @@ class AttendanceSheetPageRenderTest {
     void theSheetShowsTitleStudentRangePercentClassSummaryAndTheDatedList() {
         String html = render();
 
-        assertThat(html).contains("<h1 class=\"title is-4 mb-1\">برگه‌ی حضور و غیاب</h1>");
+        assertThat(html).contains("<h1 class=\"title is-4 mb-1\">برگهٔ حضور و غیاب</h1>");
         assertThat(html).contains("x-text=\"schoolName\"", "x-text=\"sheet.studentName\"", "x-text=\"rangeText()\"");
         // درصد: نوارِ native + عددِ متنی
         assertThat(html).contains("<progress class=\"progress is-primary\" max=\"100\"", "x-text=\"percentText(sheet.presentPercent)\"");

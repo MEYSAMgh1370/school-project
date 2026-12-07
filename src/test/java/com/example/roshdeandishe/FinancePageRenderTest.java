@@ -43,10 +43,10 @@ class FinancePageRenderTest {
         String html = render();
 
         assertThat(html).contains("id=\"financeFirstName\"").contains("id=\"financeLastName\"").contains("id=\"financeSearch\"");
-        assertThat(html).contains(">همه</span>").contains(">فقط امسال</span>").contains(">سال‌های پیش</span>");
+        assertThat(html).contains(">همه</span>").contains(">سال تحصیلی جاری</span>").contains(">بدهکاران سال‌های قبل</span>");
         assertThat(html).contains("data-scope-chip").contains("fa(counts.all)").contains("fa(counts.current)").contains("fa(counts.previous)")
                 .contains(":aria-pressed=\"scope === 'current' ? 'true' : 'false'\"");
-        assertThat(html).contains("data-debt-chip").contains("بدهی پیشین").contains("مانده‌ی کل")
+        assertThat(html).contains("data-debt-chip").contains("بدهی سال‌های قبل").contains("ماندهٔ کل")
                 .contains("loadMoreStudents()");
     }
 
@@ -66,7 +66,7 @@ class FinancePageRenderTest {
 
         assertThat(html).contains("id=\"tuitionAmount\"").contains("@submit.prevent=\"setTuitionFee\"")
                 .contains("ثبت شهریه");
-        assertThat(html).contains("صدور فاکتورهای این سال برای دانش‌آموزان بدون فاکتور").contains("@click=\"askBackfill\"");
+        assertThat(html).contains("صدور فاکتورهای باقی‌ماندهٔ سال جاری").contains("@click=\"askBackfill\"");
         assertThat(html).contains("/js/finance-logic.js").contains("/js/date-input.js");
     }
 
@@ -76,7 +76,7 @@ class FinancePageRenderTest {
 
         assertThat(html).contains("data-invoice-audit-link")
                 .contains(":href=\"'/finance-audit?invoiceId=' + encodeURIComponent(invoice.id)\"")
-                .contains(">سابقه‌ی این فاکتور</a>");
+                .contains(">سابقهٔ این فاکتور</a>");
     }
 
     @Test
@@ -92,19 +92,19 @@ class FinancePageRenderTest {
                 .contains("x-for=\"discount in discounts\"");
         // تخفیف مشروط: چک‌باکس، تاریخ با برچسب و راهنما، ستون وضعیت و خطِ تخفیف‌های در انتظار
         assertThat(html).contains("تخفیف مشروط").contains("x-model=\"discountForm.conditional\"")
-                .contains("'discountDeadline-' + invoice.id").contains("در صورت تسویه‌ی کامل تا تاریخ")
-                .contains("اگر تا پایان این روز کل مبلغ قابل پرداخت تسویه نشود، تخفیف خودکار لغو می‌شود.")
+                .contains("'discountDeadline-' + invoice.id").contains("مهلت تسویهٔ کامل")
+                .contains("اگر فاکتور تا پایان این روز تسویه نشود، تخفیف به‌طور خودکار لغو می‌شود.")
                 .contains("!discountDeadlineValid()").contains("data-discount-row").contains("data-payment-row")
                 .doesNotContain("<table").doesNotContain("table-container")
                 .contains("discountStatusLabel(discount)").contains("data-pending-discount")
-                .contains("در صورت عدم تسویه‌ی کامل ساقط می‌شود").contains("در مبلغ قابل پرداخت حساب نمی‌شوند");
+                .contains("اگر تا پایان مهلت تسویه نشود، تخفیف لغو می‌شود").contains("از مبلغ قابل پرداخت کم نمی‌شوند");
         // اقساط: تعریف / تغییر تعداد / ویرایش با شاخص جمع
         assertThat(html).contains("id=\"installmentsOffHint\"").contains("تعریف اقساط").contains("تغییر تعداد اقساط")
-                .contains("فقط اقساط پرداخت‌نشده جایگزین می‌شوند")
+                .contains("اقساط پرداخت‌شده و سوابق پرداخت حفظ می‌شوند")
                 .contains("@submit.prevent=\"generateInstallments(invoice)\"")
-                .contains("ویرایش مبالغ و تاریخ‌ها").contains("جمع اقساط:").contains("باید برابر باشد با")
+                .contains("ویرایش مبالغ و تاریخ‌ها").contains("جمع اقساط:").contains("باید برابر با این مبلغ باشد")
                 .contains("canSaveEdit(invoice)").contains("saveEditing(invoice)")
-                .contains("اقساط تعریف‌شده فقط‌خواندنی است");
+                .contains("اقساط فعلی قابل ویرایش نیستند");
         // راهنمای خاموش بودن اقساط به صفحه‌ی تنظیمات پیوند می‌دهد، نه فقط متن
         assertThat(html).contains("id=\"installmentsOffHint\"").contains("href=\"/settings\"")
                 .contains("data-installments-settings-link");
@@ -116,7 +116,7 @@ class FinancePageRenderTest {
         assertThat(html).contains("'installmentAmount-' + item.id").contains("'installmentDue-' + item.id");
         // قسطِ بدون سررسید: برچسبِ نمایش و راهنمای ورودیِ اختیاری، بدون صدا زدنِ formatDate روی null
         assertThat(html).contains("بدون سررسید").contains("FinanceLogic.isUndated(item)")
-                .contains("اختیاری — تاریخ را بعداً هم می‌شود تعیین کرد")
+                .contains("اختیاری. می‌توانید سررسید را بعداً تعیین کنید")
                 .contains("'installmentDueHelp-' + item.id");
     }
 }

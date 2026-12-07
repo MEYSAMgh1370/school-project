@@ -73,7 +73,7 @@ class FinanceAuditPageRenderTest {
         // `&&` در پارامترِ show از partial escape می‌شود؛ مرورگر قبل از Alpine دوباره decode می‌کند
         String html = HtmlUtils.htmlUnescape(render());
 
-        assertThat(html).contains("در این بازه تغییر مالی‌ای ثبت نشده است. هر پرداخت، تخفیف و تغییر اقساط اینجا ثبت می‌شود.");
+        assertThat(html).contains("موردی با فیلترهای انتخاب‌شده پیدا نشد. برای دیدن موارد بیشتر، فیلترها را تغییر دهید یا «پاک کردن فیلترها» را بزنید.");
         assertThat(html).contains("x-show=\"!loading && !error && items.length === 0\"").contains("x-if=\"!blocked\"");
         // هیچ فرمِ نوشتنی در صفحه نیست: تنها فرمِ محتوا فیلتر است (فقط‌خواندنی بودنِ اسکریپت در finance-audit-logic.test.js)
         assertThat(html.split("id=\"financeAuditFilters\"", -1).length - 1).isEqualTo(1);

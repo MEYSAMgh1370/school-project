@@ -55,11 +55,11 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
             if (!this.timezone.trim() || !this.locale.trim()) {
-                this.errorMessage = 'منطقه‌ی زمانی و زبان/منطقه را وارد کنید.';
+                this.errorMessage = 'منطقهٔ زمانی و زبان و منطقه را وارد کنید.';
                 return;
             }
             if (this.slug.trim() && !this.slugValid) {
-                this.errorMessage = 'نشانی اختصاصی معتبر نیست؛ فقط حروف کوچک انگلیسی، رقم و خط تیره (۳ تا ۶۳ نویسه) مجاز است.';
+                this.errorMessage = 'نشانی باید ۳ تا ۶۳ نویسه باشد. از حروف کوچک انگلیسی، رقم یا خط تیره استفاده کنید. خط تیره در ابتدا و انتها مجاز نیست.';
                 return;
             }
             this.submitting = true;

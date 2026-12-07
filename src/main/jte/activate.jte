@@ -16,15 +16,15 @@
                         @if(model.broken())
                             <div class="notification is-warning" role="status">
                                 @if(model.used())
-                                    این دعوت‌نامه قبلاً استفاده شده است. اگر حسابتان را فعال کرده‌اید، با همان رمز وارد شوید.
+                                    این دعوت‌نامه قبلاً استفاده شده است. با ایمیل و رمز عبور خود وارد شوید.
                                 @elseif(model.expired())
-                                    این لینک دعوت منقضی شده است. از مدیر مدرسه‌تان بخواهید دعوت‌نامه‌ی تازه‌ای برایتان بفرستد.
+                                    اعتبار لینک دعوت تمام شده است. از مدیر مدرسه بخواهید دعوت‌نامهٔ جدیدی برایتان بفرستد.
                                 @else
-                                    این لینک دعوت نامعتبر است. آن را کامل کپی کرده‌اید؟ اگر مشکل ادامه داشت، از مدیر مدرسه‌تان بخواهید دعوت‌نامه‌ی تازه‌ای بفرستد.
+                                    لینک دعوت معتبر نیست. مطمئن شوید لینک را کامل باز کرده‌اید. اگر مشکل باقی ماند، از مدیر مدرسه بخواهید دعوت‌نامهٔ جدیدی بفرستد.
                                 @endif
                             </div>
                             <p class="has-text-centered mt-4">
-                                <a class="button is-link is-light" href="/login">رفتن به صفحه‌ی ورود</a>
+                                <a class="button is-link is-light" href="/login">رفتن به صفحهٔ ورود</a>
                             </p>
                         @else
                             @if(model.valid())
@@ -33,9 +33,9 @@
                                     <p class="is-size-7" dir="ltr">${model.invite().email()}</p>
                                     @for(var membership : model.invite().memberships())
                                         <p class="mt-2">
-                                            دعوت‌شده به‌عنوان <strong>${membership.roleLabel()}</strong>
+                                            شما با نقش <strong>${membership.roleLabel()}</strong>
                                             @if(membership.schoolName() != null)
-                                                در <strong>${membership.schoolName()}</strong>
+                                                به مدرسهٔ <strong>${membership.schoolName()}</strong> دعوت شده‌اید.
                                             @endif
                                         </p>
                                     @endfor
@@ -66,7 +66,7 @@
                                                     x-text="showPassword ? 'پنهان' : 'نمایش'">نمایش</button>
                                         </div>
                                     </div>
-                                    <p class="help is-danger" role="alert" x-cloak x-show="passwordTooShort"><span class="app-notice">@template.layout.icon(name = "alert", size = 16)<span>رمز عبور باید حداقل ۸ کاراکتر باشد.</span></span></p>
+                                    <p class="help is-danger" role="alert" x-cloak x-show="passwordTooShort"><span class="app-notice">@template.layout.icon(name = "alert", size = 16)<span>رمز عبور باید دست‌کم ۸ نویسه داشته باشد.</span></span></p>
                                 </div>
 
                                 <div class="field">
@@ -76,7 +76,7 @@
                                                x-model="confirmPassword" autocomplete="new-password" required
                                                :dir="showPassword ? 'ltr' : null">
                                     </div>
-                                    <p class="help is-danger" role="alert" x-cloak x-show="passwordsMismatch"><span class="app-notice">@template.layout.icon(name = "alert", size = 16)<span>رمزهای عبور یکسان نیستند.</span></span></p>
+                                    <p class="help is-danger" role="alert" x-cloak x-show="passwordsMismatch"><span class="app-notice">@template.layout.icon(name = "alert", size = 16)<span>رمز عبور و تکرار آن یکسان نیستند.</span></span></p>
                                 </div>
 
                                 <div class="field">

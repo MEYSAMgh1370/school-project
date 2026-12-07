@@ -73,7 +73,7 @@ class InviteActivationFlowIntegrationTest {
         mockMvc.perform(get("/activate").param("token", issued.token()))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(email)))
-                .andExpect(content().string(containsString("دعوت‌شده به‌عنوان")))
+                .andExpect(content().string(containsString("شما با نقش")))
                 .andExpect(content().string(containsString("<strong>معلم</strong>")))
                 .andExpect(content().string(containsString(schoolName)))
                 // با لینک، فیلدِ «کد دعوت» دستی نیست
@@ -86,7 +86,7 @@ class InviteActivationFlowIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("data-manual-token=\"true\"")))
                 .andExpect(content().string(containsString("فعال‌سازی حساب")))
-                .andExpect(content().string(not(containsString("دعوت‌شده به‌عنوان"))));
+                .andExpect(content().string(not(containsString("شما با نقش"))));
     }
 
     @Test
@@ -97,7 +97,7 @@ class InviteActivationFlowIntegrationTest {
         assertThat(iamFacade.describeInvite("no-such-token").state()).isEqualTo(InviteState.UNKNOWN);
         mockMvc.perform(get("/activate").param("token", "no-such-token"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("این لینک دعوت نامعتبر است")))
+                .andExpect(content().string(containsString("لینک دعوت معتبر نیست")))
                 .andExpect(content().string(not(containsString("تکرار رمز عبور"))))
                 .andExpect(content().string(not(containsString(email))));
 
@@ -105,8 +105,8 @@ class InviteActivationFlowIntegrationTest {
                 issued.token());
         assertThat(iamFacade.describeInvite(issued.token()).state()).isEqualTo(InviteState.EXPIRED);
         mockMvc.perform(get("/activate").param("token", issued.token()))
-                .andExpect(content().string(containsString("منقضی شده است")))
-                .andExpect(content().string(containsString("دعوت‌نامه‌ی تازه‌ای")))
+                .andExpect(content().string(containsString("اعتبار لینک دعوت تمام شده است")))
+                .andExpect(content().string(containsString("دعوت‌نامهٔ جدیدی")))
                 .andExpect(content().string(not(containsString(email))));
 
         jdbcTemplate.update("update iam.invite_tokens set expires_at = now() + interval '1 day', redeemed_at = now() where token = ?",
@@ -137,7 +137,7 @@ class InviteActivationFlowIntegrationTest {
     }
 
     private InviteIssued invite(String email, String roleCode) {
-        IamFacade.UserId userId = iamFacade.findOrCreateUser(email, "عضو دعوت‌شده");
+        IamFacade.UserId userId = iamFacade.findOrCreateUser(email, "عضو دعوت شده");
         Long membershipId = iamFacade.createMembership(userId, 1L, roleCode);
         return iamFacade.issueInviteToken(1L, membershipId).orElseThrow();
     }

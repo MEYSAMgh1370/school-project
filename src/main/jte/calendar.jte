@@ -17,7 +17,7 @@
                 <div>
                     @template.layout.page-header(
                         title = "تقویم مدرسه",
-                        subtitle = "روزهای تعطیلِ مدرسه؛ در این روزها حضور و غیاب گرفته نمی‌شود.")
+                        subtitle = "روزهای تعطیل مدرسه. برای این روزها حضور و غیاب ثبت نمی‌شود.")
                 </div>
             </div>
             <div class="level-right" x-cloak x-show="schoolId">
@@ -26,7 +26,7 @@
         </div>
 
         @template.layout.school-scope(
-            noSchoolMessage = "برای مدیریت تقویم، یک مدرسه از سوییچر بالا انتخاب کنید.",
+            noSchoolMessage = "برای مدیریت تقویم، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             content = @`
 
                 <div x-show="!blocked">
@@ -63,7 +63,7 @@
                     @template.layout.empty-state(
                         show = "loaded && !loading && entries.length === 0",
                         art = "calendar",
-                        message = @`در این ماه روز تعطیلی ثبت نشده است. با «افزودن روز تعطیل» تعطیلی‌های رسمی و روزهایی را که مدرسه بسته است ثبت کنید تا در آن روزها حضور و غیاب گرفته نشود. آخرِ هفته‌ی مدرسه خودکار تعطیل است و نیازی به ثبت ندارد.`)
+                        message = @`برای این ماه تعطیلی‌ای ثبت نشده است. برای ثبت تعطیلی مدرسه «افزودن روز تعطیل» را بزنید. تعطیلی آخر هفته به‌طور خودکار اعمال می‌شود.`)
 
                     <div class="table-container" x-show="entries.length > 0">
                         <table class="table is-fullwidth is-striped" id="calendarTable">
@@ -116,7 +116,7 @@
                                                x-model="add.date" :class="{ 'is-danger': add.dateError }">
                                     </div>
                                     <p class="help is-danger" role="alert" x-show="add.dateError"><span class="app-notice">@template.layout.icon(name = "alert", size = 16)<span x-text="add.dateError"></span></span></p>
-                                    <p class="help" x-show="!add.dateError">تاریخ را به شکل سال/ماه/روز بنویسید؛ ارقام فارسی هم پذیرفته می‌شود.</p>
+                                    <p class="help" x-show="!add.dateError">تاریخ را به شکل سال/ماه/روز وارد کنید. رقم‌های فارسی هم پذیرفته می‌شوند.</p>
                                 </div>
 
                                 <div class="field">
@@ -155,7 +155,7 @@
                                 (<span x-text="confirm ? dayShort(confirm.day) : ''"></span>) مطمئن هستید؟
                             </p>
                             <p class="has-text-grey is-size-7">
-                                بعد از حذف، در آن روز دوباره می‌توان حضور و غیاب گرفت.
+                                پس از حذف این تعطیلی، اگر روز درسی باشد، امکان ثبت حضور و غیاب فراهم می‌شود.
                             </p>
                         </section>
                         <footer class="modal-card-foot">

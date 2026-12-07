@@ -21,14 +21,14 @@ public final class StudyPlanException extends RuntimeException {
             case StudyPlanError.InvalidPlan e -> e.detail();
             case StudyPlanError.InvalidWeekCourse e -> e.detail();
             case StudyPlanError.DuplicateWeekCourse e ->
-                    "برای این برنامه در هفته‌ی " + e.weekStart() + " سرفصل " + e.courseTopicId() + " قبلاً ثبت شده است.";
+                    "برای این برنامه در هفتهٔ شروع‌شده از " + e.weekStart() + " سرفصل " + e.courseTopicId() + " قبلاً ثبت شده است.";
             case StudyPlanError.InvalidSchedule e -> e.detail();
             case StudyPlanError.InvalidWeekStart e -> e.detail();
-            case StudyPlanError.WeekNotEmpty e -> "هفته‌ی " + e.weekStart() + " خالی نیست.";
+            case StudyPlanError.WeekNotEmpty e -> "برای هفتهٔ شروع‌شده از " + e.weekStart() + " بازهٔ مطالعه ثبت شده است.";
             case StudyPlanError.ScheduleTooSmall e ->
-                    "مجموع زمان آزاد برنامه (" + e.totalMinutes() + " دقیقه) کمتر از ۱۸۰ دقیقه است.";
+                    "زمان آزاد برای پیشنهاد برنامه باید دست‌کم ۱۸۰ دقیقه باشد. زمان آزاد فعلی " + e.totalMinutes() + " دقیقه است.";
             case StudyPlanError.PlanNotAssigned e ->
-                    "دانش‌آموز " + e.studentId() + " هنوز به هیچ برنامه‌ای تخصیص داده نشده است.";
+                    "هنوز برنامهٔ مطالعه‌ای برای دانش‌آموز " + e.studentId() + " تعیین نشده است.";
             case StudyPlanError.IntervalNotFound e -> "بازه‌ای با شناسه " + e.intervalId() + " در این مدرسه یافت نشد.";
             case StudyPlanError.IntervalOverlaps e -> e.detail();
             case StudyPlanError.InvalidInterval e -> e.detail();

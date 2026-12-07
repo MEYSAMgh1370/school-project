@@ -104,11 +104,11 @@ class RolelessUserFlowIntegrationTest {
     void theRegisterPageTellsInviteesNotToRegisterExceptOnTheSchoolRegistrationPath() throws Exception {
         mockMvc.perform(get("/register"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("ثبت‌نام لازم نیست")))
+                .andExpect(content().string(containsString("نیازی به ثبت‌نام ندارید")))
                 .andExpect(content().string(containsString("href=\"/activate\"")));
         mockMvc.perform(get("/register").param("next", "/schools/new"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(not(containsString("ثبت‌نام لازم نیست"))));
+                .andExpect(content().string(not(containsString("نیازی به ثبت‌نام ندارید"))));
     }
 
     // ---- helpers -------------------------------------------------------------------------------
