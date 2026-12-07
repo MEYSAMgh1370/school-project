@@ -110,8 +110,6 @@ public class TenantResolverFilter extends OncePerRequestFilter {
             "/yearly-plan",
             // «غیبت‌های من»: همان استدلال /my-timetable (fetch آن /api/me است و schoolId از path می‌آید)
             "/my-attendance",
-            "/homework",
-            "/my-homework",
             "/approval-queue",
             // صفحه‌ی ثبت مدرسه: مدرسه هنوز وجود ندارد که schoolId داشته باشد
             "/schools/new",

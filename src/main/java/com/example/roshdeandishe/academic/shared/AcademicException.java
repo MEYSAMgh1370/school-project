@@ -21,11 +21,6 @@ public final class AcademicException extends RuntimeException {
                     "پاسخ دانش‌آموز تغییر کرده است. به فهرست پاسخ‌ها برگردید و نسخهٔ جدید را بررسی کنید.";
             case AcademicError.HomeworkClosed e -> e.reason();
             case AcademicError.StudentNotFound e -> "دانش‌آموز با شناسه " + e.studentId() + " یافت نشد.";
-            case AcademicError.HomeworkNotFound e -> "تکلیف یا پاسخ مورد نظر یافت نشد.";
-            case AcademicError.InvalidHomework e -> e.reason();
-            case AcademicError.HomeworkSubmissionChanged e ->
-                    "پاسخ دانش‌آموز تغییر کرده است. به فهرست پاسخ‌ها برگردید و نسخهٔ جدید را بررسی کنید.";
-            case AcademicError.HomeworkClosed e -> e.reason();
             case AcademicError.HomeworkReviewNotFound e -> "درخواست بررسی تکلیف یافت نشد.";
             case AcademicError.HomeworkReviewConflict e -> e.reason();
             case AcademicError.HomeworkSelfReview e -> "نمی‌توانید دربارهٔ تکلیفی که خودتان ایجاد کرده‌اید تصمیم بگیرید.";
