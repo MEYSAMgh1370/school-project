@@ -1,10 +1,10 @@
 # Edu backend roadmap
 
-Status: proposed, updated 2026-11-30. The first implementation slice is class homework. Product decisions are open unless recorded in a feature proposal or decision record.
+Status: stage 1 implemented. Later stages are proposed. Product decisions are open unless recorded in a feature proposal or decision record.
 
 ## Start here in a new session
 
-> Read `openspec/changes/edu-backend-roadmap.md`. Check the current implementation and help me design the first unfinished slice. Start with homework and confirm who can publish an assignment before implementing the workflow. Use my published edu project as the frontend reference.
+> Read `openspec/changes/edu-backend-roadmap.md`. Check the current implementation and help me design the first unfinished slice. Use my published edu project as the frontend reference.
 
 1. Read [AGENTS.md](../../AGENTS.md), [the OpenSpec index](../project.md), and [current system behavior](../specs/current-system.md). Check the working tree, migrations, and relevant tests for features that may have landed since this roadmap was written.
 2. Use the [published edu app](https://remix-school-project-9861.ai.studio/) for screen layouts, styles, and interactions. Use the [edu GitHub repository](https://github.com/MEYSAMgh1370/edu) for component source. If they differ, use the published screen for visual behavior and identify any product decision the difference raises. Use the school app's JTE, Bulma, and Alpine conventions to connect the design to real APIs.
@@ -19,7 +19,7 @@ The school app already has class enrollment, grades, exams, daily attendance and
 
 | Stage | Feature | Scope and decisions |
 | --- | --- | --- |
-| 1 | Homework and submissions | One class assignment from teacher to student submission to returned feedback. Decide publication, class eligibility, due dates, retries or resubmission, guardian visibility, and attachment policy. |
+| 1 | Homework and submissions | Implemented. Direct publication, a text submission with revisions before the deadline or feedback, and written feedback. See [class homework](class-homework.md). |
 | 2 | Approval queue | Use the homework workflow to establish submission for review, approval, change requests, rejection, and decision history. Confirm who can review, whether authors can approve their own work, and which schools or roles require approval. Extend to exams, teaching materials, and announcements after each publication contract is agreed. |
 | 3 | Notification center and dashboard analytics | Start from existing exam deadlines, tuition dues, and calendar events. Define unread state, recipient scope, and deduplication. Use existing attendance and grade data for charts, with agreed date ranges, denominators, and behavior for unrecorded data. Reuse the current tuition percentage and settle the [monetary unit](finance-monetary-unit.md) before adding dashboard amounts. |
 | 4 | Announcements, stories, and public portal | Extend the existing `/s/{slug}` entry route with approved school-managed public information. Add audience-scoped announcements, then expiring stories. Decide publication permissions, audience, retention, viewer-list access, and whether external sharing is in scope before exposing content publicly. |
@@ -29,11 +29,13 @@ The school app already has class enrollment, grades, exams, daily attendance and
 
 Stages express the suggested delivery order. If publication requires approval from the first release, bring the minimum homework review and decision history from stage 2 into stage 1.
 
-## First slice: homework
+## Class homework
+
+Implemented in the [class homework change](class-homework.md), which records the publication, eligibility, deadline, revision, and authorization rules.
 
 **Target flow.** A teacher creates homework for one class. The assignment becomes visible to eligible students after the agreed publication step. A student submits work, the teacher returns feedback, and the student can see their own feedback. Use the published edu «تکالیف کلاسی» and «تکالیف درسی من» screens as the reference.
 
-**Decide first.** Can the teacher publish directly, or does an authorized reviewer have to approve it? Record which school or role policies apply. Then resolve the minimum related decisions for the slice:
+**Original design questions.** Can the teacher publish directly, or does an authorized reviewer have to approve it? Record which school or role policies apply. Then resolve the minimum related decisions for the slice:
 
 - Which teachers can assign to a class, and how do enrollment changes affect assignment and submission access?
 - Are deadlines required? Is late work or resubmission allowed, and when can students see feedback?
@@ -41,7 +43,7 @@ Stages express the suggested delivery order. If publication requires approval fr
 - Does the first slice include a guardian view? If so, decide which linked guardians can view or submit work.
 - Confirm ownership in `academic` or a new module after inspecting the existing class, enrollment, permission, and entitlement boundaries. Record that choice in the feature proposal.
 
-**Implementation sequence.**
+**Original implementation sequence.**
 
 1. Inspect [AcademicFacade](../../src/main/java/com/example/roshdeandishe/academic/AcademicFacade.java), [ClassController](../../src/main/java/com/example/roshdeandishe/academic/controller/ClassController.java), and [MyGradesController](../../src/main/java/com/example/roshdeandishe/academic/controller/MyGradesController.java) for class and self-service scoping. Check related tests and [the existing homework proposal](proposed-work.md#homework-feed-messaging-and-video).
 2. Specify the assignment and submission states, permissions, tenant and class boundaries, and API contract. Add any required Flyway migration and ship the teacher and student flows through the normal web entry points.
@@ -51,5 +53,5 @@ Stages express the suggested delivery order. If publication requires approval fr
 
 | Slice | State | Proposal or implementation |
 | --- | --- | --- |
-| Class homework | Proposed. Publication policy is the first open decision. | Feature-specific proposal pending |
+| Class homework | Implemented | [Class homework and submissions](class-homework.md) |
 | Approval queue and later stages | Proposed | Add a link here when a feature proposal is recorded |

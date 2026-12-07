@@ -100,6 +100,8 @@ public class TenantResolverFilter extends OncePerRequestFilter {
             // /my-grades برای صفحه‌ی «برنامه‌ی کلاسی من» (fetch آن /api/me است)
             "/timetable",
             "/my-timetable",
+            "/homework",
+            "/my-homework",
             // حضور و غیاب (/attendance و /attendance/report) و تقویم مدرسه (/calendar): همان استدلال /people
             // برای خودِ صفحه؛ fetchهای آن‌ها به /api/admin/schools/{id}/attendance و .../calendar هدر را می‌فرستند
             "/attendance",

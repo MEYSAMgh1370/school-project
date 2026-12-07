@@ -30,6 +30,14 @@ public class AcademicExceptionHandler {
     @ExceptionHandler(AcademicException.class)
     public ProblemDetail handleAcademicException(AcademicException ex) {
         return switch (ex.error()) {
+            case AcademicError.HomeworkNotFound e -> ProblemDetailFactory.problem(
+                    HttpStatus.NOT_FOUND, "homework-not-found", "تکلیف یا پاسخ یافت نشد", ex.getMessage());
+            case AcademicError.InvalidHomework e -> ProblemDetailFactory.problem(
+                    HttpStatus.BAD_REQUEST, "invalid-homework", "اطلاعات تکلیف نامعتبر است", ex.getMessage());
+            case AcademicError.HomeworkSubmissionChanged e -> ProblemDetailFactory.problem(
+                    HttpStatus.CONFLICT, "homework-submission-changed", "پاسخ تغییر کرده است", ex.getMessage());
+            case AcademicError.HomeworkClosed e -> ProblemDetailFactory.problem(
+                    HttpStatus.CONFLICT, "homework-closed", "امکان ارسال پاسخ یا بازخورد وجود ندارد", ex.getMessage());
             case AcademicError.StudentNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "student-not-found",
                     "دانش‌آموز یافت نشد",

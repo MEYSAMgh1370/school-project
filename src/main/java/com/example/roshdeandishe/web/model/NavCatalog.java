@@ -54,6 +54,10 @@ public final class NavCatalog {
                             List.of(ADMIN), List.of(ADMIN)).withPermissions("TIMETABLE_MANAGE").withIcon("calendar").as(Tier.CARD),
                     new Link("/my-timetable", "برنامه‌ی کلاسی من", "برنامه‌ی هفتگیِ شما",
                             List.of(STUDENT, PARENT, TEACHER), List.of(STUDENT, PARENT, TEACHER)).withIcon("calendar"),
+                    new Link("/homework", "تکالیف کلاسی", "انتشار تکلیف و ارسال بازخورد برای دانش‌آموزان",
+                            List.of(TEACHER), List.of(TEACHER)).withPermissions("HOMEWORK_MANAGE").withIcon("exam"),
+                    new Link("/my-homework", "تکالیف درسی من", "ارسال پاسخ تکالیف و مشاهدهٔ بازخورد معلم",
+                            List.of(STUDENT), List.of(STUDENT)).withIcon("exam"),
                     // خواندنِ برنامه‌ی سالانه برای همه‌ی عضوها آزاد است (بدون Permission)؛ افزودن/حذف با YEARLY_PLAN_MANAGE
                     // روی REST چک می‌شود و کنترل‌ها پنهان نمی‌شوند (UX_ROADMAP §3)
                     new Link("/yearly-plan", "برنامه‌ی سالانه", "رویدادهای مدرسه و تعطیلی‌های سراسری سال تحصیلی",
