@@ -207,12 +207,12 @@
                         @if(row.hasInvoices())
                             <p class="mb-2">
                                 <strong><span x-text="Calendar.digits('${row.percentPaid()}')">${row.percentPaid()}</span>٪</strong>
-                                از شهریه‌ی صادرشده پرداخت شده است.
+                                از مبلغ فاکتورهای شهریه پرداخت شده است.
                             </p>
                             <progress class="progress is-primary" value="${row.percentPaid()}" max="100"
                                       aria-label="درصد پرداخت شهریه">${row.percentPaid()}٪</progress>
                         @else
-                            <p class="mb-0">هنوز فاکتور شهریه‌ای صادر نشده است؛ بعد از صدور، درصد پرداخت اینجا می‌آید.</p>
+                            <p class="mb-0">هنوز فاکتور شهریه‌ای صادر نشده است.</p>
                         @endif
                         <p class="mt-3 mb-0"><a href="/finance">امور مالی</a></p>
                     </div>
@@ -235,9 +235,9 @@
                         </div>
                         <p class="is-size-7 has-text-grey mb-3">${attendance.schoolName()}</p>
                         @if(!attendance.schoolDay())
-                            <p class="mb-0">امروز روز درسیِ مدرسه نیست (آخرِ هفته یا تعطیلیِ ثبت‌شده در تقویم مدرسه).</p>
+                            <p class="mb-0">امروز طبق تقویم مدرسه تعطیل است.</p>
                         @elseif(!attendance.hasRoll())
-                            <p class="mb-0">هنوز حضور و غیابی ثبت نشده است؛ بعد از ثبتِ معلم‌ها، رقم اینجا می‌آید.</p>
+                            <p class="mb-0">هنوز حضور و غیابی ثبت نشده است.</p>
                         @else
                             <p class="mb-2">
                                 <strong><span x-text="Calendar.digits('${attendance.absent()}')">${attendance.absent()}</span> غایب</strong>
@@ -248,11 +248,11 @@
                                       aria-label="درصد حضور امروز">${attendance.percentValue()}٪</progress>
                             @if(attendance.classesWithoutRoll() > 0)
                                 <p class="is-size-7 has-text-grey mb-0">
-                                    <span x-text="Calendar.digits('${attendance.classesWithoutRoll()}')">${attendance.classesWithoutRoll()}</span> کلاس بدون ثبت
+                                    <span x-text="Calendar.digits('${attendance.classesWithoutRoll()}')">${attendance.classesWithoutRoll()}</span> کلاس بدون حضور و غیاب
                                 </p>
                             @endif
                         @endif
-                        <p class="mt-3 mb-0"><a href="/attendance/report">غایبین امروز</a></p>
+                        <p class="mt-3 mb-0"><a href="/attendance/report">غایبان امروز</a></p>
                     </div>
                 </section>
               @endif
@@ -356,7 +356,7 @@
 
                 <div x-show="loaded && !error">
                     <p id="dashboardTimetableNotEnrolled" x-show="!enrolled && !isTeacher()">
-                        هنوز در کلاسی ثبت‌نام نشده‌اید. پس از ثبت‌نام، برنامهٔ کلاس را اینجا می‌بینید.
+                        هنوز در کلاسی ثبت‌نام نشده‌اید. پس از ثبت‌نام، برنامهٔ کلاس را اینجا هنوز کلاسی برای تدریس ندارید. از مدیر مدرسه بخواهید شما را به کلاس یا برنامهٔ کلاسی اضافه کند.
                     </p>
                     <p id="dashboardTimetableNoYear" x-show="enrolled && academicYear === null">
                         برنامهٔ امروز هنوز آماده نیست.
