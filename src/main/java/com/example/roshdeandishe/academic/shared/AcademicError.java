@@ -10,6 +10,18 @@ public sealed interface AcademicError {
     record StudentNotFound(Long studentId) implements AcademicError {
     }
 
+    record HomeworkNotFound() implements AcademicError {
+    }
+
+    record InvalidHomework(String reason) implements AcademicError {
+    }
+
+    record HomeworkSubmissionChanged() implements AcademicError {
+    }
+
+    record HomeworkClosed(String reason) implements AcademicError {
+    }
+
     record ClassNotFound(Long classId) implements AcademicError {
     }
 

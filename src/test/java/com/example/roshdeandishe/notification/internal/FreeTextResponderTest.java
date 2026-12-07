@@ -61,7 +61,7 @@ class FreeTextResponderTest {
 
     private static FreeTextRequest request(Map<String, Long> labels) {
         return new FreeTextRequest(BotRef.SHARED, 42L, 7L, List.of("PARENT"), "نمره های [فرزند_۱] چی شد؟",
-                EnumSet.of(BotIntent.GRADES, BotIntent.INVOICES), labels);
+                EnumSet.of(BotIntent.GRADES, BotIntent.INVOICES), labels, null, null);
     }
 
     private static Map<String, Long> twoWards() {

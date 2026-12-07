@@ -32,6 +32,25 @@ class LlmSettingsTest {
     }
 
     @Test
+    void productionProfileUsesOptionalApiKeyFromSharedConfiguration() throws Exception {
+        MockEnvironment env = new MockEnvironment()
+                .withProperty("BOT_LLM_ENABLED", "true")
+                .withProperty("BOT_LLM_BASE_URL", "https://example.test");
+        YamlPropertySourceLoader loader = new YamlPropertySourceLoader();
+        loader.load("production", new ClassPathResource("application-prod.yml"))
+                .forEach(env.getPropertySources()::addLast);
+        loader.load("shared", new ClassPathResource("application.yml"))
+                .forEach(env.getPropertySources()::addLast);
+
+        LlmSettings settings = new LlmSettings(env);
+        assertThat(settings.apiKey()).isEmpty();
+        assertThat(settings.enabled()).isFalse();
+
+        env.setProperty("BOT_LLM_API_KEY", "test-key");
+        assertThat(settings.enabled()).isTrue();
+    }
+
+    @Test
     void dailyLimitFallsBackToDefault() {
         LlmSettings s = new LlmSettings(new MockEnvironment()
                 .withProperty("roshdeandishe.bot.llm.daily-limit.default", "30")

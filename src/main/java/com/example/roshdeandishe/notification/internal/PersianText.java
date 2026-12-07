@@ -2,6 +2,7 @@ package com.example.roshdeandishe.notification.internal;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
 
 /**
  * ابزار متن فارسی برای پیام‌های ربات: تبدیل رقم لاتین به فارسی و گروه‌بندی مبلغ با جداکننده‌ی هزارگان فارسی
@@ -10,6 +11,8 @@ import java.math.RoundingMode;
 final class PersianText {
 
     private static final char GROUP_SEPARATOR = '٬';
+    static final List<String> GRADE_ORDINALS = List.of(
+            "اول", "دوم", "سوم", "چهارم", "پنجم", "ششم", "هفتم", "هشتم", "نهم", "دهم", "یازدهم", "دوازدهم");
 
     private PersianText() {
     }

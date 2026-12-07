@@ -1,10 +1,12 @@
 package com.example.roshdeandishe.notification.internal;
 
 import com.example.roshdeandishe.notification.internal.BaleClient.InlineButton;
+import com.example.roshdeandishe.notification.internal.CallbackCodec.AdminGradeSelection;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
@@ -36,13 +38,15 @@ class BotRouter {
     private final StudentAnswers studentAnswers;
     private final TimetableAnswers timetableAnswers;
     private final SchoolAnswers schoolAnswers;
+    private final AdminGradeQuery adminGradeQuery;
 
     BotRouter(SubjectResolver resolver, StudentAnswers studentAnswers,
-              TimetableAnswers timetableAnswers, SchoolAnswers schoolAnswers) {
+              TimetableAnswers timetableAnswers, SchoolAnswers schoolAnswers, AdminGradeQuery adminGradeQuery) {
         this.resolver = resolver;
         this.studentAnswers = studentAnswers;
         this.timetableAnswers = timetableAnswers;
         this.schoolAnswers = schoolAnswers;
+        this.adminGradeQuery = adminGradeQuery;
     }
 
     /** فقط دکمه‌هایی که intentشان دست‌کم یک هدف دارد، دوتا در هر ردیف، و «راهنما» آخر. */
@@ -65,6 +69,7 @@ class BotRouter {
         addHelpLine(lines, available, BotTexts.HELP_INVOICES, BotIntent.INVOICES);
         addHelpLine(lines, available, BotTexts.HELP_TEACHER, BotIntent.TEACHER_TODAY, BotIntent.TEACHER_ROLL);
         addHelpLine(lines, available, BotTexts.HELP_EVENTS, BotIntent.EVENTS);
+        addHelpLine(lines, available, BotTexts.HELP_ADMIN, BotIntent.ADMIN_GRADE_ABOVE);
 
         StringBuilder sb = new StringBuilder(lines.isEmpty() ? BotTexts.HELP_NOTHING_AVAILABLE : BotTexts.HELP_HEADER);
         lines.forEach(line -> sb.append('\n').append(line));
@@ -85,8 +90,7 @@ class BotRouter {
     }
 
     /**
-     * intentهایی که دست‌کم یک هدف دارند، به ترتیبِ {@link BotIntent}؛ همان دکمه‌های منو و همان گزینه‌هایی که
-     * مسیریابِ متن آزاد به مدل نشان می‌دهد.
+     * intentهایی که دست‌کم یک هدف دارند، به ترتیبِ {@link BotIntent}؛ همان دکمه‌های منو.
      */
     Set<BotIntent> allowedIntents(BotContext ctx) {
         // یک بررسیِ ارزان برای هر نوعِ هدف (نه برای هر intent)؛ بدون خواندنِ نام‌ها
@@ -140,18 +144,40 @@ class BotRouter {
         return choose(intent, targets);
     }
 
-    /** پاسخ به callback؛ id باید در هدف‌های همین کاربر باشد. */
-    Reply onCallback(BotContext ctx, String data) {
-        Optional<CallbackCodec.Decoded> decoded = CallbackCodec.decode(data);
-        if (decoded.isEmpty()) {
+    Reply resolveAdminGrade(BotContext ctx, Integer gradeLevel, BigDecimal threshold) {
+        BotIntent intent = BotIntent.ADMIN_GRADE_ABOVE;
+        List<BotTarget> targets = resolver.targets(ctx, intent);
+        if (targets.isEmpty()) {
             return Reply.plain(BotTexts.NOT_AVAILABLE);
         }
-        BotIntent intent = decoded.get().intent();
-        long id = decoded.get().id();
+        if (targets.size() == 1) {
+            BotTarget school = targets.getFirst();
+            return answer(intent, ctx, school, new AdminGradeSelection(school.id(), gradeLevel, threshold, null));
+        }
+        List<List<InlineButton>> choices = targets.stream().map(BotTarget.School.class::cast)
+                .map(school -> List.of(new InlineButton(school.schoolName(),
+                        CallbackCodec.encodeAdminGrade(school.id(), gradeLevel, threshold))))
+                .toList();
+        return new Reply(BotTexts.CHOOSE_SCHOOL, choices);
+    }
+
+    /** پاسخ به callback؛ id باید در هدف‌های همین کاربر باشد. */
+    Reply onCallback(BotContext ctx, String data) {
+        Optional<AdminGradeSelection> gradeSelection = CallbackCodec.decodeAdminGrade(data);
+        if (gradeSelection.isPresent()) {
+            AdminGradeSelection selection = gradeSelection.get();
+            return answerCallback(ctx, BotIntent.ADMIN_GRADE_ABOVE, selection.schoolId(), selection);
+        }
+        Optional<CallbackCodec.Decoded> decoded = CallbackCodec.decode(data);
+        return decoded.map(choice -> answerCallback(ctx, choice.intent(), choice.id(), null))
+                .orElseGet(() -> Reply.plain(BotTexts.NOT_AVAILABLE));
+    }
+
+    private Reply answerCallback(BotContext ctx, BotIntent intent, long id, AdminGradeSelection selection) {
         return resolver.targets(ctx, intent).stream()
                 .filter(t -> t.id() == id)
                 .findFirst()
-                .map(t -> answer(intent, ctx, t))
+                .map(t -> answer(intent, ctx, t, selection))
                 .orElseGet(() -> Reply.plain(BotTexts.NOT_AVAILABLE));
     }
 
@@ -169,14 +195,18 @@ class BotRouter {
     }
 
     private Reply answer(BotIntent intent, BotContext ctx, BotTarget target) {
+        return answer(intent, ctx, target, null);
+    }
+
+    private Reply answer(BotIntent intent, BotContext ctx, BotTarget target, AdminGradeSelection selection) {
         try {
-            String text = switch (intent) {
+            return switch (intent) {
                 case ATTENDANCE_TODAY, ATTENDANCE_SUMMARY, GRADES, EXAMS ->
-                        studentAnswers.answer(intent, ctx, target);
-                case TIMETABLE_TODAY, TEACHER_TODAY -> timetableAnswers.answer(intent, ctx, target);
-                case INVOICES, TEACHER_ROLL, EVENTS -> schoolAnswers.answer(intent, ctx, target);
+                        Reply.plain(studentAnswers.answer(intent, ctx, target));
+                case TIMETABLE_TODAY, TEACHER_TODAY -> Reply.plain(timetableAnswers.answer(intent, ctx, target));
+                case INVOICES, TEACHER_ROLL, EVENTS -> Reply.plain(schoolAnswers.answer(intent, ctx, target));
+                case ADMIN_GRADE_ABOVE -> adminGradeQuery.answer((BotTarget.School) target, selection);
             };
-            return Reply.plain(text);
         } catch (RuntimeException e) {
             // فقط شناسه‌ها و نوعِ استثنا؛ نه پیام (ممکن است داده‌ی کاربر داشته باشد)
             log.warn("Bot answer failed: intent={} userId={} targetId={} error={}",

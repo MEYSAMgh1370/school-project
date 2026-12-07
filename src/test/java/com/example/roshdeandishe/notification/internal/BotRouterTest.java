@@ -4,6 +4,7 @@ import com.example.roshdeandishe.iam.IamFacade.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -28,7 +29,7 @@ class BotRouterTest {
         studentAnswers = mock(StudentAnswers.class);
         timetableAnswers = mock(TimetableAnswers.class);
         schoolAnswers = mock(SchoolAnswers.class);
-        router = new BotRouter(resolver, studentAnswers, timetableAnswers, schoolAnswers);
+        router = new BotRouter(resolver, studentAnswers, timetableAnswers, schoolAnswers, mock(AdminGradeQuery.class));
         when(resolver.targets(any(), any())).thenReturn(List.of());
     }
 
@@ -43,7 +44,7 @@ class BotRouterTest {
 
         List<String> flat = router.menu(ctx).stream().flatMap(List::stream).toList();
 
-        assertThat(flat).doesNotContain(BotTexts.BTN_INVOICES);
+        assertThat(flat).doesNotContain(BotTexts.BTN_INVOICES, BotTexts.BTN_ADMIN_GRADE_ABOVE);
         assertThat(flat).contains(BotTexts.BTN_GRADES, BotTexts.BTN_EVENTS);
         assertThat(flat).last().isEqualTo(BotTexts.BTN_HELP);
         assertThat(router.menu(ctx)).allSatisfy(row -> assertThat(row).hasSizeLessThanOrEqualTo(2));
@@ -63,13 +64,26 @@ class BotRouterTest {
     void menuChecksEachTargetKindOnce() {
         router.menu(ctx);
 
-        verify(resolver, org.mockito.Mockito.times(4)).hasAny(any(), any());
+        verify(resolver, org.mockito.Mockito.times(BotIntent.TargetKind.values().length)).hasAny(any(), any());
         verify(resolver, org.mockito.Mockito.never()).targets(any(), any());
     }
 
     @Test
     void menuWithNoTargetsHasOnlyHelp() {
         assertThat(router.menu(ctx)).containsExactly(List.of(BotTexts.BTN_HELP));
+    }
+
+    @Test
+    void adminFreeTextPreservesTheThresholdThroughSchoolChoice() {
+        when(resolver.targets(ctx, BotIntent.ADMIN_GRADE_ABOVE))
+                .thenReturn(List.of(new BotTarget.School(10L, "الف"), new BotTarget.School(20L, "ب")));
+
+        BotRouter.Reply reply = router.resolveAdminGrade(ctx, null, new BigDecimal("17.5"));
+
+        assertThat(reply.text()).isEqualTo(BotTexts.CHOOSE_SCHOOL);
+        assertThat(reply.choices()).containsExactly(
+                List.of(new BaleClient.InlineButton("الف", "ag:10:0:17.5")),
+                List.of(new BaleClient.InlineButton("ب", "ag:20:0:17.5")));
     }
 
     @Test

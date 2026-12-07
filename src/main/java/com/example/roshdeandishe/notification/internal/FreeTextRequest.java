@@ -1,5 +1,6 @@
 package com.example.roshdeandishe.notification.internal;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -17,7 +18,8 @@ import java.util.Set;
  * @param allowed intentهایی که منوی همین کاربر دارد
  */
 record FreeTextRequest(BotRef bot, long chatId, long userId, List<String> activeRoleCodes, String text,
-                       Set<BotIntent> allowed, Map<String, Long> labelToStudentId) {
+                       Set<BotIntent> allowed, Map<String, Long> labelToStudentId,
+                       Integer adminGradeLevel, BigDecimal adminThreshold) {
 
     FreeTextRequest {
         activeRoleCodes = List.copyOf(activeRoleCodes);

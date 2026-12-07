@@ -192,10 +192,13 @@ class BaleUpdateHandler {
             addSchoolName(names, school.schoolId(), school.schoolName());
         }
 
-        String pseudonymized = Pseudonymizer.pseudonymize(text, names);
+        AdminGradeQueryParser.Parsed gradeQuery = allowed.contains(BotIntent.ADMIN_GRADE_ABOVE)
+                ? AdminGradeQueryParser.parse(Pseudonymizer.withoutLongNumbers(text)) : null;
+        String pseudonymized = Pseudonymizer.pseudonymize(gradeQuery == null ? text : gradeQuery.redactedText(), names);
         List<String> roles = ctx.memberships().stream().map(MembershipInfo::roleCode).distinct().toList();
         return Optional.of(new FreeTextRequest(bot, ctx.chatId(), ctx.userId().value(), roles, pseudonymized,
-                allowed, labels));
+                allowed, labels, gradeQuery == null ? null : gradeQuery.gradeLevel(),
+                gradeQuery == null ? null : gradeQuery.threshold()));
     }
 
     private static void addSchoolName(List<Pseudonymizer.NamedLabel> names, Long schoolId, String schoolName) {
@@ -220,11 +223,16 @@ class BaleUpdateHandler {
         }
         BotContext ctx = context.get();
         // chat در این فاصله به کاربر دیگری لینک شده: برچسب‌های کاربرِ قبلی هیچ معنایی ندارند
-        if (resolved.isEmpty() || ctx.userId().value() != request.userId()) {
+        if (resolved.isEmpty() || ctx.userId().value() != request.userId()
+                || !request.allowed().contains(resolved.get().intent())) {
             baleClient.sendMenu(botTokens.tokenFor(bot), chatId, BotTexts.UNKNOWN_TEXT, botRouter.menu(ctx));
             return;
         }
         BotIntent intent = resolved.get().intent();
+        if (intent == BotIntent.ADMIN_GRADE_ABOVE) {
+            send(bot, chatId, botRouter.resolveAdminGrade(ctx, request.adminGradeLevel(), request.adminThreshold()));
+            return;
+        }
         String label = resolved.get().label();
         Long studentId = null;
         if (label != null && isStudentIntent(intent)) {

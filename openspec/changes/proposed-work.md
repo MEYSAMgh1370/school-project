@@ -63,14 +63,13 @@ Source documents:
 
 Current behavior:
 
-- homework and class-feed domains are not implemented;
+- [class homework and text submissions](class-homework.md) are available in `academic`. A general class feed is still proposed;
 - finance expense attachment upload exists, but homework-specific upload does not;
 - real-time messaging is not implemented;
 - BigBlueButton integration is not implemented.
 
 Proposed work:
 
-- define whether homework belongs in `academic` or a new module;
 - specify attachment ownership, retention, size limits, and access checks for homework before reusing upload patterns;
 - define messaging scope separately from Bale notifications;
 - specify BigBlueButton hosting and operational ownership before building.

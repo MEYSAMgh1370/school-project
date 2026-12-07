@@ -16,7 +16,7 @@ An LLM may be used in the Bale bot for one job: **mapping a user's free text to 
 
 1. **Router only.** The model chooses an option from closed lists. Every reply is built by the server from templates.
 2. **No database result reaches the model.** No id, school name, phone number, grade, amount or any other stored data is sent; the model receives the pseudonymised text, the names of the intents allowed for this user's roles with a fixed Persian hint each, and the child labels of this request.
-3. **Pseudonymisation.** Before the call, the user's own name, their wards' names and their schools' names are replaced by labels («[خودم]», «[فرزند_۱]», …) and digit runs of five or more by «[عدد]». The label-to-id map lives only for the request. A label the model returns that was not offered is rejected.
+3. **Pseudonymisation.** Before the call, the user's own name, their wards' names and their schools' names are replaced by labels («[خودم]», «[فرزند_۱]», …) and digit runs of five or more by «[عدد]». The label-to-id map lives only for the request. A label the model returns that was not offered is rejected. When the admin grade query is eligible, the server also replaces recognized grade levels and thresholds in the request text with «[پایه]» and «[نمره]». The parsed values stay on the server.
 4. **No user text in logs.** Logs carry only intent, outcome, model name and latency. The request and response bodies and the API key are never logged.
 5. Text from an unlinked chat is never sent. Text longer than `bot.llm.max-text-length` (500) is not sent. The call is outside any database transaction.
 6. The switch `BOT_LLM_ENABLED` defaults to `false`; off, unavailable, over the daily limit or not understood all lead to the existing menu.

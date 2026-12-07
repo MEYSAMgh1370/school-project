@@ -52,6 +52,11 @@ final class Pseudonymizer {
         return DIGIT_RUN.matcher(replaced).replaceAll(NUMBER);
     }
 
+    // Apply before parsing short parameters so a match cannot split a phone number.
+    static String withoutLongNumbers(String text) {
+        return DIGIT_RUN.matcher(normalise(text)).replaceAll(NUMBER);
+    }
+
     private static String normalise(String s) {
         if (s == null) {
             return "";

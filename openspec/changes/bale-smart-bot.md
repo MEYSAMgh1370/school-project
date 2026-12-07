@@ -104,7 +104,15 @@ Teacher: `TEACHER_TODAY_SCHEDULE` (`TimetableFacade.listEntriesForTeacher`), `TE
 
 Every linked user: `UPCOMING_EVENTS` (yearly plan / calendar), `MY_SCHOOLS`, `HELP` (existing), `UNKNOWN` (menu).
 
-Out of phase 1: payments, recording attendance, submitting an excuse (first phase-2 candidate), admin and finance statistics, study plans, weekly exams.
+Out of phase 1: payments, recording attendance, submitting an excuse (first phase-2 candidate), other admin and finance statistics, study plans, weekly exams.
+
+### Admin grade query
+
+The November 16 draft added an admin menu entry with an unavailable reply in its review worktree. Ship the menu entry with its complete button path. A linked, active school admin selects an authorized school, a grade from that year's class list, and a threshold (10, 12, 15, 17 or 18). The class list follows the existing Academic facade contract and includes legacy classes with no year assigned. The query uses numeric overall grades in the current year, with the second term taking precedence over the first and a strict greater-than comparison.
+
+An active school admin's school is eligible only with the Academic entitlement and `GRADES_EDIT` permission. Apply this rule to the menu, school choices, model options, callbacks and the answer after model classification. The first reply gives the total and counts by class. A Show details button appears when there are matches and shows the matching students' names and scores, grouped by class with pagination. Detail callbacks rerun the authorized query before reading names. Missing year, missing classes, descriptive grading and no matches receive distinct replies.
+
+Free text uses the same query. Before calling the model, parse explicitly marked grade levels and thresholds locally and replace the matched spans with «[پایه]» and «[نمره]». The model selects the intent, and the server carries valid selections through any remaining school, grade or threshold buttons. Verify both entry points, redaction, and access rechecks after a callback or model result.
 
 ### Common rules
 
@@ -139,7 +147,7 @@ Out of phase 1: payments, recording attendance, submitting an excuse (first phas
 | Unlinked user | current message, no LLM |
 | Daily limit reached | «لطفاً از دکمه‌ها استفاده کنید»; buttons keep working |
 
-- **Daily limit per role (PO):** `bot.llm.daily-limit.<ROLE_CODE>` with `bot.llm.daily-limit.default=30`; teacher 30 **(PO)**; `SCHOOL_ADMIN` higher (**assumption:** 100). A user's limit is the **highest** of their active roles; custom roles use `default`. Plus a service-wide daily cap (**assumption**, value open). In phase 1 the admin has only the common intents, so a higher admin limit matters from phase 2 on.
+- **Daily limit per role (PO):** `bot.llm.daily-limit.<ROLE_CODE>` with `bot.llm.daily-limit.default=30`; teacher 30 **(PO)**; `SCHOOL_ADMIN` higher (**assumption:** 100). A user's limit is the **highest** of their active roles; custom roles use `default`. Plus a service-wide daily cap (**assumption**, value open). The same role limit applies to free-text admin grade queries.
 - **Logging:** intent, outcome (`OK`, `FALLBACK`, `ERROR`), latency. **User text is never logged.**
 
 ## Acceptance criteria

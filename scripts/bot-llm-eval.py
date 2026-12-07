@@ -42,14 +42,14 @@ DEFAULT_SET = os.path.join(ROOT, "scripts", "bot-llm-eval-set.tsv")
 
 # BotIntent order, then NONE (LlmPrompts.intentHints in Java).
 INTENT_ORDER = ["ATTENDANCE_TODAY", "ATTENDANCE_SUMMARY", "GRADES", "EXAMS", "TIMETABLE_TODAY",
-                "INVOICES", "TEACHER_TODAY", "TEACHER_ROLL", "EVENTS", "NONE"]
+                "INVOICES", "TEACHER_TODAY", "TEACHER_ROLL", "EVENTS", "ADMIN_GRADE_ABOVE", "NONE"]
 STUDENT_INTENTS = {"ATTENDANCE_TODAY", "ATTENDANCE_SUMMARY", "GRADES", "EXAMS", "TIMETABLE_TODAY"}
-# Same rules as SubjectResolver: a student never gets INVOICES; a teacher gets TEACHER_*;
-# every role gets EVENTS.
+# Rows model eligible targets. SCHOOL_ADMIN rows assume Academic access and GRADES_EDIT.
 ROLE_INTENTS = {
     "PARENT": STUDENT_INTENTS | {"INVOICES", "EVENTS"},
     "STUDENT": STUDENT_INTENTS | {"EVENTS"},
     "TEACHER": {"TEACHER_TODAY", "TEACHER_ROLL", "EVENTS"},
+    "SCHOOL_ADMIN": {"EVENTS", "ADMIN_GRADE_ABOVE"},
 }
 THRESHOLDS = [0.5, 0.6, 0.7, 0.8, 0.9]
 # Production timeouts (D2): primary 3 s, fallback 5 s.
@@ -312,7 +312,7 @@ def main():
 
     if args.dry_run:
         # A sample that shows every hint and the target question: all roles, two labels.
-        first = dict(rows[0], roles="PARENT,TEACHER", labels="[فرزند_۱],[فرزند_۲]")
+        first = dict(rows[0], roles="PARENT,TEACHER,SCHOOL_ADMIN", labels="[فرزند_۱],[فرزند_۲]")
         shown = set()
         for model, adapter in zip(args.model, args.adapter):
             if adapter in shown:
