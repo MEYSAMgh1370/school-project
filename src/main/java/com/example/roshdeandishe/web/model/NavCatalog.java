@@ -56,6 +56,8 @@ public final class NavCatalog {
                             List.of(STUDENT, PARENT, TEACHER), List.of(STUDENT, PARENT, TEACHER)).withIcon("calendar"),
                     new Link("/homework", "تکالیف کلاسی", "انتشار تکلیف و ارسال بازخورد برای دانش‌آموزان",
                             List.of(TEACHER), List.of(TEACHER)).withPermissions("HOMEWORK_MANAGE").withIcon("exam"),
+                    new Link("/approval-queue", "صف تأیید", "بررسی تکالیف در انتظار انتشار و مشاهدهٔ سابقهٔ تصمیم‌ها",
+                            List.of(ADMIN), List.of(ADMIN)).withPermissions("APPROVAL_QUEUE_MANAGE").withIcon("check"),
                     new Link("/my-homework", "تکالیف درسی من", "ارسال پاسخ تکالیف و مشاهدهٔ بازخورد معلم",
                             List.of(STUDENT), List.of(STUDENT)).withIcon("exam"),
                     // خواندنِ برنامه‌ی سالانه برای همه‌ی عضوها آزاد است (بدون Permission)؛ افزودن/حذف با YEARLY_PLAN_MANAGE

@@ -203,6 +203,19 @@ class SchoolFacadeImpl implements SchoolFacade {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public boolean isHomeworkApprovalRequired(SchoolId schoolId) {
+        return schoolSettingsRepository.findById(schoolId.value())
+                .map(SchoolSettingsEntity::isHomeworkApprovalRequired).orElse(false);
+    }
+
+    @Override
+    @Transactional
+    public void setHomeworkApprovalRequired(SchoolId schoolId, boolean required) {
+        loadOrCreateSettings(schoolId).setHomeworkApprovalRequired(required);
+    }
+
+    @Override
     @Transactional
     public BotSettings getBotSettings(SchoolId schoolId) {
         SchoolSettingsEntity settings = loadOrCreateSettings(schoolId);

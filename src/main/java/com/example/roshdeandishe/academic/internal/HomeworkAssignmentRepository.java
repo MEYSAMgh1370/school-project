@@ -17,6 +17,11 @@ interface HomeworkAssignmentRepository extends JpaRepository<HomeworkAssignmentE
 
     Optional<HomeworkAssignmentEntity> findBySchoolIdAndIdAndAuthorId(Long schoolId, Long id, Long authorId);
 
+    List<HomeworkAssignmentEntity> findBySchoolIdAndIdIn(Long schoolId, Collection<Long> ids);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<HomeworkAssignmentEntity> findLockedBySchoolIdAndId(Long schoolId, Long id);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<HomeworkAssignmentEntity> findLockedBySchoolIdAndIdAndAuthorId(Long schoolId, Long id, Long authorId);
 

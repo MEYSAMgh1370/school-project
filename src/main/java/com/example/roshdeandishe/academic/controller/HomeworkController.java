@@ -1,11 +1,13 @@
 package com.example.roshdeandishe.academic.controller;
 
 import com.example.roshdeandishe.academic.HomeworkFacade;
-import com.example.roshdeandishe.academic.HomeworkFacade.Assignment;
+import com.example.roshdeandishe.academic.HomeworkFacade.ReviewItem;
 import com.example.roshdeandishe.academic.HomeworkFacade.Submission;
+import com.example.roshdeandishe.academic.HomeworkFacade.TeacherAssignment;
 import com.example.roshdeandishe.academic.HomeworkFacade.TeachingClass;
 import com.example.roshdeandishe.academic.dto.request.CreateHomeworkRequest;
 import com.example.roshdeandishe.academic.dto.request.ReturnHomeworkFeedbackRequest;
+import com.example.roshdeandishe.academic.dto.request.SubmitHomeworkReviewRequest;
 import com.example.roshdeandishe.iam.IamFacade;
 import com.example.roshdeandishe.iam.shared.RequiresModule;
 import com.example.roshdeandishe.iam.shared.RequiresPermission;
@@ -34,20 +36,38 @@ public class HomeworkController {
     }
 
     @GetMapping
-    public List<Assignment> assignments(@PathVariable Long schoolId) {
+    public List<TeacherAssignment> assignments(@PathVariable Long schoolId) {
         return homework.assignments(schoolId, teacher(schoolId));
+    }
+
+    @GetMapping("/publication-policy")
+    public PublicationPolicy publicationPolicy(@PathVariable Long schoolId) {
+        TenantContext.requireMatches(schoolId);
+        return new PublicationPolicy(homework.isReviewRequired(schoolId));
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Assignment create(@PathVariable Long schoolId, @RequestBody CreateHomeworkRequest request) {
+    public TeacherAssignment create(@PathVariable Long schoolId, @RequestBody CreateHomeworkRequest request) {
         return homework.create(schoolId, teacher(schoolId), request.classId(), request.title(), request.instructions(),
                 request.dueAt());
     }
 
     @PutMapping("/{assignmentId}/publication")
-    public Assignment publish(@PathVariable Long schoolId, @PathVariable Long assignmentId) {
+    public TeacherAssignment publish(@PathVariable Long schoolId, @PathVariable Long assignmentId) {
         return homework.publish(schoolId, teacher(schoolId), assignmentId);
+    }
+
+    @PutMapping("/{assignmentId}/review")
+    public TeacherAssignment submitForReview(@PathVariable Long schoolId, @PathVariable Long assignmentId,
+                                             @RequestBody SubmitHomeworkReviewRequest request) {
+        return homework.submitForReview(schoolId, teacher(schoolId), assignmentId, request.previousReviewId(),
+                request.title(), request.instructions(), request.dueAt());
+    }
+
+    @GetMapping("/{assignmentId}/reviews")
+    public List<ReviewItem> reviews(@PathVariable Long schoolId, @PathVariable Long assignmentId) {
+        return homework.assignmentReviews(schoolId, teacher(schoolId), assignmentId);
     }
 
     @GetMapping("/{assignmentId}/submissions")
@@ -65,5 +85,8 @@ public class HomeworkController {
     private Long teacher(Long schoolId) {
         TenantContext.requireMatches(schoolId);
         return iam.currentUserId().value();
+    }
+
+    public record PublicationPolicy(boolean required) {
     }
 }

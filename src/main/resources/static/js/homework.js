@@ -84,7 +84,7 @@ document.addEventListener('alpine:init', () => {
                 }
             },
 
-            async mutate(method, suffix, body, onSuccess) {
+            async mutate(method, suffix, body, onSuccess, onFailure) {
                 if (this.busy) return;
                 const generation = this.generation;
                 this.error = '';
@@ -94,7 +94,10 @@ document.addEventListener('alpine:init', () => {
                     const data = await this.request(method, suffix, body);
                     if (generation === this.generation) onSuccess(data);
                 } catch (error) {
-                    if (generation === this.generation) this.showError(error);
+                    if (generation === this.generation) {
+                        this.showError(error);
+                        await onFailure?.(error);
+                    }
                 } finally {
                     if (generation === this.generation) this.busy = false;
                 }
@@ -141,6 +144,12 @@ document.addEventListener('alpine:init', () => {
         draft: emptyDraft(),
         draftErrors: {},
         creating: false,
+        revisionFrom: null,
+        approvalRequired: false,
+        approvalHistory: [],
+        approvalRequest: 0,
+        loadingApproval: false,
+        approvalFailed: false,
         selected: null,
         submissions: [],
         loadingSubmissions: false,
@@ -157,6 +166,9 @@ document.addEventListener('alpine:init', () => {
             this.draft = emptyDraft();
             this.draftErrors = {};
             this.creating = false;
+            this.revisionFrom = null;
+            this.approvalRequired = false;
+            this.resetApprovalHistory();
             this.selected = null;
             this.submissionsRequest++;
             this.submissions = [];
@@ -168,12 +180,15 @@ document.addEventListener('alpine:init', () => {
         },
 
         fetchList() {
-            return Promise.all([this.request('GET'), this.request('GET', '/classes')]);
+            return Promise.all([
+                this.request('GET'), this.request('GET', '/classes'), this.request('GET', '/publication-policy')
+            ]);
         },
 
-        applyList([items, classes]) {
+        applyList([items, classes, policy]) {
             this.items = items;
             this.classes = classes;
+            this.approvalRequired = policy.required;
         },
 
         startDraft() {
@@ -187,6 +202,29 @@ document.addEventListener('alpine:init', () => {
             this.error = '';
             this.creating = false;
             this.focus('newDraft');
+        },
+
+        startRevision() {
+            const assignment = this.selected;
+            this.revisionFrom = assignment.reviewId;
+            const due = new Date(assignment.dueAt);
+            const time = [due.getHours(), due.getMinutes()].map(value => String(value).padStart(2, '0')).join(':');
+            this.draft = {
+                classId: String(assignment.classId), title: assignment.title, instructions: assignment.instructions,
+                date: DateInput.format(DateInput.isoOf(due)), time: Calendar.digits(time)
+            };
+            this.draftErrors = {};
+            this.error = '';
+            this.notice = '';
+            this.focus('draftTitle');
+        },
+
+        leaveRevision() {
+            this.revisionFrom = null;
+            this.draft = emptyDraft();
+            this.draftErrors = {};
+            this.error = '';
+            this.focus('teacherDetail');
         },
 
         dateExample() {
@@ -216,10 +254,13 @@ document.addEventListener('alpine:init', () => {
         },
 
         async create() {
+            if (this.revisionFrom && this.revisionFrom !== this.selected.reviewId) return;
             const errors = {};
             const title = this.draft.title.trim();
             const instructions = this.draft.instructions.trim();
-            if (!this.classes.some((item) => String(item.id) === this.draft.classId)) errors.classId = 'یک کلاس انتخاب کنید.';
+            if (!this.revisionFrom && !this.classes.some((item) => String(item.id) === this.draft.classId)) {
+                errors.classId = 'یک کلاس انتخاب کنید.';
+            }
             if (!title || title.length > MAX_TITLE) errors.title = 'عنوانی با حداکثر ' + Calendar.digits(MAX_TITLE) + ' نویسه وارد کنید.';
             if (!instructions || instructions.length > MAX_TEXT) errors.instructions = this.textError('شرح تکلیف');
             const dueAt = this.draftDueAt(errors);
@@ -232,6 +273,10 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
 
+            if (this.revisionFrom) {
+                await this.sendForApproval({ previousReviewId: this.revisionFrom, title, instructions, dueAt });
+                return;
+            }
             await this.mutate('POST', '', { classId: Number(this.draft.classId), title, instructions, dueAt }, (assignment) => {
                 this.items = [assignment, ...this.items];
                 this.draft = emptyDraft();
@@ -249,10 +294,13 @@ document.addEventListener('alpine:init', () => {
             this.notice = '';
             this.focus('teacherDetail');
             if (assignment.publishedAt) this.loadSubmissions();
+            if (assignment.reviewId) this.loadApprovalHistory(true);
         },
 
         closeAssignment() {
+            if (this.revisionFrom) this.leaveRevision();
             this.selected = null;
+            this.resetApprovalHistory();
             this.submissionsRequest++;
             this.review = null;
             this.submissions = [];
@@ -265,21 +313,102 @@ document.addEventListener('alpine:init', () => {
 
         async publish() {
             await this.mutate('PUT', `/${this.selected.id}/publication`, undefined, (assignment) => {
-                this.items = this.items.map((item) => item.id === assignment.id ? assignment : item);
-                this.selected = assignment;
+                this.updateAssignment(assignment);
                 this.notice = 'تکلیف برای دانش‌آموزان منتشر شد.';
                 this.loadSubmissions();
-            });
+            }, error => this.refreshAfterConflict(error));
         },
 
-        async loadSubmissions() {
+        async sendForApproval(body = {}) {
+            await this.mutate('PUT', `/${this.selected.id}/review`, body, (assignment) => {
+                this.updateAssignment(assignment);
+                if (this.revisionFrom) this.leaveRevision();
+                this.notice = 'تکلیف برای بررسی ارسال شد.';
+                this.loadApprovalHistory();
+            }, error => this.refreshAfterConflict(error));
+        },
+
+        async refreshAfterConflict(error) {
+            if (error.status !== 409) return;
+            const generation = this.generation;
+            const assignmentId = this.selected.id;
+            try {
+                const [policy, assignments] = await Promise.all([
+                    this.request('GET', '/publication-policy'), this.request('GET')
+                ]);
+                if (generation !== this.generation) return;
+                this.approvalRequired = policy.required;
+                const assignment = assignments.find(item => item.id === assignmentId);
+                if (!assignment) return;
+                this.updateAssignment(assignment);
+                if (assignment.reviewId) this.loadApprovalHistory();
+                if (assignment.publishedAt) this.loadSubmissions({ preserveError: true });
+            } catch (refreshError) {
+                if (generation === this.generation && refreshError.blocking) this.showError(refreshError);
+            }
+        },
+
+        updateAssignment(assignment) {
+            this.items = this.items.map(item => item.id === assignment.id ? assignment : item);
+            this.selected = assignment;
+        },
+
+        approvalLabel(status) {
+            return {
+                PENDING: 'در انتظار بررسی', CHANGES_REQUESTED: 'نیاز به اصلاح',
+                REJECTED: 'رد شد', APPROVED: 'تأیید و منتشر شد'
+            }[status] || 'پیش‌نویس';
+        },
+
+        assignmentStatus(assignment) {
+            return assignment.reviewStatus ? this.approvalLabel(assignment.reviewStatus)
+                : assignment.publishedAt ? 'منتشرشده' : 'پیش‌نویس';
+        },
+
+        resetApprovalHistory() {
+            this.approvalRequest++;
+            this.approvalHistory = [];
+            this.loadingApproval = false;
+            this.approvalFailed = false;
+        },
+
+        async loadApprovalHistory(refreshAssignment = false) {
+            const generation = this.generation;
+            const request = ++this.approvalRequest;
+            const assignmentId = this.selected.id;
+            const current = () => generation === this.generation && request === this.approvalRequest;
+            this.loadingApproval = true;
+            this.approvalFailed = false;
+            try {
+                const [history, assignments] = await Promise.all([
+                    this.request('GET', `/${assignmentId}/reviews`), refreshAssignment ? this.request('GET') : null
+                ]);
+                if (!current()) return;
+                this.approvalHistory = history.filter(round => round.decidedAt);
+                const assignment = assignments?.find(item => item.id === assignmentId);
+                if (assignment) {
+                    const newlyPublished = !this.selected.publishedAt && assignment.publishedAt;
+                    this.updateAssignment(assignment);
+                    if (newlyPublished) this.loadSubmissions();
+                }
+            } catch (error) {
+                if (current()) {
+                    this.showError(error);
+                    this.approvalFailed = !this.blocked;
+                }
+            } finally {
+                if (current()) this.loadingApproval = false;
+            }
+        },
+
+        async loadSubmissions({ preserveError = false } = {}) {
             const generation = this.generation;
             const request = ++this.submissionsRequest;
             const assignmentId = this.selected.id;
             this.loadingSubmissions = true;
             this.submissionsFailed = false;
             this.submissions = [];
-            this.error = '';
+            if (!preserveError) this.error = '';
             const current = () => generation === this.generation && request === this.submissionsRequest;
             try {
                 const data = await this.request('GET', `/${assignmentId}/submissions`);

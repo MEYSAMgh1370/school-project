@@ -2,6 +2,8 @@
 
 Status: implemented. Direct teacher publication confirmed on 2026-12-06.
 
+The later [homework approval queue](homework-approval-queue.md) adds an opt-in review requirement. Direct publication remains the default.
+
 ## Before this change
 
 The school app had classroom and enrollment records. The [edu backend roadmap](edu-backend-roadmap.md#class-homework) proposed the flow from assignment through submission to returned feedback. [`ClassController`](../../src/main/java/com/example/roshdeandishe/academic/controller/ClassController.java) establishes tenant-scoped class access. [`TimetableFacade`](../../src/main/java/com/example/roshdeandishe/academic/TimetableFacade.java) identifies classes taught by a class lead or timetable teacher. [`MyGradesController`](../../src/main/java/com/example/roshdeandishe/academic/controller/MyGradesController.java) checks active membership before resolving self-service data.

@@ -196,6 +196,7 @@ class IamSeedDataRunner implements ApplicationRunner {
         permission(permissions, "STUDENT_VIEW", "مشاهدهٔ فهرست دانش‌آموزان");
         permission(permissions, "CLASS_MANAGE", "ایجاد و مدیریت کلاس‌ها");
         permission(permissions, "HOMEWORK_MANAGE", "انتشار تکلیف و ارسال بازخورد برای کلاس‌های خود");
+        permission(permissions, "APPROVAL_QUEUE_MANAGE", "بررسی و تأیید تکالیف مدرسه");
         permission(permissions, "CLASS_VIEW", "مشاهدهٔ فهرست کلاس‌ها");
         permission(permissions, "GUARDIAN_MANAGE", "معرفی والد برای دانش‌آموز");
         permission(permissions, "EXPENSE_VIEW", "مشاهدهٔ هزینه‌های مدرسه");
@@ -306,6 +307,7 @@ class IamSeedDataRunner implements ApplicationRunner {
         grant(roles.get("SCHOOL_ADMIN"), permissions.get("MEMBERSHIP_MANAGE"));
         grant(roles.get("SCHOOL_ADMIN"), permissions.get("ACADEMIC_YEAR_MANAGE"));
         grant(roles.get("SCHOOL_ADMIN"), permissions.get("TIMETABLE_MANAGE"));
+        grant(roles.get("SCHOOL_ADMIN"), permissions.get("APPROVAL_QUEUE_MANAGE"));
         grant(roles.get("SCHOOL_ADMIN"), permissions.get("CALENDAR_MANAGE"));
         grant(roles.get("SCHOOL_ADMIN"), permissions.get("YEARLY_PLAN_MANAGE"));
         // تنظیمات مدرسه (اقساط، ارتقای خودکار، ربات)؛ فقط SCHOOL_ADMIN، به نقش سفارشی قابل‌تخصیص

@@ -7,11 +7,22 @@ public interface HomeworkFacade {
 
     List<TeachingClass> teachingClasses(Long schoolId, Long teacherId);
 
-    List<Assignment> assignments(Long schoolId, Long teacherId);
+    List<TeacherAssignment> assignments(Long schoolId, Long teacherId);
 
-    Assignment create(Long schoolId, Long teacherId, Long classId, String title, String instructions, Instant dueAt);
+    TeacherAssignment create(Long schoolId, Long teacherId, Long classId, String title, String instructions, Instant dueAt);
 
-    Assignment publish(Long schoolId, Long teacherId, Long assignmentId);
+    TeacherAssignment publish(Long schoolId, Long teacherId, Long assignmentId);
+
+    boolean isReviewRequired(Long schoolId);
+
+    TeacherAssignment submitForReview(Long schoolId, Long teacherId, Long assignmentId, Long previousReviewId,
+                                      String title, String instructions, Instant dueAt);
+
+    List<ReviewItem> assignmentReviews(Long schoolId, Long teacherId, Long assignmentId);
+
+    List<ReviewItem> reviewQueue(Long schoolId, boolean history);
+
+    ReviewItem decideReview(Long schoolId, Long reviewerId, Long reviewId, ReviewStatus decision, String note);
 
     List<Submission> submissions(Long schoolId, Long teacherId, Long assignmentId);
 
@@ -27,6 +38,19 @@ public interface HomeworkFacade {
 
     record Assignment(Long id, Long classId, String className, String title, String instructions,
                       Instant dueAt, Instant publishedAt) {
+    }
+
+    record TeacherAssignment(Long id, Long classId, String className, String title, String instructions,
+                             Instant dueAt, Instant publishedAt, ReviewStatus reviewStatus, Long reviewId) {
+    }
+
+    enum ReviewStatus {
+        PENDING, APPROVED, CHANGES_REQUESTED, REJECTED
+    }
+
+    record ReviewItem(Long id, Long assignmentId, String title, String instructions, String className,
+                      String authorName, Instant dueAt, Instant submittedAt, ReviewStatus status,
+                      String reviewerName, Instant decidedAt, String note) {
     }
 
     record Submission(Long id, String studentName, String answer, Instant submittedAt, long revision, String feedback,

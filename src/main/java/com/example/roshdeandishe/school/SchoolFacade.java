@@ -111,6 +111,10 @@ public interface SchoolFacade {
 
     void setInstallmentsEnabled(SchoolId schoolId, boolean enabled);
 
+    boolean isHomeworkApprovalRequired(SchoolId schoolId);
+
+    void setHomeworkApprovalRequired(SchoolId schoolId, boolean required);
+
     /** تنظیمات ربات: {@code roles} خالی یعنی همه‌ی نقش‌ها. */
     record BotSettings(boolean enabled, Set<String> roles) {
     }
