@@ -16,11 +16,14 @@ import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 @Service
 class IamFacadeImpl implements IamFacade {
@@ -122,9 +125,20 @@ class IamFacadeImpl implements IamFacade {
     }
 
     @Override
+    public boolean isUserActive(UserId userId) {
+        return userId != null && userRepository.existsByIdAndStatus(userId.value(), UserEntity.UserStatus.ACTIVE);
+    }
+
+    @Override
     public Optional<UserProfile> findUser(UserId userId) {
         return userRepository.findById(userId.value())
                 .map(u -> new UserProfile(new UserId(u.getId()), u.getEmail(), u.getFullName(), u.getPhoneNumber()));
+    }
+
+    @Override
+    public Map<Long, String> findUserNames(Collection<Long> userIds) {
+        return userIds.isEmpty() ? Map.of() : userRepository.findNamesById(userIds).stream()
+                .collect(Collectors.toMap(UserRepository.NameRow::getId, UserRepository.NameRow::getFullName));
     }
 
     @Override
