@@ -7,6 +7,9 @@ global.Alpine = { data: (name, factory) => { pages[name] = factory; } };
 global.window = global;
 require('../../main/resources/static/js/digits.js');
 require('../../main/resources/static/js/list-search.js');
+require('../../main/resources/static/js/jalali.js');
+require('../../main/resources/static/js/calendar.js');
+require('../../main/resources/static/js/date-input.js');
 require('../../main/resources/static/js/homework.js');
 
 for (const name of ['homeworkPage', 'myHomeworkPage']) {
@@ -14,7 +17,8 @@ for (const name of ['homeworkPage', 'myHomeworkPage']) {
         const page = pages[name]();
         assert.equal(page.visibleItems.length, 0);
         const assignments = Array.from({length: 26}, (_, id) => ({id, title: 'Assignment ' + id, className: 'Math'}));
-        page.applyList(name === 'homeworkPage' ? [assignments, []] : assignments.map(assignment => ({assignment})));
+        page.applyList(name === 'homeworkPage' ? [assignments, [], {required: false}]
+            : assignments.map(assignment => ({assignment})));
         assert.equal(page.visibleItems.length, 25);
         assert.equal(page.pageCount, 2);
         page.page = 2;
@@ -26,6 +30,69 @@ for (const name of ['homeworkPage', 'myHomeworkPage']) {
         assert.equal((item.assignment || item).id, 24);
     });
 }
+
+test('teacher sends a revision with the original review round and retains edits after failure', async () => {
+    const page = pages.homeworkPage();
+    page.focus = () => {};
+    const dueAt = new Date(2030, 4, 15, 18, 30).toISOString();
+    const assignment = {id: 8, classId: 1, reviewId: 15, reviewStatus: 'CHANGES_REQUESTED',
+        title: 'عنوان تکلیف', instructions: 'شرح تکلیف', dueAt};
+    page.selected = assignment;
+    page.items = [assignment];
+    page.startRevision();
+    page.draft.title = 'عنوان اصلاح‌شده';
+    page.showError = error => { page.error = error.message; };
+
+    let sendAttempts = 0;
+    const rounds = [{id: 19, status: 'PENDING'}, {id: 15, status: 'CHANGES_REQUESTED', decidedAt: dueAt}];
+    page.request = async (method, path, body) => {
+        if (method === 'GET' && path === '/8/reviews') return rounds;
+        assert.deepEqual([method, path, body], ['PUT', '/8/review', {
+            previousReviewId: 15, title: 'عنوان اصلاح‌شده', instructions: assignment.instructions, dueAt
+        }]);
+        if (++sendAttempts === 1) throw new Error('Unavailable');
+        return {...assignment, title: body.title, reviewId: 19, reviewStatus: 'PENDING'};
+    };
+    await page.create();
+    assert.equal(page.error, 'Unavailable');
+    assert.equal(page.draft.title, 'عنوان اصلاح‌شده');
+    assert.equal(page.revisionFrom, 15);
+    await page.create();
+    assert.equal(page.revisionFrom, null);
+    assert.equal(page.selected.reviewId, 19);
+    assert.deepEqual(page.approvalHistory, [rounds[1]]);
+});
+
+test('publication conflict refreshes the school policy and keeps the assignment open', async () => {
+    const page = pages.homeworkPage();
+    page.selected = {id: 8};
+    page.showError = error => { page.error = error.message; };
+    page.request = async (method, path) => {
+        if (method === 'GET' && path === '/publication-policy') return {required: true};
+        if (method === 'GET' && path === undefined) return [{id: 8}];
+        assert.deepEqual([method, path], ['PUT', '/8/publication']);
+        throw Object.assign(new Error('Review required'), {status: 409});
+    };
+    await page.publish();
+    assert.equal(page.approvalRequired, true);
+    assert.equal(page.selected.id, 8);
+    assert.equal(page.error, 'Review required');
+});
+
+test('approval history is ignored when the page switches schools', async () => {
+    const page = pages.homeworkPage();
+    page.selected = {id: 8};
+    let complete;
+    page.request = () => new Promise(resolve => { complete = resolve; });
+    const lookup = page.loadApprovalHistory();
+    page.generation++;
+    page.resetDetail();
+    complete([{id: 1, decidedAt: '2026-12-07T14:00:00Z'}]);
+    await lookup;
+    assert.equal(page.selected, null);
+    assert.deepEqual(page.approvalHistory, []);
+    assert.equal(page.loadingApproval, false);
+});
 
 test('reopening a revised answer restores feedback for that submission until explicitly sent', async () => {
     const page = pages.homeworkPage();

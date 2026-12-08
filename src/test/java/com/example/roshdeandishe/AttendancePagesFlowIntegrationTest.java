@@ -1,6 +1,9 @@
 package com.example.roshdeandishe;
 
+import com.example.roshdeandishe.academic.AcademicFacade;
+import com.example.roshdeandishe.academic.GradingScheme;
 import com.example.roshdeandishe.iam.IamFacade;
+import com.example.roshdeandishe.school.SchoolFacade;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -36,6 +39,12 @@ class AttendancePagesFlowIntegrationTest {
 
     @Autowired
     private IamFacade iamFacade;
+
+    @Autowired
+    private AcademicFacade academicFacade;
+
+    @Autowired
+    private SchoolFacade schoolFacade;
 
     private MockHttpSession login(String email, String password) throws Exception {
         MvcResult result = mockMvc.perform(post("/api/auth/login").with(csrf())
@@ -88,22 +97,28 @@ class AttendancePagesFlowIntegrationTest {
 
     @Test
     void theDashboardShowsTodaysAttendanceToTheAdminOnlyWhileTheSchoolHasTheModule() throws Exception {
-        MockHttpSession admin = login("admin@roshdeandishe.test", "password");
-        IamFacade.ModuleCode attendance = new IamFacade.ModuleCode("ATTENDANCE");
+        String tag = UUID.randomUUID().toString();
+        long schoolId = schoolFacade.createSchool("مدرسهٔ آزمون حضور و غیاب " + tag, "Asia/Tehran", "fa-IR",
+                SchoolFacade.SchoolLevel.ELEMENTARY, null).value();
+        String adminEmail = "attdash.admin." + tag + "@roshdeandishe.test";
+        var adminId = iamFacade.registerUser(adminEmail, "مدیر مدرسه", "password123");
+        iamFacade.createMembership(adminId, schoolId, "SCHOOL_ADMIN");
+        iamFacade.grantFreeTierEntitlements(schoolId);
 
-        iamFacade.setSchoolEntitlement(1L, attendance, true);
+        // Complete the setup checklist so it does not hide the empty attendance box.
+        var teacher = iamFacade.findOrCreateUser("attdash.teacher." + tag + "@roshdeandishe.test", "معلم نمونه");
+        iamFacade.createMembership(teacher, schoolId, "TEACHER");
+        long classId = academicFacade.createClass(schoolId, "پنجم", teacher.value(), null, 5, GradingScheme.NUMERIC).value();
+        academicFacade.enrollStudent("attdash.student." + tag + "@roshdeandishe.test", "دانش‌آموز نمونه", schoolId, classId);
+
+        MockHttpSession admin = login(adminEmail, "password123");
+        IamFacade.ModuleCode attendance = new IamFacade.ModuleCode("ATTENDANCE");
         String entitled = HtmlUtils.htmlUnescape(page(admin, "/dashboard"));
         assertThat(entitled).contains("حضور و غیاب امروز", "href=\"/attendance/report\">غایبان امروز</a>");
-        assertThat(entitled).contains("$store.nav.permissions.includes('ATTENDANCE_VIEW_ALL') && $store.nav.selectedSchoolId === 1");
+        assertThat(entitled).contains("$store.nav.permissions.includes('ATTENDANCE_VIEW_ALL') && $store.nav.selectedSchoolId === " + schoolId);
 
-        try {
-            iamFacade.setSchoolEntitlement(1L, attendance, false);
-            String unentitled = page(admin, "/dashboard");
-            // فقط بخشِ مدرسه‌ی ۱: مدیرِ نمونه مدرسه‌های دیگری هم دارد (از تست‌های دیگر) که ماژول را دارند
-            assertThat(unentitled).doesNotContain("dashboard-attendance-title-1\"");
-        } finally {
-            iamFacade.setSchoolEntitlement(1L, attendance, true);
-        }
+        iamFacade.setSchoolEntitlement(schoolId, attendance, false);
+        assertThat(page(admin, "/dashboard")).doesNotContain("dashboard-attendance-title-" + schoolId + "\"");
     }
 
     @Test

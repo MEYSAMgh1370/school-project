@@ -1,4 +1,4 @@
-// صفحه‌ی «تنظیمات مدرسه»: چهار بخشِ مستقل (سال تحصیلی، مالی، یادآوری‌ها، بات بله) که هر کدام فقط وقتی نشان داده
+// صفحه‌ی «تنظیمات مدرسه»: بخش‌های مستقل که هر کدام فقط وقتی نشان داده
 // می‌شوند که GET /settings آن را پر کرده باشد، و هر کدام ذخیره و خطا و پیامِ موفقیتِ خودش را دارد.
 // منطقِ خالص در settings-logic.js است. وابستگی: /js/calendar.js، /js/modal-focus.js و /js/settings-logic.js پیش از این فایل.
 document.addEventListener('alpine:init', () => {
@@ -24,6 +24,8 @@ document.addEventListener('alpine:init', () => {
         hasFinance: false,
         hasReminders: false,
         hasBot: false,
+        hasHomeworkApproval: false,
+        homeworkApprovalRequired: false,
 
         // سال تحصیلی
         current: null,
@@ -152,6 +154,7 @@ document.addEventListener('alpine:init', () => {
             this.sec = Logic.emptySections(this.sec);
             Object.assign(this, {
                 hasYear: false, hasFinance: false, hasReminders: false, hasBot: false,
+                hasHomeworkApproval: false, homeworkApprovalRequired: false,
                 current: null, years: [], selectedId: '', autoPromotion: false, autoSaving: false,
                 unattributed: { classes: 0, students: 0 }, attributeYear: '', attributing: false,
                 confirm: null, autoConfirm: null,
@@ -553,6 +556,27 @@ document.addEventListener('alpine:init', () => {
             } catch (e) {
                 if (this.isLatest(token)) {
                     this.sec.finance.error = this.errorText(e);
+                }
+            } finally {
+                this.endSave(token);
+            }
+        },
+
+        async saveHomeworkApproval() {
+            if (this.sec.homework.saving) {
+                return;
+            }
+            const token = this.startSave('homework');
+            try {
+                const required = await this.api(token.schoolId, 'PUT', '/settings/homework-approval',
+                    { required: this.homeworkApprovalRequired });
+                if (this.isLatest(token)) {
+                    this.homeworkApprovalRequired = required;
+                    this.sec.homework.notice = 'تنظیم تأیید تکلیف ذخیره شد.';
+                }
+            } catch (e) {
+                if (this.isLatest(token)) {
+                    this.sec.homework.error = this.errorText(e);
                 }
             } finally {
                 this.endSave(token);

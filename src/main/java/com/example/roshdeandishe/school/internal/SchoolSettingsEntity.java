@@ -7,6 +7,7 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.DynamicUpdate;
 
 /**
  * تنظیماتِ یک مدرسه (V34): اقساط، ارتقای خودکار و ربات. ردیف در اولین خواندن از ستون‌های قدیمیِ
@@ -14,6 +15,7 @@ import lombok.Setter;
  */
 @Entity
 @Table(name = "school_settings", schema = "school")
+@DynamicUpdate
 @Getter
 @Setter
 @NoArgsConstructor
@@ -34,4 +36,7 @@ class SchoolSettingsEntity {
 
     @Column(name = "notifications_enabled", nullable = false)
     private boolean notificationsEnabled = true;
+
+    @Column(name = "homework_approval_required", nullable = false)
+    private boolean homeworkApprovalRequired;
 }

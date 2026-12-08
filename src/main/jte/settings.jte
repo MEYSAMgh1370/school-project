@@ -181,6 +181,31 @@
                             </form>
                         </div>
 
+                        <div class="box" id="settingsHomeworkApproval" x-cloak x-show="hasHomeworkApproval">
+                            <h2 class="title is-5">تأیید تکالیف</h2>
+                            <div class="notification is-danger" role="alert" x-show="sec.homework.error">
+                                <span class="app-notice">@template.layout.icon(name = "alert", size = 20)<span x-text="sec.homework.error"></span></span>
+                            </div>
+                            <div class="notification is-success" role="status" x-show="sec.homework.notice" x-text="sec.homework.notice"></div>
+                            <form @submit.prevent="saveHomeworkApproval">
+                                <div class="field">
+                                    <label class="checkbox" for="settingsHomeworkApprovalRequired">
+                                        <input id="settingsHomeworkApprovalRequired" type="checkbox" role="switch"
+                                               x-model="homeworkApprovalRequired" :disabled="sec.homework.saving"
+                                               aria-describedby="settingsHomeworkApprovalHelp">
+                                        تکالیف پیش از انتشار بررسی و تأیید شوند
+                                    </label>
+                                    <p class="help" id="settingsHomeworkApprovalHelp">
+                                        معلمان تکلیف را برای بررسی می‌فرستند. دانش‌آموزان پس از تأیید می‌توانند آن را ببینند.
+                                        خاموش‌کردن این گزینه روند بررسی تکالیفی را که قبلاً ارسال شده‌اند تغییر نمی‌دهد.
+                                    </p>
+                                </div>
+                                <button class="button is-link" type="submit" :disabled="sec.homework.saving"
+                                        :class="{ 'is-loading': sec.homework.saving }">ذخیرهٔ تنظیم تأیید تکلیف</button>
+                                <p class="help" role="status" x-show="sec.homework.saving">در حال ذخیره…</p>
+                            </form>
+                        </div>
+
                         <%-- ------------------------------------------------ یادآوری‌ها --%>
                         <div class="box" id="settingsReminders" x-cloak x-show="hasReminders">
                             <h2 class="title is-5">یادآوری‌ها</h2>

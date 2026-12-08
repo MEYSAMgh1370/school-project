@@ -10,6 +10,7 @@ import com.example.roshdeandishe.school.SchoolFacade;
 import com.example.roshdeandishe.school.SchoolFacade.BotSettings;
 import com.example.roshdeandishe.school.SchoolFacade.SchoolId;
 import com.example.roshdeandishe.school.dto.request.SetBotSettingsRequest;
+import com.example.roshdeandishe.school.dto.request.SetHomeworkApprovalRequest;
 import com.example.roshdeandishe.school.dto.response.AcademicYearResponse;
 import com.example.roshdeandishe.school.dto.response.SchoolSettingsResponse;
 import com.example.roshdeandishe.school.dto.response.SchoolSettingsResponse.BotSection;
@@ -26,7 +27,7 @@ import java.util.TreeSet;
 /**
  * نمای یکپارچه‌ی تنظیماتِ مدرسه (school-settings، بخش ۵ طراحی). خواندن هر بخش را فقط به دارنده‌ی مجوزِ همان بخش
  * نشان می‌دهد (بقیه null)؛ نوشتنِ هر تنظیم همچنان در endpointهای خودش است (سال تحصیلی، مالی، نقش‌های یادآوری)
- * و فقط تنظیماتِ ربات اینجا نوشته می‌شود (SCHOOL_SETTINGS_MANAGE).
+ * و تنظیماتِ ربات و تأیید تکلیف اینجا نوشته می‌شوند (SCHOOL_SETTINGS_MANAGE).
  */
 @RestController
 public class SchoolSettingsController {
@@ -52,8 +53,8 @@ public class SchoolSettingsController {
         boolean year = holds(schoolId, ACADEMIC_YEAR_MANAGE);
         boolean finance = holds(schoolId, FINANCE_MANAGE);
         boolean plan = holds(schoolId, YEARLY_PLAN_MANAGE);
-        boolean bot = holds(schoolId, SCHOOL_SETTINGS_MANAGE);
-        if (!(year || finance || plan || bot)) {
+        boolean managesSchool = holds(schoolId, SCHOOL_SETTINGS_MANAGE);
+        if (!(year || finance || plan || managesSchool)) {
             // بدون هیچ‌کدام از چهار مجوز چیزی برای نشان‌دادن نیست
             throw new IamException(new IamError.PermissionDenied(SCHOOL_SETTINGS_MANAGE, schoolId,
                     "شما به هیچ بخشی از تنظیمات این مدرسه دسترسی ندارید."));
@@ -69,7 +70,20 @@ public class SchoolSettingsController {
         List<String> reminderRoles = !plan ? null : schoolFacade.reminderRoleCodes(school)
                 .map(SchoolSettingsController::sorted).orElse(List.of());
         return new SchoolSettingsResponse(currentYear, autoPromotion, installments, reminderRoles,
-                bot ? botSection(school) : null);
+                managesSchool ? botSection(school) : null,
+                managesSchool ? schoolFacade.isHomeworkApprovalRequired(school) : null);
+    }
+
+    @PutMapping("/api/admin/schools/{schoolId}/settings/homework-approval")
+    @RequiresPermission(SCHOOL_SETTINGS_MANAGE)
+    public boolean setHomeworkApproval(@PathVariable Long schoolId,
+                                       @RequestBody(required = false) SetHomeworkApprovalRequest request) {
+        TenantContext.requireMatches(schoolId);
+        if (request == null || request.required() == null) {
+            throw new SchoolException(new SchoolError.InvalidSetting("مشخص کنید تأیید تکلیف پیش از انتشار الزامی باشد یا خیر."));
+        }
+        schoolFacade.setHomeworkApprovalRequired(new SchoolId(schoolId), request.required());
+        return request.required();
     }
 
     @PutMapping("/api/admin/schools/{schoolId}/settings/bot")

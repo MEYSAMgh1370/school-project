@@ -1,0 +1,7 @@
+.approval-content {
+  overflow-wrap: anywhere;
+}
+
+.approval-review-text {
+  white-space: pre-wrap;
+}

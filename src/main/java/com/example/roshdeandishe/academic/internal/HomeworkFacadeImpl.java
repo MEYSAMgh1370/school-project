@@ -18,8 +18,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -28,6 +30,7 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 class HomeworkFacadeImpl implements HomeworkFacade {
     private final HomeworkAssignmentRepository assignments;
+    private final HomeworkReviewRepository reviews;
     private final HomeworkSubmissionRepository submissions;
     private final StudentRepository students;
     private final ClassRepository classes;
@@ -35,10 +38,12 @@ class HomeworkFacadeImpl implements HomeworkFacade {
     private final SchoolFacade schools;
     private final IamFacade iam;
 
-    HomeworkFacadeImpl(HomeworkAssignmentRepository assignments, HomeworkSubmissionRepository submissions,
+    HomeworkFacadeImpl(HomeworkAssignmentRepository assignments, HomeworkReviewRepository reviews,
+                       HomeworkSubmissionRepository submissions,
                        StudentRepository students, ClassRepository classes, TimetableFacade timetable,
                        SchoolFacade schools, IamFacade iam) {
         this.assignments = assignments;
+        this.reviews = reviews;
         this.submissions = submissions;
         this.students = students;
         this.classes = classes;
@@ -55,43 +60,148 @@ class HomeworkFacadeImpl implements HomeworkFacade {
     }
 
     @Override
-    public List<Assignment> assignments(Long schoolId, Long teacherId) {
+    public List<TeacherAssignment> assignments(Long schoolId, Long teacherId) {
         Map<Long, TeachingClass> taught = taughtClasses(schoolId, teacherId);
         if (taught.isEmpty()) {
             return List.of();
         }
-        return assignments.findBySchoolIdAndAuthorIdAndClassIdInOrderByDueAtAscIdDesc(schoolId, teacherId, taught.keySet())
-                .stream().map(row -> assignment(row, taught.get(row.getClassId()).name())).toList();
+        var rows = assignments.findBySchoolIdAndAuthorIdAndClassIdInOrderByDueAtAscIdDesc(
+                schoolId, teacherId, taught.keySet());
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        var latestReviews = reviews.findLatestBySchoolIdAndAssignmentIds(schoolId,
+                        rows.stream().map(HomeworkAssignmentEntity::getId).toList()).stream()
+                .collect(Collectors.toMap(HomeworkReviewEntity::getAssignmentId, Function.identity()));
+        return rows.stream().map(row -> teacherAssignment(row, taught.get(row.getClassId()).name(),
+                latestReviews.get(row.getId()))).toList();
     }
 
     @Override
     @Transactional
-    public Assignment create(Long schoolId, Long teacherId, Long classId, String title, String instructions, Instant dueAt) {
+    public TeacherAssignment create(Long schoolId, Long teacherId, Long classId, String title, String instructions,
+                                    Instant dueAt) {
         if (classId == null) {
             throw new AcademicException(new AcademicError.InvalidHomework("کلاس را انتخاب کنید."));
         }
         TeachingClass cls = requireTeachingClass(schoolId, teacherId, classId);
-        Instant deadline = dueAt == null ? null : dueAt.truncatedTo(ChronoUnit.MICROS);
-        if (deadline == null || !deadline.isAfter(now())) {
-            throw new AcademicException(new AcademicError.InvalidHomework("مهلت تحویل باید در آینده باشد."));
-        }
+        Instant deadline = requireFutureDeadline(dueAt, now());
         var row = new HomeworkAssignmentEntity(schoolId, classId, teacherId,
                 requireText(title, 160, "عنوان"), requireText(instructions, 10000, "شرح تکلیف"), deadline);
-        return assignment(assignments.save(row), cls.name());
+        return teacherAssignment(assignments.save(row), cls.name(), null);
     }
 
     @Override
     @Transactional
-    public Assignment publish(Long schoolId, Long teacherId, Long assignmentId) {
+    public TeacherAssignment publish(Long schoolId, Long teacherId, Long assignmentId) {
         var row = assignments.findLockedBySchoolIdAndIdAndAuthorId(schoolId, assignmentId, teacherId)
                 .orElseThrow(HomeworkFacadeImpl::notFound);
         TeachingClass cls = requireTeachingClass(schoolId, teacherId, row.getClassId());
+        var review = reviews.findTopBySchoolIdAndAssignmentIdOrderByIdDesc(schoolId, assignmentId);
         if (row.getPublishedAt() == null) {
+            if (review.isPresent() || isReviewRequired(schoolId)) {
+                throw reviewConflict("برای انتشار این تکلیف، فرایند بررسی را از صفحهٔ تکلیف دنبال کنید.");
+            }
             Instant now = now();
             requireOpen(row, now);
             row.publish(now);
         }
-        return assignment(row, cls.name());
+        return teacherAssignment(row, cls.name(), review.orElse(null));
+    }
+
+    @Override
+    public boolean isReviewRequired(Long schoolId) {
+        return schools.isHomeworkApprovalRequired(new SchoolId(schoolId));
+    }
+
+    @Override
+    @Transactional
+    public TeacherAssignment submitForReview(Long schoolId, Long teacherId, Long assignmentId, Long previousReviewId,
+                                             String title, String instructions, Instant dueAt) {
+        var row = assignments.findLockedBySchoolIdAndIdAndAuthorId(schoolId, assignmentId, teacherId)
+                .orElseThrow(HomeworkFacadeImpl::notFound);
+        TeachingClass cls = requireTeachingClass(schoolId, teacherId, row.getClassId());
+        var previousReview = reviews.findTopBySchoolIdAndAssignmentIdOrderByIdDesc(schoolId, assignmentId);
+        Long latestReviewId = previousReview.map(HomeworkReviewEntity::getId).orElse(null);
+        if (row.getPublishedAt() != null || !Objects.equals(previousReviewId, latestReviewId)) {
+            throw reviewConflict("وضعیت تکلیف تغییر کرده است. فهرست تکالیف را دوباره بارگذاری کنید.");
+        }
+        Instant submittedAt = now();
+        if (previousReview.isPresent()) {
+            if (previousReview.get().getStatus() != ReviewStatus.CHANGES_REQUESTED) {
+                throw reviewConflict("در وضعیت فعلی نمی‌توانید این تکلیف را برای بررسی بفرستید.");
+            }
+            Instant deadline = requireFutureDeadline(dueAt, submittedAt);
+            row.revise(requireText(title, 160, "عنوان"), requireText(instructions, 10000, "شرح تکلیف"), deadline);
+        } else {
+            if (!isReviewRequired(schoolId)) {
+                throw reviewConflict("این مدرسه تأیید تکلیف را الزامی نکرده است. پس از تازه‌سازی، تکلیف را منتشر کنید.");
+            }
+            if (title != null || instructions != null || dueAt != null) {
+                throw new AcademicException(new AcademicError.InvalidHomework(
+                        "برای ارسال پیش‌نویس به صف تأیید، عنوان، شرح تکلیف و مهلت ارسال را دوباره نفرستید."));
+            }
+            requireOpen(row, submittedAt);
+        }
+        var review = reviews.save(new HomeworkReviewEntity(row, submittedAt));
+        return teacherAssignment(row, cls.name(), review);
+    }
+
+    @Override
+    public List<ReviewItem> assignmentReviews(Long schoolId, Long teacherId, Long assignmentId) {
+        var row = assignments.findBySchoolIdAndIdAndAuthorId(schoolId, assignmentId, teacherId)
+                .orElseThrow(HomeworkFacadeImpl::notFound);
+        TeachingClass cls = requireTeachingClass(schoolId, teacherId, row.getClassId());
+        Map<Long, String> names = new HashMap<>();
+        return reviews.findBySchoolIdAndAssignmentIdOrderByIdDesc(schoolId, assignmentId).stream()
+                .map(review -> reviewItem(review, row, cls.name(), names)).toList();
+    }
+
+    @Override
+    public List<ReviewItem> reviewQueue(Long schoolId, boolean history) {
+        var rows = history ? reviews.findBySchoolIdAndDecidedAtIsNotNullOrderByDecidedAtDescIdDesc(schoolId)
+                : reviews.findBySchoolIdAndDecidedAtIsNullOrderBySubmittedAtAscIdAsc(schoolId);
+        if (rows.isEmpty()) {
+            return List.of();
+        }
+        var byAssignment = assignments.findBySchoolIdAndIdIn(schoolId,
+                        rows.stream().map(HomeworkReviewEntity::getAssignmentId).distinct().toList()).stream()
+                .collect(Collectors.toMap(HomeworkAssignmentEntity::getId, Function.identity()));
+        var byClass = classes.findAllById(byAssignment.values().stream()
+                        .map(HomeworkAssignmentEntity::getClassId).distinct().toList()).stream()
+                .collect(Collectors.toMap(ClassEntity::getId, ClassEntity::getName));
+        Map<Long, String> names = new HashMap<>();
+        return rows.stream().map(review -> {
+            var row = byAssignment.get(review.getAssignmentId());
+            return reviewItem(review, row, byClass.get(row.getClassId()), names);
+        }).toList();
+    }
+
+    @Override
+    @Transactional
+    public ReviewItem decideReview(Long schoolId, Long reviewerId, Long reviewId, ReviewStatus decision, String note) {
+        // Read the round only after locking the assignment, so Hibernate cannot retain a stale pending entity.
+        Long assignmentId = reviews.findAssignmentId(schoolId, reviewId).orElseThrow(HomeworkFacadeImpl::reviewNotFound);
+        var row = assignments.findLockedBySchoolIdAndId(schoolId, assignmentId)
+                .orElseThrow(HomeworkFacadeImpl::reviewNotFound);
+        if (row.getAuthorId().equals(reviewerId)) {
+            throw new AcademicException(new AcademicError.HomeworkSelfReview());
+        }
+        var review = reviews.findBySchoolIdAndId(schoolId, reviewId).orElseThrow(HomeworkFacadeImpl::reviewNotFound);
+        String text = validateDecision(decision, note);
+        if (review.getStatus() == ReviewStatus.PENDING) {
+            Instant decidedAt = now();
+            if (decision == ReviewStatus.APPROVED) {
+                requireOpen(row, decidedAt);
+                row.publish(decidedAt);
+            }
+            review.decide(decision, reviewerId, decidedAt, text);
+        } else if (decision != review.getStatus() || !reviewerId.equals(review.getReviewerId())
+                || !Objects.equals(text, review.getNote())) {
+            throw reviewConflict("این درخواست قبلاً بررسی شده است. فهرست بررسی‌ها را دوباره بارگذاری کنید.");
+        }
+        var cls = classes.findById(row.getClassId()).orElseThrow(HomeworkFacadeImpl::reviewNotFound);
+        return reviewItem(review, row, cls.getName(), new HashMap<>());
     }
 
     @Override
@@ -251,6 +361,25 @@ class HomeworkFacadeImpl implements HomeworkFacade {
         }
     }
 
+    private static Instant requireFutureDeadline(Instant dueAt, Instant now) {
+        Instant deadline = dueAt == null ? null : dueAt.truncatedTo(ChronoUnit.MICROS);
+        if (deadline == null || !deadline.isAfter(now)) {
+            throw new AcademicException(new AcademicError.InvalidHomework("مهلت تحویل باید در آینده باشد."));
+        }
+        return deadline;
+    }
+
+    private static String validateDecision(ReviewStatus decision, String note) {
+        if (decision == null || decision == ReviewStatus.PENDING) {
+            throw new AcademicException(new AcademicError.InvalidHomework("نتیجهٔ بررسی تکلیف را انتخاب کنید."));
+        }
+        String text = note == null ? "" : note;
+        if (decision == ReviewStatus.APPROVED && text.length() <= 2000 && text.isBlank()) {
+            return null;
+        }
+        return requireText(text, 2000, "یادداشت بررسی");
+    }
+
     private static String requireText(String value, int maxLength, String label) {
         if (value == null || value.isBlank() || value.length() > maxLength || value.indexOf('\0') >= 0) {
             throw new AcademicException(new AcademicError.InvalidHomework(
@@ -262,6 +391,31 @@ class HomeworkFacadeImpl implements HomeworkFacade {
     private static Assignment assignment(HomeworkAssignmentEntity row, String className) {
         return new Assignment(row.getId(), row.getClassId(), className, row.getTitle(), row.getInstructions(),
                 row.getDueAt(), row.getPublishedAt());
+    }
+
+    private static TeacherAssignment teacherAssignment(HomeworkAssignmentEntity row, String className,
+                                                       HomeworkReviewEntity review) {
+        if (review == null) {
+            return new TeacherAssignment(row.getId(), row.getClassId(), className, row.getTitle(), row.getInstructions(),
+                    row.getDueAt(), row.getPublishedAt(), null, null);
+        }
+        // The round is a consistent snapshot even when a decision follows the assignment list query.
+        Instant publishedAt = review.getStatus() == ReviewStatus.APPROVED ? review.getDecidedAt() : null;
+        return new TeacherAssignment(row.getId(), row.getClassId(), className, review.getTitle(), review.getInstructions(),
+                review.getDueAt(), publishedAt, review.getStatus(), review.getId());
+    }
+
+    private ReviewItem reviewItem(HomeworkReviewEntity review, HomeworkAssignmentEntity assignment, String className,
+                                  Map<Long, String> names) {
+        String authorName = names.computeIfAbsent(assignment.getAuthorId(), this::userName);
+        String reviewerName = review.getReviewerId() == null ? null : names.computeIfAbsent(review.getReviewerId(), this::userName);
+        return new ReviewItem(review.getId(), assignment.getId(), review.getTitle(), review.getInstructions(), className,
+                authorName, review.getDueAt(), review.getSubmittedAt(), review.getStatus(), reviewerName,
+                review.getDecidedAt(), review.getNote());
+    }
+
+    private String userName(Long userId) {
+        return iam.findUser(new IamFacade.UserId(userId)).map(IamFacade.UserProfile::fullName).orElse("کاربر");
     }
 
     private Submission submission(HomeworkSubmissionEntity row, StudentEntity student) {
@@ -280,5 +434,13 @@ class HomeworkFacadeImpl implements HomeworkFacade {
 
     private static AcademicException notFound() {
         return new AcademicException(new AcademicError.HomeworkNotFound());
+    }
+
+    private static AcademicException reviewNotFound() {
+        return new AcademicException(new AcademicError.HomeworkReviewNotFound());
+    }
+
+    private static AcademicException reviewConflict(String reason) {
+        return new AcademicException(new AcademicError.HomeworkReviewConflict(reason));
     }
 }

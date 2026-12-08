@@ -39,6 +39,10 @@ class HomeworkAssignmentEntity {
         this.schoolId = schoolId;
         this.classId = classId;
         this.authorId = authorId;
+        revise(title, instructions, dueAt);
+    }
+
+    void revise(String title, String instructions, Instant dueAt) {
         this.title = title;
         this.instructions = instructions;
         this.dueAt = dueAt;

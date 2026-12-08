@@ -22,6 +22,15 @@ public sealed interface AcademicError {
     record HomeworkClosed(String reason) implements AcademicError {
     }
 
+    record HomeworkReviewNotFound() implements AcademicError {
+    }
+
+    record HomeworkReviewConflict(String reason) implements AcademicError {
+    }
+
+    record HomeworkSelfReview() implements AcademicError {
+    }
+
     record ClassNotFound(Long classId) implements AcademicError {
     }
 

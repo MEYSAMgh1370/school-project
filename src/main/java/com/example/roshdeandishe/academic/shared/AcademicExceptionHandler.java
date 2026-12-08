@@ -43,6 +43,12 @@ public class AcademicExceptionHandler {
                     "دانش‌آموز یافت نشد",
                     "دانش‌آموزی با شناسه " + e.studentId() + " یافت نشد."
             );
+            case AcademicError.HomeworkReviewNotFound e -> ProblemDetailFactory.problem(
+                    HttpStatus.NOT_FOUND, "homework-review-not-found", "درخواست بررسی یافت نشد", ex.getMessage());
+            case AcademicError.HomeworkReviewConflict e -> ProblemDetailFactory.problem(
+                    HttpStatus.CONFLICT, "homework-review-conflict", "وضعیت بررسی تکلیف تغییر کرده است", ex.getMessage());
+            case AcademicError.HomeworkSelfReview e -> ProblemDetailFactory.problem(
+                    HttpStatus.FORBIDDEN, "homework-self-review", "بررسی تکلیف خودتان مجاز نیست", ex.getMessage());
             case AcademicError.ClassNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "class-not-found",
                     "کلاس یافت نشد",

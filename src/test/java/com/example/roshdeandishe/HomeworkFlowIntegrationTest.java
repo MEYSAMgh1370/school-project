@@ -28,6 +28,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -118,6 +119,113 @@ class HomeworkFlowIntegrationTest {
         submit(school, student, assignmentId, "تغییر بعد از بازخورد").andExpect(status().isConflict());
         studentHomework(school, student).andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].submission.answer").value("پاسخ ویرایش شده"));
+    }
+
+    @Test
+    void approvalQueuePublishesTheReviewedRevisionAndPreservesDecisionHistory() throws Exception {
+        School school = createSchool();
+        User teacher = register("معلم نویسنده");
+        User deputy = register("معاون آموزشی");
+        long classId = createTaughtClass(school, teacher, "پنجم الف");
+        User student = register("دانش‌آموز کلاس");
+        enroll(school, student, classId);
+        long assignmentId = createDraft(school, teacher, classId);
+        String assignment = school.homework() + "/" + assignmentId;
+        String queue = school.approvals();
+
+        adminRequest(school, teacher, get(school.homework() + "/publication-policy"), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.required").value(false));
+        adminRequest(school, teacher, put(school.adminApi() + "/settings/homework-approval"), Map.of("required", true))
+                .andExpect(status().isForbidden());
+        setApprovalRequired(school, true);
+        adminRequest(school, school.admin(), get(school.adminApi() + "/settings"), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.homeworkApprovalRequired").value(true));
+        adminRequest(school, teacher, put(assignment + "/publication"), null).andExpect(status().isConflict());
+        adminRequest(school, teacher, get(queue), null).andExpect(status().isForbidden());
+        grantReviewerRole(school, teacher, deputy);
+        request(deputy, get("/approval-queue"), null).andExpect(status().isOk()).andExpect(view().name("approval-queue"));
+
+        long first = json(adminRequest(school, teacher, put(assignment + "/review"), Map.of())
+                .andExpect(status().isOk()).andExpect(jsonPath("$.reviewStatus").value("PENDING")))
+                .get("reviewId").asLong();
+        studentHomework(school, student).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
+        submit(school, student, assignmentId, "پاسخ قبل از تأیید").andExpect(status().isNotFound());
+        adminRequest(school, deputy, get(queue), null).andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1))).andExpect(jsonPath("$[0].id").value(first));
+        decide(school, teacher, first, "APPROVED", "").andExpect(status().isForbidden());
+        decide(school, deputy, first, "CHANGES_REQUESTED", " ").andExpect(status().isBadRequest());
+        decide(school, deputy, first, "CHANGES_REQUESTED", "شرح تمرین را دقیق‌تر کنید.")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.reviewerName").value(deputy.name()));
+
+        setApprovalRequired(school, false);
+        adminRequest(school, teacher, put(assignment + "/publication"), null).andExpect(status().isConflict());
+        adminRequest(school, teacher, get(assignment + "/reviews"), null).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].note").value("شرح تمرین را دقیق‌تر کنید."));
+        long second = json(adminRequest(school, teacher, put(assignment + "/review"), Map.of(
+                "previousReviewId", first, "title", "تمرین ویرایش‌شده", "instructions", "راه‌حل و دلیل آن را بنویسید.",
+                "dueAt", futureDue().toString())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.reviewStatus").value("PENDING"))).get("reviewId").asLong();
+        assertThat(second).isNotEqualTo(first);
+        decide(school, school.admin(), first, "APPROVED", "").andExpect(status().isConflict());
+        studentHomework(school, student).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
+
+        String decidedAt = json(decide(school, school.admin(), second, "APPROVED", "آمادهٔ انتشار است.")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("APPROVED"))).get("decidedAt").asText();
+        decide(school, school.admin(), second, "APPROVED", "آمادهٔ انتشار است.")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.decidedAt").value(decidedAt));
+        adminRequest(school, deputy, get(queue), null).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
+        adminRequest(school, deputy, get(queue).param("history", "true"), null).andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].title").value("تمرین ویرایش‌شده"))
+                .andExpect(jsonPath("$[1].title").value("تمرین ریاضی"));
+        studentHomework(school, student).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].assignment.title").value("تمرین ویرایش‌شده"))
+                .andExpect(jsonPath("$[0].assignment.reviewStatus").doesNotExist());
+    }
+
+    @Test
+    void rejectedHomeworkStaysPrivateAndTheQueueIsSchoolScoped() throws Exception {
+        School school = createSchool();
+        School otherSchool = createSchool();
+        User teacher = register("معلم نویسنده");
+        long classId = createTaughtClass(school, teacher, "پنجم الف");
+        User student = register("دانش‌آموز کلاس");
+        enroll(school, student, classId);
+        setApprovalRequired(school, true);
+        long assignmentId = createDraft(school, teacher, classId);
+        String assignment = school.homework() + "/" + assignmentId;
+        long reviewId = json(adminRequest(school, teacher, put(assignment + "/review"), Map.of())
+                .andExpect(status().isOk())).get("reviewId").asLong();
+
+        adminRequest(otherSchool, otherSchool.admin(), get(otherSchool.approvals()), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
+        decide(otherSchool, otherSchool.admin(), reviewId, "APPROVED", "").andExpect(status().isNotFound());
+        adminRequest(school, school.admin(), get(otherSchool.approvals()), null).andExpect(status().isBadRequest());
+
+        // Move the deadline into the past without making the test wait for it to expire.
+        assertThat(jdbc.update("""
+                update academic.homework_assignments set due_at = current_timestamp - interval '1 day'
+                where school_id = ? and id = ?
+                """, school.id(), assignmentId)).isEqualTo(1);
+        assertThat(jdbc.update("""
+                update academic.homework_reviews set submitted_at = current_timestamp - interval '2 days',
+                    due_at = current_timestamp - interval '1 day'
+                where school_id = ? and id = ?
+                """, school.id(), reviewId)).isEqualTo(1);
+        decide(school, school.admin(), reviewId, "APPROVED", "").andExpect(status().isConflict());
+        adminRequest(school, school.admin(), get(school.approvals()), null).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].status").value("PENDING"));
+        decide(school, school.admin(), reviewId, "REJECTED", "").andExpect(status().isBadRequest());
+        decide(school, school.admin(), reviewId, "REJECTED", "تکلیف برای این پایه مناسب نیست.")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("REJECTED"));
+        adminRequest(school, teacher, put(assignment + "/review"), Map.of(
+                "previousReviewId", reviewId, "title", "تمرین تازه", "instructions", "شرح تازه",
+                "dueAt", futureDue().toString())).andExpect(status().isConflict());
+        setApprovalRequired(school, false);
+        adminRequest(school, teacher, put(assignment + "/publication"), null).andExpect(status().isConflict());
+        adminRequest(school, teacher, get(assignment + "/reviews"), null).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].note").value("تکلیف برای این پایه مناسب نیست."));
+        studentHomework(school, student).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
     }
 
     @Test
@@ -301,6 +409,25 @@ class HomeworkFlowIntegrationTest {
                 .andExpect(status().isOk())).get("userId").asLong();
     }
 
+    private void grantReviewerRole(School school, User teacher, User deputy) throws Exception {
+        String code = "HOMEWORK_REVIEWER";
+        adminRequest(school, school.admin(), post(school.adminApi() + "/roles"), Map.of(
+                "code", code, "displayName", "بررسی‌کنندهٔ تکلیف", "permissionCodes", new String[]{"APPROVAL_QUEUE_MANAGE"}))
+                .andExpect(status().isOk());
+        addMember(school, teacher, code);
+        addMember(school, deputy, code);
+    }
+
+    private void setApprovalRequired(School school, boolean required) throws Exception {
+        adminRequest(school, school.admin(), put(school.adminApi() + "/settings/homework-approval"), Map.of("required", required))
+                .andExpect(status().isOk()).andExpect(jsonPath("$").value(required));
+    }
+
+    private ResultActions decide(School school, User reviewer, long reviewId, String decision, String note) throws Exception {
+        return adminRequest(school, reviewer, put(school.approvals() + "/" + reviewId + "/decision"),
+                Map.of("decision", decision, "note", note));
+    }
+
     private void assignTimetablePeriod(School school, long classId, long teacherId) throws Exception {
         String year = json(adminRequest(school, school.admin(), get(school.adminApi() + "/timetable/years"), null)
                 .andExpect(status().isOk())).get("years").get(0).asText();
@@ -391,6 +518,10 @@ class HomeworkFlowIntegrationTest {
 
         String homework() {
             return adminApi() + "/homework";
+        }
+
+        String approvals() {
+            return adminApi() + "/homework-approvals";
         }
 
         String myHomework() {

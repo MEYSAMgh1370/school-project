@@ -1,6 +1,6 @@
 # Edu backend roadmap
 
-Status: stage 1 implemented. Later stages are proposed. Product decisions are open unless recorded in a feature proposal or decision record.
+Status: stages 1 and 2 implemented for homework. Later stages are proposed. Product decisions are open unless recorded in a feature proposal or decision record.
 
 ## Start here in a new session
 
@@ -20,7 +20,7 @@ The school app already has class enrollment, grades, exams, daily attendance and
 | Stage | Feature | Scope and decisions |
 | --- | --- | --- |
 | 1 | Homework and submissions | Implemented. Direct publication, a text submission with revisions before the deadline or feedback, and written feedback. See [class homework](class-homework.md). |
-| 2 | Approval queue | Use the homework workflow to establish submission for review, approval, change requests, rejection, and decision history. Confirm who can review, whether authors can approve their own work, and which schools or roles require approval. Extend to exams, teaching materials, and announcements after each publication contract is agreed. |
+| 2 | Approval queue | Implemented for homework with a school opt-in, delegated review, publication on approval, change requests, rejection, and decision history. See the [homework approval queue](homework-approval-queue.md). Extensions to exams, teaching materials, and announcements remain proposed. |
 | 3 | Notification center and dashboard analytics | Start from existing exam deadlines, tuition dues, and calendar events. Define unread state, recipient scope, and deduplication. Use existing attendance and grade data for charts, with agreed date ranges, denominators, and behavior for unrecorded data. Reuse the current tuition percentage and settle the [monetary unit](finance-monetary-unit.md) before adding dashboard amounts. |
 | 4 | Announcements, stories, and public portal | Extend the existing `/s/{slug}` entry route with approved school-managed public information. Add audience-scoped announcements, then expiring stories. Decide publication permissions, audience, retention, viewer-list access, and whether external sharing is in scope before exposing content publicly. |
 | 5 | Disciplinary records and surveys | For discipline, decide staff access, corrections, guardian visibility, and notification policy. For surveys, decide audience, response limits, anonymity, aggregate-result visibility, and abuse reporting. Give the two workflows separate permissions and verification scenarios. |
@@ -54,4 +54,5 @@ Implemented in the [class homework change](class-homework.md), which records the
 | Slice | State | Proposal or implementation |
 | --- | --- | --- |
 | Class homework | Implemented | [Class homework and submissions](class-homework.md) |
-| Approval queue and later stages | Proposed | Add a link here when a feature proposal is recorded |
+| Approval queue for homework | Implemented | [Homework approval queue](homework-approval-queue.md) |
+| Later stages | Proposed | See the implementation order above |

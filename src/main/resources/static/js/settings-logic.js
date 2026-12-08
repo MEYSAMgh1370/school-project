@@ -14,9 +14,11 @@ window.SettingsLogic = (function () {
             hasFinance: present(r.installmentsEnabled),
             hasReminders: present(r.reminderRoles),
             hasBot: present(r.bot),
+            hasHomeworkApproval: present(r.homeworkApprovalRequired),
             current: r.currentYear || null,
             autoPromotion: !!r.autoPromotion,
             installmentsEnabled: !!r.installmentsEnabled,
+            homeworkApprovalRequired: r.homeworkApprovalRequired === true,
             reminderRoles: r.reminderRoles ? [...r.reminderRoles] : [],
             botEnabled: !!(r.bot && r.bot.enabled),
             // «اعلان‌ها» (پیام‌های خودکار) جدا از «پرسش و پاسخ»؛ نبودنِ فیلد = پیش‌فرضِ روشن
@@ -81,7 +83,7 @@ window.SettingsLogic = (function () {
         return index < 0 ? [] : years.slice(0, index + 1);
     }
 
-    const SECTIONS = ['year', 'finance', 'reminders', 'bot'];
+    const SECTIONS = ['year', 'finance', 'reminders', 'bot', 'homework'];
 
     // حالتِ تازه‌ی هر بخش؛ شمارنده‌ی ذخیره از وضعیتِ قبلی بالاتر می‌رود و هرگز به صفر برنمی‌گردد، وگرنه پس از
     // مدرسه‌ی A←B←A توکنِ ذخیره‌ی کهنه با ذخیره‌ی جدید یکی می‌شد و پاسخِ دیرش پذیرفته می‌شد
