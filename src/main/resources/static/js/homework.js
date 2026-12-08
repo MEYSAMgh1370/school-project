@@ -244,13 +244,19 @@ document.addEventListener('alpine:init', () => {
 
             const hours = Number(time[1]);
             const minutes = Number(time[2]);
-            const due = new Date(day + 'T' + String(hours).padStart(2, '0') + ':' + time[2]);
+            const original = this.revisionFrom ? this.selected.dueAt : null;
+            const originalDue = original ? new Date(original) : null;
+            // Preserving the instant keeps the original offset in a repeated local hour and retains sub-minute precision.
+            const sameDeadline = originalDue && DateInput.isoOf(originalDue) === day
+                && originalDue.getHours() === hours && originalDue.getMinutes() === minutes;
+            const due = sameDeadline ? originalDue : new Date(day + 'T' + String(hours).padStart(2, '0') + ':' + time[2]);
             if (due.getHours() !== hours || due.getMinutes() !== minutes) {
                 errors.time = 'این ساعت در تاریخ انتخاب‌شده و در منطقهٔ زمانی دستگاه شما معتبر نیست. ساعت دیگری انتخاب کنید.';
             } else if (due.getTime() <= Date.now()) {
                 errors.date = 'مهلت ارسال باید در آینده باشد.';
             }
-            return errors.date || errors.time ? null : due.toISOString();
+            if (errors.date || errors.time) return null;
+            return sameDeadline ? original : due.toISOString();
         },
 
         async create() {

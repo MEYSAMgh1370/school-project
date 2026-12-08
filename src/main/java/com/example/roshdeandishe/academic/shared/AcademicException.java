@@ -24,6 +24,8 @@ public final class AcademicException extends RuntimeException {
             case AcademicError.HomeworkReviewNotFound e -> "درخواست بررسی تکلیف یافت نشد.";
             case AcademicError.HomeworkReviewConflict e -> e.reason();
             case AcademicError.HomeworkSelfReview e -> "نمی‌توانید دربارهٔ تکلیفی که خودتان ایجاد کرده‌اید تصمیم بگیرید.";
+            case AcademicError.HomeworkAuthorIneligible e ->
+                    "نویسنده دیگر مجاز به مدیریت تکالیف این کلاس نیست. دسترسی او را برقرار کنید یا درخواست را رد کنید.";
             case AcademicError.ClassNotFound e -> "کلاسی با شناسه " + e.classId() + " یافت نشد.";
             case AcademicError.GuardianNotEligible e ->
                     "کاربر " + e.guardianUserId() + " در این مدرسه عضویت فعال با نقش والد ندارد.";

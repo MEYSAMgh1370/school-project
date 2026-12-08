@@ -22,6 +22,10 @@ public interface HomeworkFacade {
 
     List<ReviewItem> reviewQueue(Long schoolId, boolean history);
 
+    ReviewHistoryPage reviewHistory(Long schoolId, int page, int size, String query, Instant asOf);
+
+    ReviewItem reviewDetails(Long schoolId, Long reviewId);
+
     ReviewItem decideReview(Long schoolId, Long reviewerId, Long reviewId, ReviewStatus decision, String note);
 
     List<Submission> submissions(Long schoolId, Long teacherId, Long assignmentId);
@@ -51,6 +55,13 @@ public interface HomeworkFacade {
     record ReviewItem(Long id, Long assignmentId, String title, String instructions, String className,
                       String authorName, Instant dueAt, Instant submittedAt, ReviewStatus status,
                       String reviewerName, Instant decidedAt, String note) {
+    }
+
+    record ReviewSummary(Long id, String title, String className, String authorName, Instant dueAt,
+                         Instant decidedAt, ReviewStatus status) {
+    }
+
+    record ReviewHistoryPage(List<ReviewSummary> items, int page, int totalPages, Instant asOf) {
     }
 
     record Submission(Long id, String studentName, String answer, Instant submittedAt, long revision, String feedback,

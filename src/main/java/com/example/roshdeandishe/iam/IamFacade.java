@@ -1,6 +1,8 @@
 package com.example.roshdeandishe.iam;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -36,7 +38,12 @@ public interface IamFacade {
      */
     boolean isPlatformAdmin(UserId userId);
 
+    /** Checks the current account status. A missing account is inactive. */
+    boolean isUserActive(UserId userId);
+
     Optional<UserProfile> findUser(UserId userId);
+
+    Map<Long, String> findUserNames(Collection<Long> userIds);
 
     /**
      * ثبت یک کاربر جدید (idempotent بر اساس email) - گام اول هر فرآیند
