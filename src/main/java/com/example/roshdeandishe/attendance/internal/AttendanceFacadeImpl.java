@@ -12,10 +12,14 @@ import com.example.roshdeandishe.attendance.shared.AttendanceError;
 import com.example.roshdeandishe.attendance.shared.AttendanceException;
 import com.example.roshdeandishe.iam.IamFacade;
 import com.example.roshdeandishe.school.SchoolFacade;
+import com.example.roshdeandishe.school.SchoolFacade.CalendarEntryInfo;
+import com.example.roshdeandishe.school.SchoolFacade.CalendarKind;
+import com.example.roshdeandishe.school.SchoolFacade.PlatformHolidayInfo;
 import com.example.roshdeandishe.school.SchoolFacade.SchoolId;
 import com.example.roshdeandishe.school.SchoolFacade.SchoolInfo;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DateTimeException;
@@ -23,6 +27,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -125,6 +130,7 @@ class AttendanceFacadeImpl implements AttendanceFacade {
                 .orElseGet(() -> new RollEntity(schoolId, classId, day, actorUserId, now));
         roll.setTakenByUserId(actorUserId);
         roll.setTakenAt(now);
+        roll.setRosterCaptured(true);
         rollRepository.save(roll);
 
         // عذرها با جایگزینیِ مُهرها نه گم می‌شوند و نه یتیم: عذرِ PENDINGِ دانش‌آموزی که دیگر غایب نیست حذف
@@ -201,18 +207,19 @@ class AttendanceFacadeImpl implements AttendanceFacade {
         if (day == null) {
             throw new AttendanceException(new AttendanceError.InvalidAttendanceDay(null, "تاریخ را مشخص کنید."));
         }
-        boolean taken = rollRepository.findByClassIdAndDay(classId, day).isPresent();
+        RollEntity roll = rollRepository.findByClassIdAndDay(classId, day).orElse(null);
+        boolean taken = roll != null;
         List<MarkEntity> marks = markRepository.findByClassIdAndDay(classId, day);
         Map<Long, MarkEntity> markByStudent = marks.stream()
                 .collect(Collectors.toMap(MarkEntity::getStudentId, Function.identity(), (a, b) -> a));
-        // rollِ گرفته‌شده: فهرستِ ذخیره‌شده‌ی همان لحظه؛ روزِ ثبت‌نشده (یا rollِ پیش از V14): فهرستِ زنده‌ی کلاس
+        // روزِ ثبت‌نشده یا rollِ قدیمیِ بدونِ فهرست: فهرستِ زنده‌ی کلاس.
         Set<Long> snapshot = taken
                 ? rollStudentRepository.findByClassIdAndDay(classId, day).stream()
                         .map(RollStudentEntity::getStudentId).collect(Collectors.toSet())
                 : Set.of();
         List<StudentInfo> students = membersOf(schoolId,
                 academicFacade.listStudentsByClass(schoolId, List.of(classId)).getOrDefault(classId, List.of()),
-                snapshot, marks);
+                taken && roll.hasRosterSnapshot(snapshot), snapshot, marks);
         Map<Long, String> names = namesByUser(schoolId);
 
         List<StudentMark> rows = new ArrayList<>();
@@ -292,6 +299,104 @@ class AttendanceFacadeImpl implements AttendanceFacade {
             tallies.add(new AttendanceMath.ClassTally(dc.taken(), dc.students().size(), absent, excused));
         }
         return AttendanceMath.summarize(day, true, tallies);
+    }
+
+    @Override
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public List<DaySummary> dashboardTrend(Long schoolId) {
+        SchoolInfo school = requireSchool(schoolId);
+        return schoolFacade.findCurrentAcademicYear(school.id())
+                .map(year -> dashboardTrend(school, year, today(school)))
+                .orElseGet(List::of);
+    }
+
+    private record RollKey(Long classId, LocalDate day) {
+
+        static RollKey of(RollEntity roll) {
+            return new RollKey(roll.getClassId(), roll.getDay());
+        }
+    }
+
+    private List<DaySummary> dashboardTrend(SchoolInfo school, SchoolFacade.AcademicYearInfo year, LocalDate today) {
+        LocalDate windowStart = today.minusDays(29);
+        LocalDate from = windowStart.isBefore(year.startDate()) ? year.startDate() : windowStart;
+        LocalDate to = today.isBefore(year.endDate()) ? today : year.endDate();
+        if (from.isAfter(to)) {
+            return List.of();
+        }
+        Long schoolId = school.id().value();
+        Map<Long, ClassInfo> classes = academicFacade.listClasses(schoolId, year.code()).stream()
+                .collect(Collectors.toMap(cls -> cls.id().value(), Function.identity()));
+        List<RollEntity> recorded = rollRepository.findBySchoolIdAndDayBetween(schoolId, from, to).stream()
+                .filter(roll -> classes.containsKey(roll.getClassId()))
+                .toList();
+        Map<LocalDate, Set<Long>> recordedClasses = recorded.stream()
+                .collect(Collectors.groupingBy(RollEntity::getDay,
+                        Collectors.mapping(RollEntity::getClassId, Collectors.toSet())));
+        Map<RollKey, Set<Long>> snapshots = rollStudentRepository.findBySchoolIdAndDayBetween(schoolId, from, to)
+                .stream().collect(Collectors.groupingBy(row -> new RollKey(row.getClassId(), row.getDay()),
+                        Collectors.mapping(RollStudentEntity::getStudentId, Collectors.toSet())));
+        Map<RollKey, List<MarkEntity>> marks = markRepository.findBySchoolIdAndDayBetween(schoolId, from, to)
+                .stream().collect(Collectors.groupingBy(mark -> new RollKey(mark.getClassId(), mark.getDay())));
+        Set<Long> legacyClassIds = recorded.stream()
+                .filter(roll -> !roll.hasRosterSnapshot(snapshots.getOrDefault(RollKey.of(roll), Set.of())))
+                .map(RollEntity::getClassId).collect(Collectors.toSet());
+        Map<Long, List<StudentInfo>> legacyRosters = legacyClassIds.isEmpty()
+                ? Map.of() : academicFacade.listStudentsByClass(schoolId, legacyClassIds);
+        Map<LocalDate, List<AttendanceMath.ClassTally>> tallies = new HashMap<>();
+        for (RollEntity roll : recorded) {
+            RollKey key = RollKey.of(roll);
+            List<MarkEntity> classMarks = marks.getOrDefault(key, List.of());
+            Set<Long> snapshot = snapshots.getOrDefault(key, Set.of());
+            Set<Long> roster = new HashSet<>(snapshot);
+            if (!roll.hasRosterSnapshot(snapshot)) {
+                legacyRosters.getOrDefault(key.classId(), List.of())
+                        .forEach(student -> roster.add(student.id().value()));
+            }
+            int absent = 0;
+            int excused = 0;
+            for (MarkEntity mark : classMarks) {
+                roster.add(mark.getStudentId());
+                if (mark.getStatus() == AttendanceStatus.ABSENT) {
+                    absent++;
+                    if (mark.isExcused()) {
+                        excused++;
+                    }
+                }
+            }
+            tallies.computeIfAbsent(key.day(), ignored -> new ArrayList<>())
+                    .add(new AttendanceMath.ClassTally(true, roster.size(), absent, excused));
+        }
+        Set<LocalDate> closedDays = schoolFacade.listPlatformHolidays(year.id()).stream()
+                .map(PlatformHolidayInfo::day).collect(Collectors.toCollection(HashSet::new));
+        schoolFacade.listCalendar(school.id(), from, to).stream()
+                .filter(entry -> entry.kind() == CalendarKind.CLOSED).map(CalendarEntryInfo::day)
+                .forEach(closedDays::add);
+        ZoneId schoolZone = zoneOf(school);
+        return from.datesUntil(to.plusDays(1)).map(day -> {
+            boolean schoolDay = AttendanceRules.isSchoolDay(school.weekStart(), day, closedDays.contains(day));
+            List<AttendanceMath.ClassTally> dayTallies = tallies.getOrDefault(day, List.of());
+            DaySummary summary = AttendanceMath.summarize(day, schoolDay, dayTallies);
+            Integer classesTotal = schoolDay
+                    ? classesTotalOn(classes.values(), recordedClasses.getOrDefault(day, Set.of()),
+                            day.plusDays(1).atStartOfDay(schoolZone).toInstant())
+                    : Integer.valueOf(0);
+            return new DaySummary(day, schoolDay, summary.absent(), summary.excusedAbsent(), summary.expected(),
+                    summary.presentPercent(), summary.classesTaken(), classesTotal);
+        }).toList();
+    }
+
+    private static Integer classesTotalOn(Collection<ClassInfo> classes, Set<Long> recorded, Instant dayEnd) {
+        int total = 0;
+        for (ClassInfo cls : classes) {
+            if (recorded.contains(cls.id().value())
+                    || (cls.firstKnownAt() != null && cls.firstKnownAt().isBefore(dayEnd))) {
+                total++;
+            } else if (!cls.creationTracked()) {
+                return null;
+            }
+        }
+        return total;
     }
 
     @Override
@@ -427,7 +532,7 @@ class AttendanceFacadeImpl implements AttendanceFacade {
                 .stream()
                 .filter(m -> rollsByClass.containsKey(m.getClassId()))
                 .collect(Collectors.groupingBy(MarkEntity::getClassId));
-        // فهرستِ ذخیره‌شده‌ی هر roll؛ rollِ بدونِ ردیف (پیش از V14) با فهرستِ زنده‌ی کلاس حساب می‌شود
+        // rollِ قدیمیِ بدونِ فهرست با فهرستِ زنده‌ی کلاس حساب می‌شود.
         Map<Long, Map<LocalDate, Set<Long>>> snapshots = rollStudentRepository
                 .findBySchoolIdAndDayBetween(schoolId, from, to).stream()
                 .collect(Collectors.groupingBy(RollStudentEntity::getClassId,
@@ -451,10 +556,8 @@ class AttendanceFacadeImpl implements AttendanceFacade {
                             Collectors.mapping(MarkEntity::getStudentId, Collectors.toSet())));
             List<Set<Long>> rollRosters = new ArrayList<>();
             for (RollEntity roll : rollsByClass.get(id)) {
-                Set<Long> members = new HashSet<>(snapshotByDay.getOrDefault(roll.getDay(), Set.of()));
-                if (members.isEmpty()) {
-                    members.addAll(liveIds);
-                }
+                Set<Long> snapshot = snapshotByDay.getOrDefault(roll.getDay(), Set.of());
+                Set<Long> members = new HashSet<>(roll.hasRosterSnapshot(snapshot) ? snapshot : liveIds);
                 members.addAll(markedByDay.getOrDefault(roll.getDay(), Set.of()));
                 rollRosters.add(members);
             }
@@ -476,7 +579,7 @@ class AttendanceFacadeImpl implements AttendanceFacade {
             if (wanted.isEmpty()) {
                 continue;
             }
-            for (StudentInfo student : membersOf(schoolId, range.liveRoster(), wanted, List.of())) {
+            for (StudentInfo student : membersOf(schoolId, range.liveRoster(), true, wanted, List.of())) {
                 String name = names.get(student.userId());
                 if (!AttendanceMath.nameMatches(name, nameFilter)) {
                     continue;
@@ -764,12 +867,11 @@ class AttendanceFacadeImpl implements AttendanceFacade {
      * همان روز؛ با یک خواندنِ گروهیِ اعضا.
      */
     private List<DayClass> loadDay(Long schoolId, LocalDate day) {
-        Set<Long> takenIds = rollRepository.findBySchoolIdAndDay(schoolId, day).stream()
-                .map(RollEntity::getClassId)
-                .collect(Collectors.toSet());
+        Map<Long, RollEntity> rollsByClass = rollRepository.findBySchoolIdAndDay(schoolId, day).stream()
+                .collect(Collectors.toMap(RollEntity::getClassId, Function.identity()));
         Map<Long, ClassInfo> classes = new LinkedHashMap<>();
         currentYearClasses(schoolId, currentYearCode(schoolId)).forEach(c -> classes.put(c.id().value(), c));
-        for (Long id : takenIds) {
+        for (Long id : rollsByClass.keySet()) {
             if (!classes.containsKey(id)) {
                 academicFacade.findClass(schoolId, id).ifPresent(c -> classes.put(id, c));
             }
@@ -784,10 +886,12 @@ class AttendanceFacadeImpl implements AttendanceFacade {
         for (ClassInfo cls : classes.values()) {
             Long id = cls.id().value();
             List<MarkEntity> marks = marksByClass.getOrDefault(id, List.of());
-            boolean taken = takenIds.contains(id);
+            RollEntity roll = rollsByClass.get(id);
+            Set<Long> snapshot = snapshots.getOrDefault(id, Set.of());
+            boolean taken = roll != null;
             result.add(new DayClass(cls, taken,
                     membersOf(schoolId, rosters.getOrDefault(id, List.of()),
-                            taken ? snapshots.getOrDefault(id, Set.of()) : Set.of(), marks),
+                            taken && roll.hasRosterSnapshot(snapshot), snapshot, marks),
                     marks));
         }
         return result;
@@ -795,12 +899,12 @@ class AttendanceFacadeImpl implements AttendanceFacade {
 
     /**
      * اعضای یک (کلاس، روز): اگر rollِ آن روز فهرستِ ذخیره‌شده (snapshot) دارد همان (به‌علاوه‌ی مُهرداران)، وگرنه
-     * (روزِ ثبت‌نشده یا rollِ پیش از V14) فهرستِ زنده‌ی کلاس به‌علاوه‌ی مُهرداران. نامِ دانش‌آموزی که دیگر در
+     * (روزِ ثبت‌نشده یا rollِ قدیمیِ بدونِ فهرست) فهرستِ زنده‌ی کلاس به‌علاوه‌ی مُهرداران. نامِ دانش‌آموزی که دیگر در
      * کلاس نیست از {@code findStudentInfo} می‌آید.
      */
-    private List<StudentInfo> membersOf(Long schoolId, List<StudentInfo> liveRoster, Set<Long> snapshot,
+    private List<StudentInfo> membersOf(Long schoolId, List<StudentInfo> liveRoster, boolean captured, Set<Long> snapshot,
                                         List<MarkEntity> marks) {
-        if (snapshot.isEmpty()) {
+        if (!captured) {
             return withMarkedStudents(schoolId, liveRoster, marks);
         }
         Map<Long, StudentInfo> live = new HashMap<>();
@@ -889,12 +993,14 @@ class AttendanceFacadeImpl implements AttendanceFacade {
 
     /** «امروز» به وقتِ منطقه‌ی زمانیِ خودِ مدرسه؛ منطقه‌ی نامعتبر به منطقه‌ی سرور برمی‌گردد. */
     private static LocalDate today(SchoolInfo school) {
-        ZoneId zone;
+        return LocalDate.now(zoneOf(school));
+    }
+
+    private static ZoneId zoneOf(SchoolInfo school) {
         try {
-            zone = ZoneId.of(school.timezone());
+            return ZoneId.of(school.timezone());
         } catch (DateTimeException | NullPointerException e) {
-            zone = ZoneId.systemDefault();
+            return ZoneId.systemDefault();
         }
-        return LocalDate.now(zone);
     }
 }

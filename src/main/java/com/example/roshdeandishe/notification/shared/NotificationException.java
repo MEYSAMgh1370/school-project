@@ -15,6 +15,8 @@ public final class NotificationException extends RuntimeException {
 
     private static String describe(NotificationError error) {
         return switch (error) {
+            case NotificationError.InvalidInboxPage e -> "صفحهٔ اعلان‌ها نامعتبر است.";
+            case NotificationError.InboxItemNotFound e -> "اعلان در دسترس نیست.";
             case NotificationError.BotTokenInvalid e -> "توکن ربات نامعتبر است.";
             case NotificationError.BotAlreadyRegistered e -> "این ربات برای مدرسهٔ دیگری ثبت شده است.";
             case NotificationError.BaleUnavailable e -> "ارتباط با بله برقرار نشد.";

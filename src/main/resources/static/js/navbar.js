@@ -24,6 +24,9 @@ document.addEventListener('alpine:init', () => {
         // Permissionهای نقشِ انتخاب‌شده؛ سایدبار با آن لینکِ مدیریتی را به نقشِ سفارشی هم نشان می‌دهد
         permissions: [],
         openGroups: {},
+        unreadNotifications: 0,
+        notificationRequest: 0,
+        onNotificationsPage: window.location.pathname === '/notifications',
         init() {
             const ids = Object.keys(this.schoolRoles).map(Number);
             // ?school=<id> (لینک‌های فرزندانِ پیشخوان) بر مقدار ذخیره‌شده مقدم است و
@@ -55,6 +58,7 @@ document.addEventListener('alpine:init', () => {
             }
             this.syncStore();
             this.markCurrentPage();
+            this.refreshUnreadNotifications();
             // موبایل: کشوی منو صفحه را قفل می‌کند (Bulma .is-clipped) و با
             // رسیدن به عرض دسکتاپ بسته می‌شود تا قفل جا نماند.
             this.$watch('menuOpen', (open) => {
@@ -72,6 +76,38 @@ document.addEventListener('alpine:init', () => {
             Alpine.store('nav').selectedRole = this.selectedRole;
             Alpine.store('nav').selectedSchoolId = this.selectedSchoolId;
             Alpine.store('nav').permissions = this.permissions;
+        },
+        formatCount(count) {
+            return new Intl.NumberFormat(document.documentElement.lang || 'fa').format(count);
+        },
+        notificationLabel() {
+            return this.unreadNotifications > 0
+                ? 'اعلان‌ها، ' + this.formatCount(this.unreadNotifications) + ' خوانده‌نشده'
+                : 'اعلان‌ها';
+        },
+        setUnreadNotifications({ schoolId, count }) {
+            if (schoolId === this.selectedSchoolId) {
+                this.unreadNotifications = count;
+            }
+        },
+        async refreshUnreadNotifications() {
+            this.unreadNotifications = 0;
+            const request = ++this.notificationRequest;
+            const schoolId = this.selectedSchoolId;
+            if (!schoolId || this.onNotificationsPage) {
+                return;
+            }
+            try {
+                const response = await fetch(`/api/me/schools/${schoolId}/notifications?size=1`);
+                if (response.ok) {
+                    const result = await response.json();
+                    if (request === this.notificationRequest) {
+                        this.setUnreadNotifications({ schoolId, count: result.unreadCount });
+                    }
+                }
+            } catch (error) {
+                // Navigation remains available when the count cannot load.
+            }
         },
         isGroupOpen(index) {
             return this.openGroups[index] === true;
@@ -114,6 +150,7 @@ document.addEventListener('alpine:init', () => {
             // نقشِ همنامِ مدرسه‌ی دیگر (نقش سفارشی) Permissionهای دیگری دارد
             this.syncStore();
             this.schoolOpen = false;
+            this.refreshUnreadNotifications();
             // صفحه‌های مدیریتی (مثلاً /people) با گوش‌دادن به این رویداد
             // داده‌ی خودشان را برای مدرسه‌ی تازه‌انتخاب‌شده دوباره می‌گیرند.
             window.dispatchEvent(new CustomEvent('school-changed', { detail: { id } }));

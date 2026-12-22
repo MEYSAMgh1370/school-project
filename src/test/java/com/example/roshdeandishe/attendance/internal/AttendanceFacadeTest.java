@@ -21,6 +21,7 @@ import com.example.roshdeandishe.iam.IamFacade.UserId;
 import com.example.roshdeandishe.school.SchoolFacade;
 import com.example.roshdeandishe.school.SchoolFacade.AcademicYearId;
 import com.example.roshdeandishe.school.SchoolFacade.AcademicYearInfo;
+import com.example.roshdeandishe.school.SchoolFacade.PlatformHolidayInfo;
 import com.example.roshdeandishe.school.SchoolFacade.SchoolId;
 import com.example.roshdeandishe.school.SchoolFacade.SchoolInfo;
 import com.example.roshdeandishe.school.SchoolFacade.SchoolLevel;
@@ -31,9 +32,11 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 
+import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -99,6 +102,40 @@ class AttendanceFacadeTest {
         when(academic.listStudentsByClass(eq(SCHOOL), any())).thenReturn(Map.of(CLASS_A, students(CLASS_A, 1, 3)));
         when(iam.findMembershipsBySchool(SCHOOL)).thenReturn(List.of(
                 member(1001L, "علی رضایی"), member(1002L, "محمد احمدی"), member(1003L, "رضا علوی")));
+    }
+
+    @Test
+    void dashboardTrendUsesRecordedRostersAndLeavesGapsForUnrecordedDays() {
+        LocalDate start = LocalDate.now(ZoneId.of(TEHRAN))
+                .with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).minusWeeks(1);
+        LocalDate unrecorded = start.plusDays(1);
+        LocalDate end = start.plusDays(2);
+        String year = "1405-1406";
+        AcademicYearId academicYearId = new AcademicYearId(1L);
+        when(school.findCurrentAcademicYear(new SchoolId(SCHOOL)))
+                .thenReturn(Optional.of(new AcademicYearInfo(academicYearId, year, 1405, start, end)));
+        when(school.listPlatformHolidays(academicYearId))
+                .thenReturn(List.of(new PlatformHolidayInfo(1L, academicYearId, end, "تعطیل")));
+        ZoneId zone = ZoneId.of(TEHRAN);
+        when(academic.listClasses(SCHOOL, year)).thenReturn(List.of(
+                new ClassInfo(new ClassId(CLASS_A), SCHOOL, "A", TEACHER, null, 5, GradingScheme.NUMERIC,
+                        year, start.atStartOfDay(zone).toInstant(), true),
+                new ClassInfo(new ClassId(CLASS_B), SCHOOL, "B", TEACHER, null, 5, GradingScheme.NUMERIC,
+                        year, unrecorded.atStartOfDay(zone).toInstant(), true)));
+        when(rolls.findBySchoolIdAndDayBetween(SCHOOL, start, end))
+                .thenReturn(List.of(roll(CLASS_A, start), roll(CLASS_C, start)));
+        when(rollStudents.findBySchoolIdAndDayBetween(SCHOOL, start, end)).thenReturn(List.of(
+                new RollStudentEntity(SCHOOL, CLASS_A, start, 1L),
+                new RollStudentEntity(SCHOOL, CLASS_A, start, 2L)));
+        when(marks.findBySchoolIdAndDayBetween(SCHOOL, start, end)).thenReturn(List.of(
+                mark(CLASS_A, start, 1L, AttendanceStatus.ABSENT, true),
+                mark(CLASS_A, start, 2L, AttendanceStatus.LATE, false)));
+
+        assertThat(facade.dashboardTrend(SCHOOL)).containsExactly(
+                new DaySummary(start, true, 1, 1, 2, 50, 1, 1),
+                new DaySummary(unrecorded, true, 0, 0, 0, null, 0, 2),
+                new DaySummary(end, false, 0, 0, 0, null, 0, 0));
+        verify(academic, never()).listStudentsByClass(eq(SCHOOL), any());
     }
 
     // ---- ثبت ----
@@ -488,6 +525,30 @@ class AttendanceFacadeTest {
 
         assertThat(facade.summaryForDay(SCHOOL, MONDAY).expected()).isEqualTo(4);
         assertThat(facade.getClassDay(SCHOOL, CLASS_A, MONDAY).students()).hasSize(4);
+    }
+
+    @Test
+    void savingAnEmptyRosterKeepsLaterEnrollmentsOutOfAttendanceReads() {
+        when(academic.listClasses(SCHOOL)).thenReturn(List.of(classInfo(CLASS_A, "الف", null)));
+        when(academic.listStudentsByClass(eq(SCHOOL), any())).thenReturn(Map.of());
+        facade.saveRoll(SCHOOL, CLASS_A, MONDAY, TEACHER, List.of());
+
+        ArgumentCaptor<RollEntity> saved = ArgumentCaptor.forClass(RollEntity.class);
+        verify(rolls).save(saved.capture());
+        RollEntity roll = saved.getValue();
+        assertThat(roll.hasRosterSnapshot(Set.of())).isTrue();
+        when(academic.listStudentsByClass(eq(SCHOOL), any())).thenReturn(Map.of(CLASS_A, students(CLASS_A, 1, 1)));
+        when(rolls.findBySchoolIdAndDay(SCHOOL, MONDAY)).thenReturn(List.of(roll));
+        when(rolls.findByClassIdAndDay(CLASS_A, MONDAY)).thenReturn(Optional.of(roll));
+        when(rolls.findBySchoolIdAndDayBetween(SCHOOL, MONDAY, MONDAY)).thenReturn(List.of(roll));
+
+        DaySummary summary = facade.summaryForDay(SCHOOL, MONDAY);
+        assertThat(summary.expected()).isZero();
+        assertThat(summary.classesTaken()).isEqualTo(1);
+        assertThat(summary.presentPercent()).isNull();
+        assertThat(byClass(facade.absenteesForDay(SCHOOL, MONDAY), CLASS_A).expected()).isZero();
+        assertThat(facade.getClassDay(SCHOOL, CLASS_A, MONDAY).students()).isEmpty();
+        assertThat(facade.report(SCHOOL, MONDAY, MONDAY, CLASS_A, null)).isEmpty();
     }
 
     @Test

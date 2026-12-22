@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.Instant;
+
 /**
  * یک کلاس/بخش درسی در یک مدرسه (مثلاً "پایه پنجم - الف"). {@code teacherId}
  * به userId کاربری در ماژول iam اشاره دارد که عضویت TEACHER در همین مدرسه
@@ -66,6 +68,12 @@ class ClassEntity {
     @Column(name = "academic_year", length = 16)
     private String academicYear;
 
+    @Column(name = "first_known_at", nullable = false, updatable = false)
+    private Instant firstKnownAt;
+
+    @Column(name = "creation_tracked", nullable = false, updatable = false)
+    private boolean creationTracked;
+
     ClassEntity(Long schoolId, String name, Long teacherId, String section, int gradeLevel, GradingScheme gradingScheme,
                 String academicYear) {
         this(schoolId, name, teacherId, section, gradeLevel, gradingScheme);
@@ -79,5 +87,7 @@ class ClassEntity {
         this.section = section;
         this.gradeLevel = gradeLevel;
         this.gradingScheme = gradingScheme;
+        this.firstKnownAt = Instant.now();
+        this.creationTracked = true;
     }
 }

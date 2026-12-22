@@ -291,7 +291,12 @@ public interface AcademicFacade {
 
     /** {@code academicYear} تهی = به سالی نسبت داده نشده. */
     record ClassInfo(ClassId id, Long schoolId, String name, Long teacherId, String section, int gradeLevel,
-                     GradingScheme gradingScheme, String academicYear) {
+                     GradingScheme gradingScheme, String academicYear, Instant firstKnownAt, boolean creationTracked) {
+
+        public ClassInfo(ClassId id, Long schoolId, String name, Long teacherId, String section, int gradeLevel,
+                         GradingScheme gradingScheme, String academicYear) {
+            this(id, schoolId, name, teacherId, section, gradeLevel, gradingScheme, academicYear, null, false);
+        }
 
         public ClassInfo(ClassId id, Long schoolId, String name, Long teacherId, String section, int gradeLevel,
                          GradingScheme gradingScheme) {

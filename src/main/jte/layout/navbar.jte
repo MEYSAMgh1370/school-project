@@ -15,17 +15,28 @@
      مناسب اضافه کند، نه اینجا (UX_ROADMAP.md §2: هیچ URL یتیمی وجود ندارد). نمایش لینک (و برچسبِ
      گروه) می‌تواند تابع نقشِ انتخاب‌شده باشد (فقط نمایش - کنترل دسترسی
      همیشه سمت سرور می‌ماند). نوار بالا فقط سوییچر مدرسه/نقش و منوی کاربر
-     را دارد. wrapper با display: contents است تا nav و aside هر دو زیر
+     و اعلان‌ها را دارد. wrapper با display: contents است تا nav و aside هر دو زیر
      همان x-data (selectedRole) باشند بی‌آنکه لایوت را تغییر دهد؛ چیدمانِ
      سایدبار در app.css («Sidebar layout»). هر گروه آکاردئون است: دکمه‌ی
      سرگروه (aria-expanded) لینک‌هایش را باز/بسته می‌کند؛ وضعیت در
      localStorage می‌ماند و گروهِ صفحه‌ی جاری همیشه باز است (navbar.js). --%>
 <div class="app-shell-nav" data-week-starts="${navbar.weekStartsJson()}"
      x-data="schoolNavbar({@for(var school : navbar.schools())${school.id()}: [@for(var role : school.roles())'${role}',@endfor],@endfor}, {@for(var school : navbar.schools())${school.id()}: {@for(var role : school.roles())'${role}': [@for(var code : school.rolePermissions().getOrDefault(role, java.util.List.of()))'${code}',@endfor],@endfor},@endfor})"
-     @keydown.escape.window="schoolOpen = false; personOpen = false; menuOpen = false">
+     @keydown.escape.window="schoolOpen = false; personOpen = false; menuOpen = false"
+     @notifications-count.window="setUnreadNotifications($event.detail)">
     <nav class="navbar app-topbar" role="navigation" aria-label="main navigation">
         <div class="navbar-brand">
             <span class="navbar-item has-text-weight-bold app-navbar-brand">رشدِاندیشه</span>
+            @if(!navbar.schools().isEmpty())
+                <a class="navbar-item app-navbar-notifications" href="/notifications"
+                   aria-label="اعلان‌ها" :aria-label="notificationLabel()"
+                   :aria-current="onNotificationsPage ? 'page' : null">
+                    @template.layout.icon(name = "bell", size = 16)
+                    <span>اعلان‌ها</span>
+                    <span class="tag is-primary is-light" aria-hidden="true" x-cloak
+                          x-show="unreadNotifications > 0" x-text="formatCount(unreadNotifications)"></span>
+                </a>
+            @endif
             <button type="button" class="navbar-burger" :class="{ 'is-active': menuOpen }"
                     aria-label="منو" aria-controls="app-sidebar" :aria-expanded="menuOpen" @click="menuOpen = !menuOpen">
                 <span aria-hidden="true"></span>

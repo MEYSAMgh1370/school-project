@@ -757,6 +757,15 @@
   border-block-end: 1px solid var(--bulma-border);
 }
 
+.app-navbar-notifications {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
 @media screen and (max-width: 1023px) {
   .app-topbar {
     position: sticky;

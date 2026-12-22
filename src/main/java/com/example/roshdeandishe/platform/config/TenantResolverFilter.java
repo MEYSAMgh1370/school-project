@@ -40,7 +40,7 @@ public class TenantResolverFilter extends OncePerRequestFilter {
             "/forgot-password", "/reset-password",
             // «من» و پیشخوان درباره‌ی خودِ کاربرند، نه یک مدرسه‌ی خاص -
             // schoolId ای وجود ندارد که در هدر بیاید
-            "/api/me", "/dashboard",
+            "/api/me", "/dashboard", "/notifications",
             // صفحه‌ی مدیریتیِ /people خودش یک route است نه یک API؛ فراخوانی‌های
             // fetch آن (به /api/admin/schools/{id}/memberships) هدر را خودشان
             // می‌فرستند - این استثنا فقط بارگذاری خودِ صفحه را شامل می‌شود
