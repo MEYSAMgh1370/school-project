@@ -5,6 +5,12 @@ package com.example.roshdeandishe.notification.shared;
  */
 public sealed interface NotificationError {
 
+    record InvalidInboxPage() implements NotificationError {
+    }
+
+    record InboxItemNotFound() implements NotificationError {
+    }
+
     /** توکن خالی است یا بله آن را نپذیرفت. */
     record BotTokenInvalid() implements NotificationError {
     }

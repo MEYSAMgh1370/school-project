@@ -5,7 +5,7 @@
 @param DashboardModel model
 @param NavbarModel navbar
 
-@template.layout.main(title = "پیشخوان", scripts = java.util.List.of("/js/navbar.js", "/js/jalali.js", "/js/calendar.js", "/js/timetable-grid.js", "/js/date-input.js", "/js/school-api.js", "/js/upcoming-events-logic.js", "/js/dashboard.js", "/js/dashboard-timetable.js", "/js/dashboard-upcoming.js", "/js/copy-field.js", "/js/setup-checklist.js"),
+@template.layout.main(title = "پیشخوان", scripts = java.util.List.of("/js/navbar.js", "/js/jalali.js", "/js/calendar.js", "/js/timetable-grid.js", "/js/date-input.js", "/js/school-api.js", "/js/upcoming-events-logic.js", "/js/dashboard.js", "/js/dashboard-timetable.js", "/js/dashboard-upcoming.js", "/js/copy-field.js", "/js/setup-checklist.js", "/js/grade-labels.js", "/js/dashboard-analytics.js"),
         styles = java.util.List.of("/css/dashboard.css", "/css/timetable.css"), content = @`
 @template.layout.navbar(navbar = navbar)
 
@@ -338,6 +338,95 @@
                 @endif
             @endfor
         </section>
+
+        @if(!model.attendanceToday().isEmpty())
+            <section class="mb-5" aria-labelledby="dashboard-attendance-trend-title" x-data="dashboardAttendanceTrend()"
+                     x-cloak x-show="schoolId" @school-changed.window="selectSchool()"
+                     x-init="$watch('$store.nav.selectedRole', () => selectSchool()); selectSchool()">
+                @for(var attendance : model.attendanceToday())
+                    <span hidden data-attendance-trend-school="${attendance.schoolId()}"></span>
+                @endfor
+                <div class="box">
+                    <div class="is-flex is-flex-wrap-wrap is-align-items-center is-justify-content-space-between is-gap-2 mb-2">
+                        <h2 class="title is-5 mb-0" id="dashboard-attendance-trend-title">روند حضور و غیاب</h2>
+                        <a class="button is-light" :href="'/attendance/report?school=' + schoolId">گزارش حضور و غیاب</a>
+                    </div>
+                    <p class="is-size-7 has-text-grey mb-3">۳۰ روز اخیر در سال تحصیلی جاری</p>
+                    <p role="status" x-show="loading">در حال بارگذاری…</p>
+                    <div class="notification is-danger" role="alert" x-show="error">
+                        <p x-text="error"></p>
+                        <button type="button" class="button is-light mt-2" @click="load()">تلاش دوباره</button>
+                    </div>
+                    <p x-show="!loading && !error && !rows.length">در این بازه از سال تحصیلی جاری داده‌ای برای نمایش نیست.</p>
+                    <ul class="dashboard-analytics-days" x-show="rows.length">
+                        <template x-for="row in rows" :key="row.day">
+                            <li>
+                                <p class="dashboard-analytics-day mb-1"><time :datetime="row.day" x-text="Calendar.formatDate(row.day)"></time>
+                                    <strong x-show="row.presentPercent !== null" x-text="Calendar.digits(row.presentPercent) + '٪'"></strong>
+                                </p>
+                                <progress class="progress is-primary mb-1" aria-hidden="true" max="100" value="0"
+                                          :value="row.presentPercent ?? 0" x-show="row.presentPercent !== null"></progress>
+                                <p class="is-size-7 has-text-grey" x-text="coverage(row)"></p>
+                            </li>
+                        </template>
+                    </ul>
+                </div>
+            </section>
+        @endif
+
+        @if(navbar.schools().stream().anyMatch(school -> school.roles().contains("STUDENT") || school.roles().contains("PARENT")))
+            <section class="mb-5" aria-labelledby="dashboard-grade-trend-title" x-data="dashboardGradeTrend()"
+                     x-cloak x-show="schoolId" @school-changed.window="selectSchool()"
+                     x-init="$watch('$store.nav.selectedRole', () => selectSchool()); selectSchool()">
+                @for(var school : navbar.schools())
+                    @if(school.currentYear() != null)
+                        <span hidden data-grade-trend-school="${school.id()}" data-year="${school.currentYear()}"></span>
+                    @endif
+                @endfor
+                @for(var ward : model.wards())
+                    <span hidden data-grade-trend-ward="${ward.studentId()}" data-school="${ward.schoolId()}"
+                          data-name="${ward.name()}"></span>
+                @endfor
+                <div class="box">
+                    <h2 class="title is-5 mb-2" id="dashboard-grade-trend-title">نمره‌ها به تفکیک درس و نوبت</h2>
+                    <p role="status" x-show="loading">در حال بارگذاری…</p>
+                    <div class="notification is-danger" role="alert" x-show="error">
+                        <p x-text="error"></p>
+                        <button type="button" class="button is-light mt-2" @click="load()">تلاش دوباره</button>
+                    </div>
+                    <p x-show="!loading && !error && !rows.length">برای سال تحصیلی جاری نمره‌ای ثبت نشده است.</p>
+                    <template x-for="student in rows" :key="student.id">
+                        <section class="mb-4">
+                            <h3 class="title is-6 mb-2" x-text="student.label"></h3>
+                            <ul class="dashboard-analytics-courses">
+                                <template x-for="course in student.courses" :key="course.key">
+                                    <li>
+                                        <p class="has-text-weight-semibold mb-1" x-text="course.label"></p>
+                                        <p class="is-size-7 has-text-grey mb-1" x-show="student.multipleClasses"
+                                           x-text="'کلاس ' + Calendar.digits(course.classId)"></p>
+                                        <dl class="dashboard-analytics-terms">
+                                            <template x-for="term in course.terms" :key="term.label">
+                                                <div>
+                                                    <dt class="is-size-7 has-text-grey" x-text="term.label"></dt>
+                                                    <dd>
+                                                        <span x-show="term.value !== '—'" x-text="term.value"></span>
+                                                        <span x-show="term.value === '—'" aria-hidden="true">—</span>
+                                                        <span x-show="term.value === '—'" class="is-sr-only">ثبت نشده</span>
+                                                        <progress class="progress is-primary" aria-hidden="true" max="20" value="0"
+                                                                  :value="term.score ?? 0" x-show="term.score !== null"></progress>
+                                                    </dd>
+                                                </div>
+                                            </template>
+                                        </dl>
+                                    </li>
+                                </template>
+                            </ul>
+                        </section>
+                    </template>
+                    <p class="mt-3"><a href="/my-grades">کارنامه</a></p>
+                </div>
+            </section>
+        @endif
 
         <%-- «برنامه‌ی امروز»: برای نقشِ انتخاب‌شده‌ی «دانش‌آموز» (کلاسِ خودش) و «معلم» (درس‌هایی که
              خودش می‌دهد، با نامِ کلاس)؛ والد برنامه را در /my-timetable می‌بیند. داده کاملاً

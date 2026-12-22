@@ -53,6 +53,9 @@ public interface AttendanceFacade {
      */
     DaySummary summaryForDay(Long schoolId, LocalDate day);
 
+    /** Daily attendance and roll coverage for the last 30 school-local dates in the current year. */
+    List<DaySummary> dashboardTrend(Long schoolId);
+
     /**
      * گزارشِ بازه: یک ردیف به‌ازای هر (دانش‌آموز، کلاس). مبنا = روزهای بازه که حضور و غیابِ همان کلاس گرفته
      * شده؛ {@code presentDays = مبنا − absentDays} (تأخیر حاضر است و جدا هم در {@code lateDays} می‌آید). فقط
@@ -153,7 +156,7 @@ public interface AttendanceFacade {
     }
 
     record DaySummary(LocalDate day, boolean schoolDay, int absent, int excusedAbsent, int expected,
-                      Integer presentPercent, int classesTaken, int classesTotal) {
+                      Integer presentPercent, int classesTaken, Integer classesTotal) {
     }
 
     /** {@code presentPercent} = floor(۱۰۰×present/(present+absent))؛ تهی اگر مبنا صفر باشد. */

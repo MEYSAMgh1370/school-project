@@ -1,6 +1,5 @@
 package com.example.roshdeandishe.academic.internal;
 
-import com.example.roshdeandishe.academic.AcademicFacade.ClassId;
 import com.example.roshdeandishe.academic.AcademicFacade.ClassInfo;
 import com.example.roshdeandishe.academic.AcademicFacade.CourseId;
 import com.example.roshdeandishe.academic.AcademicFacade.CourseInfo;
@@ -301,8 +300,7 @@ class TimetableFacadeImpl implements TimetableFacade {
                 .forEach(e -> classIds.add(e.getClassId()));
         return classRepository.findAllById(classIds).stream()
                 .filter(c -> c.getSchoolId().equals(schoolId))
-                .map(c -> new ClassInfo(new ClassId(c.getId()), c.getSchoolId(), c.getName(), c.getTeacherId(),
-                        c.getSection(), c.getGradeLevel(), c.getGradingScheme(), c.getAcademicYear()))
+                .map(AcademicFacadeImpl::toClassInfo)
                 .toList();
     }
 

@@ -925,6 +925,15 @@ html[dir="rtl"] .app-topbar-chevron {
   overflow-wrap: anywhere;
 }
 
+.app-navbar-notifications {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
 @media screen and (max-width: 1023px) {
   .app-topbar-inner {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

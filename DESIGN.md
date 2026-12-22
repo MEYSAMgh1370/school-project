@@ -530,6 +530,7 @@ alongside text.
   **Built 2026-10-08:** **alert** (the error notices, §4.3). menu, back and
   search are not built yet; add them with their first page. `NavSharedSourceRenderTest` fails if a `NavCatalog` link names an icon
   the partial does not draw.
+- **Built 2026-12-08:** **bell** accompanies the notification center link in the shared navbar.
 - **An icon never stands alone except** back, menu and close, which require
   `aria-label`. Everywhere else it accompanies a text label and is
   `aria-hidden="true"`.

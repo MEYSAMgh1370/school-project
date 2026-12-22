@@ -24,6 +24,14 @@ public class NotificationExceptionHandler {
 
     static ProblemDetail resolve(NotificationError error) {
         return switch (error) {
+            case NotificationError.InvalidInboxPage e -> ProblemDetailFactory.problem(
+                    HttpStatus.BAD_REQUEST, "invalid-notification-page",
+                    "صفحهٔ اعلان‌ها نامعتبر است", "شماره یا اندازهٔ صفحه را بررسی کنید."
+            );
+            case NotificationError.InboxItemNotFound e -> ProblemDetailFactory.problem(
+                    HttpStatus.NOT_FOUND, "notification-not-found",
+                    "اعلان در دسترس نیست", "فهرست اعلان‌ها را دوباره بارگذاری کنید."
+            );
             case NotificationError.BotTokenInvalid e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "bale-bot-token-invalid",
                     "توکن ربات نامعتبر است",

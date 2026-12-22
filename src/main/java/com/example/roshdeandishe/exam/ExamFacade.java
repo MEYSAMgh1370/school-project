@@ -115,6 +115,12 @@ public interface ExamFacade {
      */
     List<ExamInfo> listExamsForStudent(Long schoolId, Long studentId);
 
+    /** Closing deadlines through daysAhead, in the same calendar and clock as the exam page. */
+    List<ExamDeadline> deadlinesForStudent(Long schoolId, Long studentId, Instant now, int daysAhead);
+
+    record ExamDeadline(Long id, String title, Instant closesAt, LocalDate closesOn) {
+    }
+
     /**
      * شروع یک تلاش و صدور توکن جلسه‌ی آزمون - پورت
      * {@code ExamTokenObtainSerializer.validate} + {@code Attempt.jwt_token}

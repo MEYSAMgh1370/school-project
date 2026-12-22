@@ -620,9 +620,9 @@ class AcademicFacadeImpl implements AcademicFacade {
         return classEntity;
     }
 
-    private static ClassInfo toClassInfo(ClassEntity c) {
+    static ClassInfo toClassInfo(ClassEntity c) {
         return new ClassInfo(new ClassId(c.getId()), c.getSchoolId(), c.getName(), c.getTeacherId(), c.getSection(),
-                c.getGradeLevel(), c.getGradingScheme(), c.getAcademicYear());
+                c.getGradeLevel(), c.getGradingScheme(), c.getAcademicYear(), c.getFirstKnownAt(), c.isCreationTracked());
     }
 
     private static StudentInfo toStudentInfo(StudentEntity s) {

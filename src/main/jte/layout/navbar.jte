@@ -14,7 +14,7 @@
      همان) - هر صفحه‌ی مدیریتی جدید باید لینکش را در NavCatalog به گروه
      مناسب اضافه کند، نه اینجا (UX_ROADMAP.md §2: هیچ URL یتیمی وجود ندارد). نمایش لینک (و برچسبِ
      گروه) می‌تواند تابع نقشِ انتخاب‌شده باشد (فقط نمایش - کنترل دسترسی
-     همیشه سمت سرور می‌ماند). نوار بالا سوییچر مدرسه/نقش، سال جاری و منوی کاربر
+     همیشه سمت سرور می‌ماند). نوار بالا سوییچر مدرسه/نقش، سال جاری، اعلان‌ها و منوی کاربر
      را دارد. wrapper با display: contents است تا nav و aside هر دو زیر
      همان x-data (selectedRole) باشند بی‌آنکه لایوت را تغییر دهد؛ چیدمانِ
      سایدبار در app.css («Sidebar layout»). هر گروه آکاردئون است: دکمه‌ی
@@ -22,7 +22,8 @@
      localStorage می‌ماند و گروهِ صفحه‌ی جاری همیشه باز است (navbar.js). --%>
 <div class="app-shell-nav" data-week-starts="${navbar.weekStartsJson()}"
      x-data="schoolNavbar({@for(var school : navbar.schools())${school.id()}: [@for(var role : school.roles())'${role}',@endfor],@endfor}, {@for(var school : navbar.schools())${school.id()}: {@for(var role : school.roles())'${role}': [@for(var code : school.rolePermissions().getOrDefault(role, java.util.List.of()))'${code}',@endfor],@endfor},@endfor})"
-     @keydown.escape.window="schoolOpen = false; roleOpen = false; personOpen = false; menuOpen = false">
+     @keydown.escape.window="schoolOpen = false; roleOpen = false; personOpen = false; menuOpen = false"
+     @notifications-count.window="setUnreadNotifications($event.detail)">
     <nav class="app-topbar" aria-label="ناوبری اصلی">
         <div class="app-topbar-inner">
             <div class="app-topbar-brand">
@@ -36,6 +37,16 @@
                 <a class="app-topbar-home" href="/dashboard" aria-label="پیشخوان رشدِاندیشه">
                     @template.layout.icon(name = "school", size = 24)
                 </a>
+                @if(!navbar.schools().isEmpty())
+                    <a class="app-navbar-notifications" href="/notifications"
+                       aria-label="اعلان‌ها" :aria-label="notificationLabel()"
+                       :aria-current="onNotificationsPage ? 'page' : null">
+                        @template.layout.icon(name = "bell", size = 16)
+                        <span class="is-hidden-touch">اعلان‌ها</span>
+                        <span class="tag is-primary is-light" aria-hidden="true" x-cloak
+                              x-show="unreadNotifications > 0" x-text="formatCount(unreadNotifications)"></span>
+                    </a>
+                @endif
             </div>
 
             @if(!navbar.schools().isEmpty())

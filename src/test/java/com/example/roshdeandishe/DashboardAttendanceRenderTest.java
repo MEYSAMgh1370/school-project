@@ -72,7 +72,7 @@ class DashboardAttendanceRenderTest {
     void noRollYetSaysSoInsteadOfAZeroPercent() {
         String html = render(List.of(), List.of(row(true, 0, null, 0, 8)));
 
-        assertThat(html).contains("هنوز حضور و غیابی ثبت نشده است").doesNotContain("<progress");
+        assertThat(html).contains("هنوز حضور و غیابی ثبت نشده است").doesNotContain("aria-label=\"درصد حضور امروز\"");
         assertThat(html).contains("غایبان امروز");
     }
 
@@ -80,7 +80,7 @@ class DashboardAttendanceRenderTest {
     void aNonSchoolDayShowsNoFigure() {
         String html = render(List.of(), List.of(row(false, 0, null, 0, 8)));
 
-        assertThat(html).contains("امروز طبق تقویم مدرسه تعطیل است").doesNotContain("<progress");
+        assertThat(html).contains("امروز طبق تقویم مدرسه تعطیل است").doesNotContain("aria-label=\"درصد حضور امروز\"");
     }
 
     @Test

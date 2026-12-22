@@ -126,6 +126,13 @@ public class AttendanceController {
         return DaySummaryResponse.from(attendanceFacade.summaryForDay(schoolId, day));
     }
 
+    @GetMapping("/report/trend")
+    @RequiresPermission("ATTENDANCE_VIEW_ALL")
+    public List<DaySummaryResponse> dashboardTrend(@PathVariable Long schoolId) {
+        TenantContext.requireMatches(schoolId);
+        return attendanceFacade.dashboardTrend(schoolId).stream().map(DaySummaryResponse::from).toList();
+    }
+
     /** گزارشِ بازه: برای هر دانش‌آموز روزهای غایب، دیرآمده و حاضر؛ {@code classId} و {@code name} اختیاری‌اند. */
     @GetMapping("/report")
     @RequiresPermission("ATTENDANCE_VIEW_ALL")

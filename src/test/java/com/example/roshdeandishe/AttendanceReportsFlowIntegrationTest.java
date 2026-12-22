@@ -1,5 +1,6 @@
 package com.example.roshdeandishe;
 
+import com.example.roshdeandishe.school.SchoolFacade;
 import com.example.roshdeandishe.school.SchoolFacade.WeekStart;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -46,6 +47,9 @@ class AttendanceReportsFlowIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @Autowired
+    private SchoolFacade schools;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -445,6 +449,53 @@ class AttendanceReportsFlowIntegrationTest {
     // ---- بازه و مجوز ----
 
     @Test
+    void dashboardTrendReturnsOnlyRecordedStudentsAndCountsUnrecordedClassesInCoverage() throws Exception {
+        Fixture f = fixture();
+        var year = schools.listAcademicYears().stream()
+                .filter(candidate -> !f.today().isBefore(candidate.startDate()) && !f.today().isAfter(candidate.endDate()))
+                .findFirst();
+        if (year.isEmpty()) {
+            assertThat(report(f, "/report/trend", f.admin()).size()).isZero();
+            return;
+        }
+        jdbc.update("update school.schools set current_academic_year_id = ? where id = ?",
+                year.get().id().value(), f.school());
+        jdbc.update("update academic.classes set academic_year = ? where school_id = ?", year.get().code(), f.school());
+        jdbc.update("update academic.classes set first_known_at = ? where school_id = ? and id <> ?",
+                f.older().atStartOfDay(ZONE).toOffsetDateTime(), f.school(), f.classD());
+        // Class C recorded an empty roster in the fixture. Enrolling after that roll preserves the denominator.
+        enroll(f.admin(), f.school(), unique("rep.later"), "دانش‌آموز جدید", f.classC());
+        JsonNode trend = report(f, "/report/trend", f.admin());
+        assertThat(trend.size()).isBetween(1, 30);
+        JsonNode today = trend.get(trend.size() - 1);
+        assertThat(today.get("day").asText()).isEqualTo(f.today().toString());
+        assertThat(today.get("expected").asInt()).isEqualTo(5);
+        assertThat(today.get("presentPercent").asInt()).isEqualTo(60);
+        assertThat(today.get("classesTaken").asInt()).isEqualTo(3);
+        assertThat(today.get("classesTotal").asInt()).isEqualTo(4);
+        if (!f.mid().isBefore(year.get().startDate())) {
+            String priorDate = f.mid().toString();
+            assertThat(trend.findValuesAsText("day")).contains(priorDate);
+            for (JsonNode day : trend) {
+                if (priorDate.equals(day.get("day").asText())) {
+                    assertThat(day.get("classesTotal").asInt()).isEqualTo(3);
+                }
+            }
+
+            // A pre-migration class has no reliable start date before the observation day.
+            jdbc.update("update academic.classes set creation_tracked = false where id = ?", f.classD());
+            JsonNode beforeTracking = report(f, "/report/trend", f.admin());
+            for (JsonNode day : beforeTracking) {
+                if (priorDate.equals(day.get("day").asText())) {
+                    assertThat(day.get("classesTotal").isNull()).isTrue();
+                    assertThat(day.get("classesTaken").asInt()).isEqualTo(2);
+                }
+            }
+            assertThat(beforeTracking.get(beforeTracking.size() - 1).get("classesTotal").asInt()).isEqualTo(4);
+        }
+    }
+
+    @Test
     void theRangeIsRequiredOrderedAndCappedOnAllThreeReports() throws Exception {
         Fixture f = fixture();
         LocalDate today = f.today();
@@ -468,9 +519,9 @@ class AttendanceReportsFlowIntegrationTest {
     }
 
     @Test
-    void aTeacherWithOnlyRecordPermissionIsForbiddenOnAllThreeReports() throws Exception {
+    void aTeacherWithOnlyRecordPermissionIsForbiddenOnReports() throws Exception {
         Fixture f = fixture();
-        for (String path : List.of("/report/classes", "/report/teachers", "/report/students/" + f.s1())) {
+        for (String path : List.of("/report/trend", "/report/classes", "/report/teachers", "/report/students/" + f.s1())) {
             send(f.teacher1(), f.school(), get(attendance(f) + path + "?" + range(f)), null)
                     .andExpect(status().isForbidden())
                     .andExpect(jsonPath("$.type").value(endsWith("permission-denied")));
@@ -482,7 +533,7 @@ class AttendanceReportsFlowIntegrationTest {
         Fixture f = fixture();
         jdbc.update("delete from iam.school_entitlements where school_id = ? and module_id = "
                 + "(select id from iam.modules where code = 'ATTENDANCE')", f.school());
-        for (String path : List.of("/report", "/report/classes", "/report/teachers", "/report/students/" + f.s1())) {
+        for (String path : List.of("/report", "/report/trend", "/report/classes", "/report/teachers", "/report/students/" + f.s1())) {
             send(f.admin(), f.school(), get(attendance(f) + path + "?" + range(f)), null)
                     .andExpect(status().isForbidden())
                     .andExpect(jsonPath("$.type").value(endsWith("module-not-entitled")));

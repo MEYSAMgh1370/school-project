@@ -226,6 +226,17 @@ class ExamFacadeImpl implements ExamFacade {
     }
 
     @Override
+    public List<ExamDeadline> deadlinesForStudent(Long schoolId, Long studentId, Instant now, int daysAhead) {
+        LocalDateTime localNow = LocalDateTime.ofInstant(now, ZoneId.systemDefault());
+        LocalDateTime before = localNow.toLocalDate().plusDays((long) daysAhead + 1).atStartOfDay();
+        return examRepository.findClosingForStudent(schoolId, studentId, localNow, before,
+                        ExamType.WEEKLY, ExamType.COLLECTIVE).stream()
+                .map(exam -> new ExamDeadline(exam.getId(), exam.getTitle(),
+                        toInstant(exam.getEndAt()), exam.getEndAt().toLocalDate()))
+                .toList();
+    }
+
+    @Override
     public void requireQuestionInStudentExams(Long schoolId, Long studentId, Long questionId) {
         LocalDateTime now = LocalDateTime.now();
         boolean visible = examsForStudent(schoolId, studentId).stream()

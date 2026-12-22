@@ -359,8 +359,10 @@ class ExamFlowIntegrationTest {
                 "دانش‌آموز بدون تخصیص", classId)[0];
         MockHttpSession studentSession = login("unassigned.exam.student@roshdeandishe.test", "password123");
 
-        long examId = createExam(adminSession, "آزمونی که به کسی تخصیص نیافته",
-                LocalDateTime.now().minusMinutes(1), LocalDateTime.now().plusMinutes(30), 10);
+        String title = "آزمونی که به کسی تخصیص نیافته";
+        LocalDateTime end = LocalDateTime.now().plusMinutes(30);
+        long examId = createExam(adminSession, title,
+                LocalDateTime.now().minusMinutes(1), end, 10);
 
         mockMvc.perform(post("/api/me/schools/1/exams/" + examId + "/attempts")
                         .with(csrf())
@@ -369,6 +371,16 @@ class ExamFlowIntegrationTest {
                 .andExpect(jsonPath("$.type").value(org.hamcrest.Matchers.endsWith("cannot-attempt")));
 
         assertThat(studentId).isPositive();
+        String examReminders = "$.items[?(@.type == 'EXAM')].title";
+        mockMvc.perform(get("/api/me/schools/1/notifications").session(studentSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(examReminders).isEmpty());
+        assignStudent(adminSession, examId, studentId);
+        mockMvc.perform(get("/api/me/schools/1/notifications").session(studentSession))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath(examReminders).value(org.hamcrest.Matchers.hasItem(title)))
+                .andExpect(jsonPath("$.items[?(@.type == 'EXAM')].dueDate")
+                        .value(org.hamcrest.Matchers.hasItem(end.toLocalDate().toString())));
     }
 
     @Test
