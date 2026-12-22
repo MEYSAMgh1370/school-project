@@ -63,6 +63,34 @@ test('teacher sends a revision with the original review round and retains edits 
     assert.deepEqual(page.approvalHistory, [rounds[1]]);
 });
 
+test('a revision preserves the original instant in a repeated hour until the deadline is edited', async t => {
+    t.mock.method(Date, 'now', () => Date.parse('2030-11-01T00:00:00Z'));
+    const previousTimezone = process.env.TZ;
+    process.env.TZ = 'America/New_York';
+    t.after(() => {
+        if (previousTimezone === undefined) delete process.env.TZ;
+        else process.env.TZ = previousTimezone;
+    });
+
+    const dueAt = '2030-11-03T06:30:42.123456Z';
+    const page = pages.homeworkPage();
+    page.focus = () => {};
+    page.selected = {id: 8, classId: 1, reviewId: 15, reviewStatus: 'CHANGES_REQUESTED',
+        title: 'عنوان تکلیف', instructions: 'شرح تکلیف', dueAt};
+    page.startRevision();
+    assert.equal(DateInput.toAscii(page.draft.time), '01:30');
+    page.draft.title = 'عنوان اصلاح‌شده';
+    page.draft.time = '۱:۳۰';
+    const deadlines = [];
+    page.sendForApproval = async body => { deadlines.push(body.dueAt); };
+
+    await page.create();
+    page.draft.time = '۲:۳۰';
+    await page.create();
+
+    assert.deepEqual(deadlines, [dueAt, '2030-11-03T07:30:00.000Z']);
+});
+
 test('publication conflict refreshes the school policy and keeps the assignment open', async () => {
     const page = pages.homeworkPage();
     page.selected = {id: 8};

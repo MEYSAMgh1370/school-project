@@ -22,29 +22,35 @@
                         :aria-pressed="history" :disabled="Boolean(busy)" @click="!history && switchList(true)">تاریخچهٔ تصمیم‌ها</button>
             </div>
 
-            <p role="status" x-show="loading">در حال بارگذاری تکالیف…</p>
+            <p role="status" x-show="loading" x-text="history ? 'در حال بارگذاری تاریخچهٔ تصمیم‌ها…' : 'در حال بارگذاری تکالیف…'"></p>
             <button class="button is-light" type="button" x-show="retry" @click="load">تلاش دوباره</button>
-            <div x-show="loaded && !selected" x-cloak>
+            <div x-show="!selected && (loaded || (history && (loading || retry)))" x-ref="reviewList" x-cloak>
                 <h2 class="is-sr-only" tabindex="-1" x-ref="listHeading"
                     x-text="history ? 'تاریخچهٔ تصمیم‌ها' : 'تکالیف در انتظار بررسی'"></h2>
+                <form class="mb-4" x-show="history || items.length" @submit.prevent="history && searchHistory()">
+                    <label class="label" for="approvalSearch">جست‌وجوی عنوان تکلیف، نام کلاس یا نام افراد</label>
+                    <div class="field" :class="{ 'has-addons': history }">
+                        <div class="control is-expanded">
+                            <input id="approvalSearch" class="input" type="search" dir="auto"
+                                   x-model="query" :maxlength="history ? 250 : null" @input="!history && (page = 1)">
+                        </div>
+                        <div class="control" x-show="history">
+                            <button class="button is-light" type="submit">جست‌وجو</button>
+                        </div>
+                    </div>
+                </form>
                 @template.layout.empty-state(
-                    show = "items.length === 0 && !history",
+                    show = "loaded && items.length === 0 && !history",
                     art = "exam",
                     message = @`هنوز تکلیفی در انتظار بررسی نیست. وقتی معلم تکلیفی برای بررسی بفرستد، اینجا نمایش داده می‌شود.`)
                 @template.layout.empty-state(
-                    show = "items.length === 0 && history",
+                    show = "loaded && items.length === 0 && history && !historyQuery",
                     art = "exam",
                     message = @`هنوز تصمیمی ثبت نشده است. برای بررسی تکلیف به «در انتظار بررسی» بروید.`)
 
-                <div x-show="items.length">
-                    <div class="field">
-                        <label class="label" for="approvalSearch">جست‌وجوی عنوان تکلیف، نام کلاس یا نام افراد</label>
-                        <div class="control">
-                            <input id="approvalSearch" class="input" type="search" dir="auto"
-                                   x-model="query" @input="page = 1">
-                        </div>
-                    </div>
-                    <p x-show="!filtered.length" role="status">تکلیفی با این عبارت پیدا نشد.</p>
+                <div x-show="loaded">
+                    <p x-show="history ? historyQuery && !items.length : items.length && !filtered.length"
+                       role="status">تکلیفی با این عبارت پیدا نشد.</p>
                     <template x-for="item in visibleItems" :key="item.id">
                         <article class="box approval-content">
                             <h3 class="title is-5 mb-2" dir="auto" x-text="item.title"></h3>
@@ -71,8 +77,8 @@
                         </article>
                     </template>
                     <nav class="pagination" aria-label="صفحه‌های صف تأیید" x-show="pageCount > 1">
-                        <button class="pagination-previous" type="button" @click="page--" :disabled="page === 1">قبلی</button>
-                        <button class="pagination-next" type="button" @click="page++" :disabled="page === pageCount">بعدی</button>
+                        <button class="pagination-previous" type="button" @click="changePage(-1)" :disabled="page === 1">قبلی</button>
+                        <button class="pagination-next" type="button" @click="changePage(1)" :disabled="page >= pageCount">بعدی</button>
                         <p class="pagination-list" role="status"
                            x-text="Calendar.digits(page) + ' از ' + Calendar.digits(pageCount)"></p>
                     </nav>
@@ -90,17 +96,23 @@
                         <span aria-hidden="true"> · </span>
                         <bdi x-text="selected.authorName"></bdi>
                     </p>
-                    <p class="is-size-7 mb-2">
-                        <span>زمان ارسال برای بررسی</span>
-                        <time :datetime="selected.submittedAt" x-text="dateLabel(selected.submittedAt)"></time>
-                    </p>
-                    <p class="is-size-7 mb-4">
-                        <span>مهلت ارسال</span>
-                        <time :datetime="selected.dueAt" x-text="dateLabel(selected.dueAt)"></time>
-                    </p>
-                    <h3 class="title is-6 mb-2">شرح تکلیف</h3>
-                    <p class="approval-review-text mb-5" dir="auto" x-text="selected.instructions"></p>
-                    <template x-if="history">
+                    <p role="status" x-show="detailLoading">در حال بارگذاری جزئیات تصمیم…</p>
+                    <button class="button is-light" type="button" x-show="detailRetry" @click="openItem(selected)">تلاش دوباره</button>
+                    <template x-if="!detailLoading && !detailRetry">
+                        <div>
+                            <p class="is-size-7 mb-2">
+                                <span>زمان ارسال برای بررسی</span>
+                                <time :datetime="selected.submittedAt" x-text="dateLabel(selected.submittedAt)"></time>
+                            </p>
+                            <p class="is-size-7 mb-4">
+                                <span>مهلت ارسال</span>
+                                <time :datetime="selected.dueAt" x-text="dateLabel(selected.dueAt)"></time>
+                            </p>
+                            <h3 class="title is-6 mb-2">شرح تکلیف</h3>
+                            <p class="approval-review-text mb-5" dir="auto" x-text="selected.instructions"></p>
+                        </div>
+                    </template>
+                    <template x-if="history && !detailLoading && !detailRetry">
                         <section aria-label="تصمیم ثبت‌شده">
                             <span class="tag is-light mb-3" x-text="statusLabel(selected.status)"></span>
                             <p class="mb-2">

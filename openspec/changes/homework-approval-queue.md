@@ -2,6 +2,14 @@
 
 Status: implemented 2026-12-07.
 
+## Review follow-up
+
+- Require an active account at approval, apply the same whitespace rules to all history search fields, and reuse the server's history cutoff during pagination. Regression tests cover suspension, a title copied with nonbreaking whitespace, and a decision added between page requests.
+- Revalidate the author's current class and homework permission before approving. A failed eligibility check leaves the round pending and keeps the assignment private. Reviewers can still reject the round.
+- When a teacher revises the assignment text, preserve the stored deadline unless the teacher changes its date or time.
+- Load reviewer history in bounded pages of summaries and fetch the snapshot when a reviewer opens a decision. Apply the title, class, author, and reviewer search across history before pagination. Keep the existing list response available to clients that already use it.
+- Exercise approval after timetable removal and permission revocation, title-only revision across a clock change, and paging, search and tenant scoping of decision history.
+
 ## Baseline
 
 The [edu backend roadmap](edu-backend-roadmap.md) starts the approval queue with homework. The [class homework change](class-homework.md) allows a teacher to publish directly. `HomeworkController` requires the `ACADEMIC` entitlement and `HOMEWORK_MANAGE`. `HomeworkFacadeImpl` enforces authorship and current teaching assignment. The student API only returns homework with a publication timestamp, and `HomeworkFlowIntegrationTest` exercises that boundary.
@@ -25,7 +33,8 @@ The [published edu reference](https://remix-school-project-9861.ai.studio/) show
 
 - School settings expose `homeworkApprovalRequired` in `GET /api/admin/schools/{schoolId}/settings` for holders of `SCHOOL_SETTINGS_MANAGE`. `PUT /api/admin/schools/{schoolId}/settings/homework-approval` accepts `{"required":true}` or `{"required":false}` and returns the saved boolean.
 - Author routes under `/api/admin/schools/{schoolId}/homework` add `GET /publication-policy`, `PUT /{assignmentId}/review`, and `GET /{assignmentId}/reviews`. The submission takes an empty object for a first review or the previous review ID and the revised title, instructions, and deadline after a change request. The assignment list and author mutations return the current review status and round ID. The direct publication endpoint continues to publish when review is optional and the assignment has not entered the queue.
-- Reviewer routes under `/api/admin/schools/{schoolId}/homework-approvals` list pending submissions by default, list decisions with `?history=true`, and accept `PUT /{reviewId}/decision` for `APPROVED`, `CHANGES_REQUESTED`, or `REJECTED`. The round ID ensures a stale tab cannot decide a resubmission. Requests for changes or rejection require a note, and notes have a 2,000-character limit.
+- Reviewer routes under `/api/admin/schools/{schoolId}/homework-approvals` list pending submissions by default and accept `PUT /{reviewId}/decision` for `APPROVED`, `CHANGES_REQUESTED`, or `REJECTED`. The round ID ensures a stale tab cannot decide a resubmission. Requests for changes or rejection require a note, and notes have a 2,000-character limit. Approval returns `409 homework-author-ineligible` if the author’s account is suspended, they no longer teach the class, or they no longer hold `HOMEWORK_MANAGE`.
+- The reviewer page uses `GET /history?page=0&size=25&q=` for decision summaries, newest first. The page number is zero-based and the size is 1–100. Queries of up to 250 characters match title, class, author, or reviewer across the school's history before paging. Search normalizes Persian and Arabic letter and digit variants and whitespace, including nonbreaking spaces. The response returns an `asOf` cutoff. The reviewer page sends it on subsequent page requests so new decisions appear when the reviewer opens a fresh history view or submits a new search. `GET /{reviewId}` returns the full snapshot. `GET ?history=true` retains the original list response for API clients.
 
 ## Page design
 
@@ -42,4 +51,6 @@ The [published edu reference](https://remix-school-project-9861.ai.studio/) show
 - A change request preserves the reason and allows a corrected submission to enter the queue. A rejection preserves the reason. A stale decision cannot decide a later resubmission. Retrying a successful decision does not duplicate its history record.
 - A user without the review permission cannot read or decide the queue. A reviewer from another school cannot see, decide, or infer the presence of an assignment. Authors can only submit their own assignments in classes they teach.
 - `HomeworkFlowIntegrationTest` exercises approval, revision, rejection, a passed deadline, authorization, tenant isolation, and existing homework publication against PostgreSQL. `SchoolSettingsFlowIntegrationTest`, `SchoolSettingsApiIntegrationTest`, `NavPermissionsFlowIntegrationTest`, and `ModularityTests` passed alongside it. Maven compiled all JTE templates.
+- Regression tests cover an author losing the class or homework permission before approval, Persian search across pages, snapshot access by school and reviewer permission, and preserving the second occurrence of a deadline during the fall clock change.
+- The follow-up Chrome check exercised authenticated history search, loading a decision snapshot, and restoring keyboard focus to the decision's row on return.
 - Chrome verified the authenticated workflow at 375px and 1440px. The run enabled the setting, submitted a draft, requested changes, resubmitted, approved, and checked reviewer history and student visibility. A rendered reviewer-page check also covered loading, rejection, and retaining a note after a failed request.

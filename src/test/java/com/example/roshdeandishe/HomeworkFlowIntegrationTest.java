@@ -21,9 +21,12 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.endsWith;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -229,6 +232,172 @@ class HomeworkFlowIntegrationTest {
     }
 
     @Test
+    void approvalRechecksWhetherTheAuthorAccountIsActive() throws Exception {
+        School school = createSchool();
+        User author = register("معلم نویسنده");
+        long classId = createTaughtClass(school, author, "پنجم الف");
+        User student = register("دانش‌آموز کلاس");
+        enroll(school, student, classId);
+        setApprovalRequired(school, true);
+        long assignmentId = createDraft(school, author, classId);
+        long reviewId = requestReview(school, author, assignmentId);
+        assertThat(jdbc.update("update iam.users set status = 'SUSPENDED' where email = ?", author.email()))
+                .isEqualTo(1);
+        mockMvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(Map.of("email", author.email(), "password", "password123"))))
+                .andExpect(status().isUnauthorized());
+
+        assertReviewStaysPendingAndCanBeRejected(school, student, assignmentId, reviewId);
+    }
+
+    @Test
+    void reviewHistoryCutoffKeepsPagesStableWhenAnotherDecisionIsRecorded() throws Exception {
+        School school = createSchool();
+        User author = register("معلم نویسنده");
+        long classId = createTaughtClass(school, author, "پنجم الف");
+        setApprovalRequired(school, true);
+        long older = requestReview(school, author, createDraft(school, author, classId));
+        decide(school, school.admin(), older, "REJECTED", "اول").andExpect(status().isOk());
+        long newer = requestReview(school, author, createDraft(school, author, classId));
+        decide(school, school.admin(), newer, "REJECTED", "دوم").andExpect(status().isOk());
+        String url = school.approvals() + "/history";
+        String asOf = json(adminRequest(school, school.admin(), get(url).param("size", "1"), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].id").value(newer)))
+                .get("asOf").asText();
+
+        long newest = requestReview(school, author, createDraft(school, author, classId));
+        decide(school, school.admin(), newest, "REJECTED", "سوم").andExpect(status().isOk());
+        adminRequest(school, school.admin(), get(url).param("size", "1").param("page", "1").param("asOf", asOf), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].id").value(older))
+                .andExpect(jsonPath("$.totalPages").value(2));
+        adminRequest(school, school.admin(), get(url).param("size", "1"), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].id").value(newest));
+    }
+
+    @Test
+    void reviewHistorySearchMatchesNonBreakingSpaces() throws Exception {
+        School school = createSchool();
+        User author = register("معلم نویسنده");
+        long classId = createTaughtClass(school, author, "پنجم الف");
+        setApprovalRequired(school, true);
+        String title = "تمرین ویژه";
+        long assignmentId = id(adminRequest(school, author, post(school.homework()), Map.of(
+                "classId", classId, "title", title, "instructions", "راه‌حل را بنویسید", "dueAt", futureDue().toString()))
+                .andExpect(status().isCreated()));
+        long reviewId = requestReview(school, author, assignmentId);
+        decide(school, school.admin(), reviewId, "REJECTED", "بازنگری").andExpect(status().isOk());
+        adminRequest(school, school.admin(), get(school.approvals() + "/history"), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].title").value(title));
+        adminRequest(school, school.admin(), get(school.approvals() + "/history").param("q", "تمرین ویژه"), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items[0].id").value(reviewId));
+    }
+
+    @Test
+    void approvalRechecksWhetherTheAuthorStillTeachesTheClass() throws Exception {
+        School school = createSchool();
+        User lead = register("معلم مسئول کلاس");
+        long classId = createTaughtClass(school, lead, "پنجم الف");
+        User author = register("معلم برنامه کلاسی");
+        long authorId = addMember(school, author, "TEACHER");
+        User student = register("دانش‌آموز کلاس");
+        enroll(school, student, classId);
+        setApprovalRequired(school, true);
+        String year = "1404-1405";
+        assignTimetablePeriod(school, classId, authorId, year);
+        long assignmentId = createDraft(school, author, classId);
+        long reviewId = requestReview(school, author, assignmentId);
+
+        String timetable = school.adminApi() + "/timetable/classes/" + classId;
+        var entry = json(adminRequest(school, school.admin(), get(timetable).param("academicYear", year), null)
+                .andExpect(status().isOk())).get(0);
+        adminRequest(school, school.admin(), delete(timetable + "/entries")
+                        .param("periodId", entry.get("periodId").asText()).param("weekday", entry.get("weekday").asText()), null)
+                .andExpect(status().isNoContent());
+
+        assertReviewStaysPendingAndCanBeRejected(school, student, assignmentId, reviewId);
+    }
+
+    @Test
+    void approvalRechecksWhetherTheAuthorStillHasHomeworkPermission() throws Exception {
+        School school = createSchool();
+        User author = register("معلم کلاس");
+        JsonNode membership = addMembership(school, author, "TEACHER");
+        long classId = id(adminRequest(school, school.admin(), post(school.adminApi() + "/classes"), Map.of(
+                "name", "پنجم الف", "teacherId", membership.get("userId").asLong(), "gradeLevel", 5))
+                .andExpect(status().isOk()));
+        User student = register("دانش‌آموز کلاس");
+        enroll(school, student, classId);
+        setApprovalRequired(school, true);
+        long assignmentId = createDraft(school, author, classId);
+        long reviewId = requestReview(school, author, assignmentId);
+
+        String member = school.adminApi() + "/memberships/" + membership.get("membershipId").asLong();
+        adminRequest(school, school.admin(), patch(member + "/active"), Map.of("active", false))
+                .andExpect(status().isOk());
+
+        assertReviewStaysPendingAndCanBeRejected(school, student, assignmentId, reviewId);
+    }
+
+    @Test
+    void reviewHistoryPaginatesSearchResultsAndProtectsDetails() throws Exception {
+        School school = createSchool();
+        School otherSchool = createSchool();
+        User author = register("استاد کیان");
+        User otherAuthor = register("معلم تمرین تازه");
+        User deputy = register("معاون کیمیا");
+        long olderClass = createTaughtClass(school, author, "کلاس ۱۲");
+        long newerClass = createTaughtClass(school, otherAuthor, "پنجم ب");
+        grantReviewerRole(school, author, deputy);
+        setApprovalRequired(school, true);
+
+        String oldTitle = "تمرین ۲۳ کدنویسی";
+        String oldInstructions = "الگوریتم را با مثال توضیح دهید.";
+        String oldNote = "تمرین بیشتری نیاز است.";
+        long olderAssignment = id(adminRequest(school, author, post(school.homework()), Map.of(
+                "classId", olderClass, "title", oldTitle, "instructions", oldInstructions,
+                "dueAt", futureDue().toString())).andExpect(status().isCreated()));
+        long olderReview = requestReview(school, author, olderAssignment);
+        decide(school, deputy, olderReview, "REJECTED", oldNote).andExpect(status().isOk());
+
+        long newerReview = requestReview(school, otherAuthor, createDraft(school, otherAuthor, newerClass));
+        decide(school, school.admin(), newerReview, "APPROVED", "").andExpect(status().isOk());
+        requestReview(school, otherAuthor, createDraft(school, otherAuthor, newerClass));
+
+        String history = school.approvals() + "/history";
+        String detail = school.approvals() + "/" + olderReview;
+        adminRequest(school, deputy, get(history).param("page", "0").param("size", "1"), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.page").value(0))
+                .andExpect(jsonPath("$.totalPages").value(2)).andExpect(jsonPath("$.items", hasSize(1)))
+                .andExpect(jsonPath("$.items[0].id").value(newerReview));
+        adminRequest(school, deputy, get(history).param("page", "1").param("size", "1"), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.page").value(1))
+                .andExpect(jsonPath("$.items", hasSize(1))).andExpect(jsonPath("$.items[0].id").value(olderReview))
+                .andExpect(jsonPath("$.items[0].title").value(oldTitle))
+                .andExpect(jsonPath("$.items[0].instructions").doesNotExist())
+                .andExpect(jsonPath("$.items[0].note").doesNotExist());
+        for (String query : new String[]{"تمرين 23 كدنويسي", "كلاس 12", "كيان", "كيميا"}) {
+            adminRequest(school, deputy, get(history).param("size", "1").param("q", query), null)
+                    .andExpect(status().isOk()).andExpect(jsonPath("$.page").value(0))
+                    .andExpect(jsonPath("$.totalPages").value(1)).andExpect(jsonPath("$.items", hasSize(1)))
+                    .andExpect(jsonPath("$.items[0].id").value(olderReview));
+        }
+        adminRequest(school, deputy, get(detail), null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(olderReview)).andExpect(jsonPath("$.title").value(oldTitle))
+                .andExpect(jsonPath("$.instructions").value(oldInstructions)).andExpect(jsonPath("$.note").value(oldNote))
+                .andExpect(jsonPath("$.reviewerName").value(deputy.name()));
+        adminRequest(school, deputy, get(history).param("page", "-1"), null).andExpect(status().isBadRequest());
+        adminRequest(school, deputy, get(history).param("size", "101"), null).andExpect(status().isBadRequest());
+        adminRequest(school, otherAuthor, get(history), null).andExpect(status().isForbidden());
+        adminRequest(school, otherAuthor, get(detail), null).andExpect(status().isForbidden());
+        adminRequest(otherSchool, otherSchool.admin(), get(otherSchool.approvals() + "/history"), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.items", hasSize(0)));
+        adminRequest(otherSchool, otherSchool.admin(), get(otherSchool.approvals() + "/" + olderReview), null)
+                .andExpect(status().isNotFound());
+        adminRequest(school, school.admin(), get(otherSchool.approvals() + "/history"), null)
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void homeworkIsScopedToTheAuthorCurrentClassAndSchool() throws Exception {
         School school = createSchool();
         School otherSchool = createSchool();
@@ -404,9 +573,13 @@ class HomeworkFlowIntegrationTest {
     }
 
     private long addMember(School school, User user, String role) throws Exception {
+        return addMembership(school, user, role).get("userId").asLong();
+    }
+
+    private JsonNode addMembership(School school, User user, String role) throws Exception {
         return json(adminRequest(school, school.admin(), post(school.adminApi() + "/memberships"),
                 Map.of("email", user.email(), "fullName", user.name(), "roleCode", role))
-                .andExpect(status().isOk())).get("userId").asLong();
+                .andExpect(status().isOk()));
     }
 
     private void grantReviewerRole(School school, User teacher, User deputy) throws Exception {
@@ -426,6 +599,24 @@ class HomeworkFlowIntegrationTest {
     private ResultActions decide(School school, User reviewer, long reviewId, String decision, String note) throws Exception {
         return adminRequest(school, reviewer, put(school.approvals() + "/" + reviewId + "/decision"),
                 Map.of("decision", decision, "note", note));
+    }
+
+    private long requestReview(School school, User author, long assignmentId) throws Exception {
+        return json(adminRequest(school, author, put(school.homework() + "/" + assignmentId + "/review"), Map.of())
+                .andExpect(status().isOk()).andExpect(jsonPath("$.reviewStatus").value("PENDING")))
+                .get("reviewId").asLong();
+    }
+
+    private void assertReviewStaysPendingAndCanBeRejected(School school, User student,
+                                                         long assignmentId, long reviewId) throws Exception {
+        decide(school, school.admin(), reviewId, "APPROVED", "").andExpect(status().isConflict())
+                .andExpect(jsonPath("$.type").value(endsWith("homework-author-ineligible")));
+        adminRequest(school, school.admin(), get(school.approvals()), null).andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(reviewId)).andExpect(jsonPath("$[0].status").value("PENDING"));
+        studentHomework(school, student).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
+        submit(school, student, assignmentId, "پاسخ دانش‌آموز").andExpect(status().isNotFound());
+        decide(school, school.admin(), reviewId, "REJECTED", "نویسنده دیگر به کلاس دسترسی ندارد.")
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("REJECTED"));
     }
 
     private void assignTimetablePeriod(School school, long classId, long teacherId) throws Exception {

@@ -31,6 +31,9 @@ public sealed interface AcademicError {
     record HomeworkSelfReview() implements AcademicError {
     }
 
+    record HomeworkAuthorIneligible() implements AcademicError {
+    }
+
     record ClassNotFound(Long classId) implements AcademicError {
     }
 

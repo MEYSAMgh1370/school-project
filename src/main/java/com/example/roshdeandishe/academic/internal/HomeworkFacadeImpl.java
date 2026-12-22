@@ -12,6 +12,7 @@ import com.example.roshdeandishe.iam.shared.exception.IamError;
 import com.example.roshdeandishe.iam.shared.exception.IamException;
 import com.example.roshdeandishe.school.SchoolFacade;
 import com.example.roshdeandishe.school.SchoolFacade.SchoolId;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,6 +30,9 @@ import java.util.stream.Collectors;
 @Service
 @Transactional(readOnly = true)
 class HomeworkFacadeImpl implements HomeworkFacade {
+    private static final int REVIEW_HISTORY_LOCK = 0x48575256;
+    private static final String UNKNOWN_USER = "کاربر";
+
     private final HomeworkAssignmentRepository assignments;
     private final HomeworkReviewRepository reviews;
     private final HomeworkSubmissionRepository submissions;
@@ -178,6 +182,45 @@ class HomeworkFacadeImpl implements HomeworkFacade {
     }
 
     @Override
+    public ReviewHistoryPage reviewHistory(Long schoolId, int page, int size, String query, Instant asOf) {
+        if (page < 0 || size < 1 || size > 100 || (long) page * size > Integer.MAX_VALUE || query.length() > 250) {
+            throw new AcademicException(new AcademicError.InvalidHomework("شمارهٔ صفحه، اندازهٔ صفحه یا عبارت جست‌وجو نامعتبر است."));
+        }
+        if (asOf == null) {
+            // A decision dated before the cutoff must have committed before this page is read.
+            reviews.lockDecisionHistory(REVIEW_HISTORY_LOCK, schoolId.hashCode());
+        }
+        Instant cutoff = asOf == null ? now() : asOf;
+        String search = HomeworkReviewSearch.normalize(query);
+        List<Long> matchingUsers = search.isEmpty() ? List.of() : matchingHistoryUsers(schoolId, cutoff, search);
+        var history = reviews.findHistory(schoolId, cutoff, search, matchingUsers,
+                HomeworkReviewSearch.TRANSLATE_FROM, HomeworkReviewSearch.MATCH_TO,
+                PageRequest.of(page, size));
+        Map<Long, String> authorNames = iam.findUserNames(history.getContent().stream()
+                .map(HomeworkReviewRepository.HistoryRow::getAuthorId).distinct().toList());
+        List<ReviewSummary> summaries = history.stream().map(row -> new ReviewSummary(row.getId(), row.getTitle(),
+                row.getClassName(), authorNames.getOrDefault(row.getAuthorId(), UNKNOWN_USER), row.getDueAt(),
+                row.getDecidedAt(), row.getStatus())).toList();
+        return new ReviewHistoryPage(summaries, page, history.getTotalPages(), cutoff);
+    }
+
+    private List<Long> matchingHistoryUsers(Long schoolId, Instant cutoff, String search) {
+        var actors = reviews.findHistoryActorIds(schoolId, cutoff);
+        var actorNames = iam.findUserNames(actors);
+        return actors.stream()
+                .filter(actor -> HomeworkReviewSearch.normalize(actorNames.getOrDefault(actor, UNKNOWN_USER)).contains(search))
+                .toList();
+    }
+
+    @Override
+    public ReviewItem reviewDetails(Long schoolId, Long reviewId) {
+        var review = reviews.findBySchoolIdAndId(schoolId, reviewId).orElseThrow(HomeworkFacadeImpl::reviewNotFound);
+        var row = assignments.findBySchoolIdAndId(schoolId, review.getAssignmentId())
+                .orElseThrow(HomeworkFacadeImpl::reviewNotFound);
+        return reviewItemWithClass(review, row);
+    }
+
+    @Override
     @Transactional
     public ReviewItem decideReview(Long schoolId, Long reviewerId, Long reviewId, ReviewStatus decision, String note) {
         // Read the round only after locking the assignment, so Hibernate cannot retain a stale pending entity.
@@ -190,6 +233,10 @@ class HomeworkFacadeImpl implements HomeworkFacade {
         var review = reviews.findBySchoolIdAndId(schoolId, reviewId).orElseThrow(HomeworkFacadeImpl::reviewNotFound);
         String text = validateDecision(decision, note);
         if (review.getStatus() == ReviewStatus.PENDING) {
+            reviews.lockDecisionHistory(REVIEW_HISTORY_LOCK, schoolId.hashCode());
+            if (decision == ReviewStatus.APPROVED) {
+                requireEligibleAuthor(row);
+            }
             Instant decidedAt = now();
             if (decision == ReviewStatus.APPROVED) {
                 requireOpen(row, decidedAt);
@@ -200,8 +247,22 @@ class HomeworkFacadeImpl implements HomeworkFacade {
                 || !Objects.equals(text, review.getNote())) {
             throw reviewConflict("این درخواست قبلاً بررسی شده است. فهرست بررسی‌ها را دوباره بارگذاری کنید.");
         }
-        var cls = classes.findById(row.getClassId()).orElseThrow(HomeworkFacadeImpl::reviewNotFound);
-        return reviewItem(review, row, cls.getName(), new HashMap<>());
+        return reviewItemWithClass(review, row);
+    }
+
+    private void requireEligibleAuthor(HomeworkAssignmentEntity assignment) {
+        var author = new IamFacade.UserId(assignment.getAuthorId());
+        var school = new AccessContext.SchoolContext(assignment.getSchoolId());
+        if (!iam.isUserActive(author)
+                || !iam.checkPermission(author, new IamFacade.PermissionCode("HOMEWORK_MANAGE"), school).isGranted()
+                || !taughtClasses(assignment.getSchoolId(), author.value()).containsKey(assignment.getClassId())) {
+            throw new AcademicException(new AcademicError.HomeworkAuthorIneligible());
+        }
+    }
+
+    private ReviewItem reviewItemWithClass(HomeworkReviewEntity review, HomeworkAssignmentEntity assignment) {
+        var cls = classes.findById(assignment.getClassId()).orElseThrow(HomeworkFacadeImpl::reviewNotFound);
+        return reviewItem(review, assignment, cls.getName(), new HashMap<>());
     }
 
     @Override
@@ -415,7 +476,7 @@ class HomeworkFacadeImpl implements HomeworkFacade {
     }
 
     private String userName(Long userId) {
-        return iam.findUser(new IamFacade.UserId(userId)).map(IamFacade.UserProfile::fullName).orElse("کاربر");
+        return iam.findUser(new IamFacade.UserId(userId)).map(IamFacade.UserProfile::fullName).orElse(UNKNOWN_USER);
     }
 
     private Submission submission(HomeworkSubmissionEntity row, StudentEntity student) {

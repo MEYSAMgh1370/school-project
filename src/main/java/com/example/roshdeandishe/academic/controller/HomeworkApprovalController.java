@@ -1,6 +1,7 @@
 package com.example.roshdeandishe.academic.controller;
 
 import com.example.roshdeandishe.academic.HomeworkFacade;
+import com.example.roshdeandishe.academic.HomeworkFacade.ReviewHistoryPage;
 import com.example.roshdeandishe.academic.HomeworkFacade.ReviewItem;
 import com.example.roshdeandishe.academic.dto.request.DecideHomeworkReviewRequest;
 import com.example.roshdeandishe.iam.IamFacade;
@@ -9,6 +10,7 @@ import com.example.roshdeandishe.iam.shared.RequiresPermission;
 import com.example.roshdeandishe.platform.TenantContext;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.Instant;
 import java.util.List;
 
 @RestController
@@ -28,6 +30,21 @@ public class HomeworkApprovalController {
     public List<ReviewItem> queue(@PathVariable Long schoolId, @RequestParam(defaultValue = "false") boolean history) {
         TenantContext.requireMatches(schoolId);
         return homework.reviewQueue(schoolId, history);
+    }
+
+    @GetMapping("/history")
+    public ReviewHistoryPage history(@PathVariable Long schoolId, @RequestParam(defaultValue = "0") int page,
+                                     @RequestParam(defaultValue = "25") int size,
+                                     @RequestParam(name = "q", defaultValue = "") String query,
+                                     @RequestParam(required = false) Instant asOf) {
+        TenantContext.requireMatches(schoolId);
+        return homework.reviewHistory(schoolId, page, size, query, asOf);
+    }
+
+    @GetMapping("/{reviewId}")
+    public ReviewItem details(@PathVariable Long schoolId, @PathVariable Long reviewId) {
+        TenantContext.requireMatches(schoolId);
+        return homework.reviewDetails(schoolId, reviewId);
     }
 
     @PutMapping("/{reviewId}/decision")

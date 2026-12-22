@@ -49,6 +49,8 @@ public class AcademicExceptionHandler {
                     HttpStatus.CONFLICT, "homework-review-conflict", "وضعیت بررسی تکلیف تغییر کرده است", ex.getMessage());
             case AcademicError.HomeworkSelfReview e -> ProblemDetailFactory.problem(
                     HttpStatus.FORBIDDEN, "homework-self-review", "بررسی تکلیف خودتان مجاز نیست", ex.getMessage());
+            case AcademicError.HomeworkAuthorIneligible e -> ProblemDetailFactory.problem(
+                    HttpStatus.CONFLICT, "homework-author-ineligible", "دسترسی نویسندهٔ تکلیف تغییر کرده است", ex.getMessage());
             case AcademicError.ClassNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "class-not-found",
                     "کلاس یافت نشد",

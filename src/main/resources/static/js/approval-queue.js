@@ -18,8 +18,14 @@ document.addEventListener('alpine:init', () => {
         history: false,
         items: [],
         query: '',
+        historyQuery: '',
+        historyAsOf: null,
+        historyPageCount: 0,
         page: 1,
         selected: null,
+        detailRequest: 0,
+        detailLoading: false,
+        detailRetry: false,
         note: '',
         noteError: '',
         error: '',
@@ -43,15 +49,35 @@ document.addEventListener('alpine:init', () => {
 
         selectSchool(id) {
             this.schoolId = Number(id) || null;
-            this.history = false;
-            this.switchList(false);
+            return this.switchList(false);
         },
 
         switchList(history) {
             this.history = history;
             this.query = '';
+            this.historyQuery = '';
+            this.historyAsOf = null;
             this.page = 1;
-            this.load();
+            return this.load();
+        },
+
+        searchHistory() {
+            this.historyQuery = this.query.trim();
+            this.historyAsOf = null;
+            this.page = 1;
+            return this.load();
+        },
+
+        async changePage(increment) {
+            const requestedPage = this.page + increment;
+            if (requestedPage < 1 || requestedPage > this.pageCount) return;
+            this.page = requestedPage;
+            if (!this.history) return;
+
+            const loading = this.load();
+            const generation = this.generation;
+            await loading;
+            if (this.generation === generation && this.loaded) this.focus('listHeading');
         },
 
         request(method, suffix = '', body) {
@@ -59,10 +85,20 @@ document.addEventListener('alpine:init', () => {
             return SchoolApi.request(this.schoolId, method, url + suffix, body, messages);
         },
 
+        historyPath() {
+            const params = new URLSearchParams({ page: this.page - 1, size: PAGE_SIZE });
+            if (this.historyQuery) params.set('q', this.historyQuery);
+            if (this.historyAsOf) params.set('asOf', this.historyAsOf);
+            return '/history?' + params;
+        },
+
         async load() {
             const generation = ++this.generation;
             this.items = [];
             this.selected = null;
+            this.historyPageCount = 0;
+            this.detailLoading = false;
+            this.detailRetry = false;
             this.note = '';
             this.noteError = '';
             this.error = '';
@@ -75,9 +111,16 @@ document.addEventListener('alpine:init', () => {
             if (!this.schoolId) return;
 
             try {
-                const items = await this.request('GET', this.history ? '?history=true' : '');
+                const result = await this.request('GET', this.history ? this.historyPath() : '');
                 if (generation !== this.generation) return;
-                this.items = items;
+                if (this.history) {
+                    this.items = result.items;
+                    this.page = result.page + 1;
+                    this.historyPageCount = result.totalPages;
+                    this.historyAsOf = result.asOf;
+                } else {
+                    this.items = result;
+                }
                 this.loaded = true;
             } catch (error) {
                 if (generation !== this.generation) return;
@@ -94,10 +137,11 @@ document.addEventListener('alpine:init', () => {
         },
 
         get pageCount() {
-            return Math.ceil(this.filtered.length / PAGE_SIZE);
+            return this.history ? this.historyPageCount : Math.ceil(this.filtered.length / PAGE_SIZE);
         },
 
         get visibleItems() {
+            if (this.history) return this.items;
             const start = (this.page - 1) * PAGE_SIZE;
             return this.filtered.slice(start, start + PAGE_SIZE);
         },
@@ -117,22 +161,46 @@ document.addEventListener('alpine:init', () => {
             this.$nextTick(() => requestAnimationFrame(() => this.$refs[ref]?.focus()));
         },
 
-        openItem(item) {
+        async openItem(item) {
             this.selected = item;
             this.note = '';
             this.noteError = '';
             this.error = '';
             this.notice = '';
             this.focus('detailHeading');
+            if (!this.history) return;
+
+            const generation = this.generation;
+            const request = ++this.detailRequest;
+            const current = () => generation === this.generation && request === this.detailRequest;
+            this.detailLoading = true;
+            this.detailRetry = false;
+            try {
+                const result = await this.request('GET', '/' + item.id);
+                if (current()) this.selected = result;
+            } catch (error) {
+                if (current()) {
+                    this.error = SchoolApi.messageOf(error);
+                    this.detailRetry = !error.blocking;
+                    if (error.blocking) this.loaded = false;
+                }
+            } finally {
+                if (current()) this.detailLoading = false;
+            }
         },
 
         closeItem() {
             const itemId = this.selected.id;
+            const focusTarget = this.$refs?.reviewList?.querySelector('[data-review-id="' + itemId + '"]')
+                || this.$refs?.listHeading;
+            this.detailRequest++;
             this.selected = null;
+            this.detailLoading = false;
+            this.detailRetry = false;
             this.error = '';
             this.noteError = '';
-            this.$nextTick(() => requestAnimationFrame(() =>
-                (this.$root.querySelector('[data-review-id="' + itemId + '"]') || this.$refs.listHeading)?.focus()));
+            // Alpine defers x-show until the next frame when the tab is visible.
+            this.$nextTick(() => requestAnimationFrame(() => setTimeout(() => focusTarget?.focus())));
         },
 
         choose(decision) {
