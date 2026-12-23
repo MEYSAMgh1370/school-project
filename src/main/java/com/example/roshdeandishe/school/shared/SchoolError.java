@@ -32,6 +32,12 @@ public sealed interface SchoolError {
     record InvalidSetting(String reason) implements SchoolError {
     }
 
+    record InvalidPost(String field, String reason) implements SchoolError {
+    }
+
+    record PostNotFound() implements SchoolError {
+    }
+
     /** ورودیِ تقویم مدرسه ناقص یا نامعتبر است (روز، نوع یا عنوان، یا بازه‌ی نادرست). */
     record InvalidCalendarEntry(String reason) implements SchoolError {
     }

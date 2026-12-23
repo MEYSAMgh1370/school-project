@@ -37,6 +37,7 @@ class IamFacadeImpl implements IamFacade {
     // §9: کدهای نقش UPPER_SNAKE_CASE هستند - همین قرارداد روی نقش‌های
     // سفارشی هم اجباری می‌شود تا در کنار نقش‌های سیستمی یکدست بمانند
     private static final Pattern ROLE_CODE_PATTERN = Pattern.compile("^[A-Z][A-Z0-9_]*$");
+    private static final String SCHOOL_PORTAL_MANAGE = "SCHOOL_PORTAL_MANAGE";
     // نقش رزروشده‌ی پلتفرم: نه در listRoles دیده می‌شود و نه در
     // createMembership قابل تخصیص است - هر دو نقطه از همین ثابت استفاده
     // می‌کنند تا این دو قرارداد از هم جدا نیفتند
@@ -528,8 +529,7 @@ class IamFacadeImpl implements IamFacade {
     @Override
     public List<PermissionInfo> listPermissions() {
         return permissionRepository.findAll().stream()
-                // Permissionهای سطح پلتفرم به هیچ نقش مدرسه‌ای تعلق نمی‌گیرند و در چک‌لیست ساخت نقش نیستند
-                .filter(p -> !PlatformPermissions.CODES.contains(p.getCode()))
+                .filter(p -> isCustomRolePermission(p.getCode()))
                 .map(p -> new PermissionInfo(p.getId(), p.getCode(), p.getDisplayName()))
                 .sorted(Comparator.comparing(PermissionInfo::code))
                 .toList();
@@ -605,9 +605,9 @@ class IamFacadeImpl implements IamFacade {
 
         List<PermissionEntity> permissions = permissionCodes.stream()
                 .distinct()
-                .map(pc -> (PlatformPermissions.CODES.contains(pc)
-                        ? Optional.<PermissionEntity>empty()
-                        : permissionRepository.findByCode(pc))
+                .map(pc -> (isCustomRolePermission(pc)
+                        ? permissionRepository.findByCode(pc)
+                        : Optional.<PermissionEntity>empty())
                         .orElseThrow(() -> new IamException(new IamError.InvalidPermissionCode(pc))))
                 .toList();
 
@@ -615,6 +615,11 @@ class IamFacadeImpl implements IamFacade {
         permissions.forEach(p -> rolePermissionRepository.save(new RolePermissionEntity(role.getId(), p.getId())));
 
         return toRoleInfo(role);
+    }
+
+    private static boolean isCustomRolePermission(String permissionCode) {
+        return permissionCode != null && !PlatformPermissions.CODES.contains(permissionCode)
+                && !SCHOOL_PORTAL_MANAGE.equals(permissionCode);
     }
 
     private RoleInfo toRoleInfo(RoleEntity role) {

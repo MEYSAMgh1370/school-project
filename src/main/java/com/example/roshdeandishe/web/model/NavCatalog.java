@@ -30,6 +30,13 @@ public final class NavCatalog {
 
     private static final List<Group> GROUPS = List.of(
             new Group("school", "مدرسه", List.of(
+                    new Link("/school-feed", "اطلاعیه‌ها و استوری‌ها", "پیام‌های تازهٔ مدرسه",
+                            SYSTEM_ROLES, List.of()).withVisibility(Visibility.ALL_SCHOOL_ROLES).withIcon("bell"),
+                    new Link("/school-posts", "انتشار پیام‌های مدرسه", "انتشار اطلاعیه و استوری برای اعضای مدرسه",
+                            List.of(ADMIN), List.of(ADMIN)).withPermissions("SCHOOL_POST_MANAGE").withIcon("share"),
+                    new Link("/school-portal", "صفحهٔ عمومی مدرسه", "ویرایش و انتشار اطلاعات عمومی",
+                            List.of(ADMIN), List.of()).withPermissions("SCHOOL_PORTAL_MANAGE")
+                            .withVisibility(Visibility.LISTED_ROLES).withIcon("class"),
                     new Link("/people", "اعضای مدرسه", "افزودن و مدیریت اعضای مدرسه",
                             List.of(ADMIN), List.of(ADMIN)).withPermissions("MEMBERSHIP_MANAGE").withIcon("people"),
                     new Link("/students", "دانش‌آموزان", "فهرست دانش‌آموزان مدرسه",
@@ -194,6 +201,9 @@ public final class NavCatalog {
 
         /** اجتماعِ نقش‌های لینک‌ها: گروه فقط وقتی دیده می‌شود که یکی از لینک‌هایش دیده شود. */
         public String visibleWhen(String roleExpression) {
+            if (links.stream().anyMatch(link -> link.visibility() == Visibility.ALL_SCHOOL_ROLES)) {
+                return selectedSchoolRole(roleExpression);
+            }
             Set<String> roles = new LinkedHashSet<>();
             links.forEach(link -> roles.addAll(link.roles()));
             return includes(roles, roleExpression);
@@ -220,15 +230,14 @@ public final class NavCatalog {
 
         /** همان، به‌علاوه‌ی «همه‌ی Permissionهای یکی از لینک‌ها» (نقشِ سفارشی). */
         public String visibleWhen(String roleExpression, String permissionsExpression) {
-            Set<String> roles = new LinkedHashSet<>();
             Set<List<String>> permissionSets = new LinkedHashSet<>();
-            links.forEach(link -> {
-                roles.addAll(link.roles());
-                permissionSets.addAll(link.permissionSets());
-            });
-            return anyOf(includes(roles, roleExpression), permissionSets, permissionsExpression);
+            links.stream().filter(link -> link.visibility() == Visibility.ROLE_OR_PERMISSION)
+                    .forEach(link -> permissionSets.addAll(link.permissionSets()));
+            return anyOf(visibleWhen(roleExpression), permissionSets, permissionsExpression);
         }
     }
+
+    public enum Visibility { ROLE_OR_PERMISSION, ALL_SCHOOL_ROLES, LISTED_ROLES }
 
     /**
      * @param roles         نقش‌هایی که لینک را در سایدبار می‌بینند (فقط نمایش)
@@ -250,32 +259,38 @@ public final class NavCatalog {
      */
     public record Link(String href, String label, String description,
                        List<String> roles, List<String> shortcutRoles, List<String> permissions,
-                       List<List<String>> alternativePermissions, String icon, Tier tier) {
+                       List<List<String>> alternativePermissions, String icon, Tier tier, Visibility visibility) {
 
         public Link(String href, String label, String description, List<String> roles, List<String> shortcutRoles) {
-            this(href, label, description, roles, shortcutRoles, List.of(), List.of(), "", Tier.ROW);
+            this(href, label, description, roles, shortcutRoles, List.of());
         }
 
         public Link(String href, String label, String description,
                     List<String> roles, List<String> shortcutRoles, List<String> permissions) {
-            this(href, label, description, roles, shortcutRoles, permissions, List.of(), "", Tier.ROW);
+            this(href, label, description, roles, shortcutRoles, permissions, List.of(), "", Tier.ROW,
+                    Visibility.ROLE_OR_PERMISSION);
+        }
+
+        Link withVisibility(Visibility newVisibility) {
+            return new Link(href, label, description, roles, shortcutRoles, permissions, alternativePermissions,
+                    icon, tier, newVisibility);
         }
 
         Link withPermissions(String... codes) {
             return new Link(href, label, description, roles, shortcutRoles, List.of(codes), alternativePermissions,
-                    icon, tier);
+                    icon, tier, visibility);
         }
 
         /** نامِ آیکن در {@code layout/icon.jte} (DESIGN.md §5b). */
         Link withIcon(String name) {
             return new Link(href, label, description, roles, shortcutRoles, permissions, alternativePermissions,
-                    name, tier);
+                    name, tier, visibility);
         }
 
         /** جایگاهِ کارت در پیشخوان (DESIGN.md §5a)؛ پیش‌فرض {@link Tier#ROW}. */
         Link as(Tier newTier) {
             return new Link(href, label, description, roles, shortcutRoles, permissions, alternativePermissions,
-                    icon, newTier);
+                    icon, newTier, visibility);
         }
 
         public boolean isFeatured() {
@@ -291,7 +306,7 @@ public final class NavCatalog {
             List<List<String>> alternatives = new ArrayList<>(alternativePermissions);
             alternatives.add(List.of(codes));
             return new Link(href, label, description, roles, shortcutRoles, permissions, List.copyOf(alternatives),
-                    icon, tier);
+                    icon, tier, visibility);
         }
 
         /** {@code permissions} و جایگزین‌ها، هرکدام یک مجموعه‌ی «همه»؛ مجموعه‌ی خالی نادیده گرفته می‌شود. */
@@ -304,11 +319,14 @@ public final class NavCatalog {
 
         /** نمایش در سایدبار: نقشِ انتخاب‌شده در {@code roles} باشد یا همه‌ی {@code permissions} (یا یک جایگزین) را داشته باشد. */
         public String visibleWhen(String roleExpression, String permissionsExpression) {
-            return anyOf(includes(roles, roleExpression), permissionSets(), permissionsExpression);
+            return visibility == Visibility.ROLE_OR_PERMISSION
+                    ? anyOf(visibleWhen(roleExpression), permissionSets(), permissionsExpression)
+                    : visibleWhen(roleExpression);
         }
 
         public String visibleWhen(String roleExpression) {
-            return includes(roles, roleExpression);
+            return visibility == Visibility.ALL_SCHOOL_ROLES
+                    ? selectedSchoolRole(roleExpression) : includes(roles, roleExpression);
         }
 
         public String shortcutVisibleWhen(String roleExpression) {
@@ -323,6 +341,10 @@ public final class NavCatalog {
             return anyOf(includes(shortcutRoles, roleExpression), permissionSets(),
                     customRolePermissions(roleExpression, permissionsExpression));
         }
+    }
+
+    private static String selectedSchoolRole(String roleExpression) {
+        return "Boolean(" + roleExpression + ") && " + roleExpression + " !== 'PLATFORM_ADMIN'";
     }
 
     // «شرطِ نقش || داشتنِ همه‌ی Permissionهای یک لینک (برای هر لینک)» به‌صورت عبارتِ Alpine؛ بدون

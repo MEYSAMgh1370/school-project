@@ -17,8 +17,10 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.DefaultRedirectStrategy;
 import org.springframework.security.web.RedirectStrategy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandlerImpl;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 import org.springframework.security.web.csrf.CsrfTokenRequestHandler;
@@ -106,6 +108,7 @@ public class SecurityConfig {
 
     private static HttpSecurity webSecurity(HttpSecurity http, JwtTokenProvider jwtTokenProvider,
                                             SessionCreationPolicy sessionPolicy) throws Exception {
+        var defaultAccessDeniedHandler = new AccessDeniedHandlerImpl();
         return http
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(csrfCookieRepository())
@@ -161,6 +164,12 @@ public class SecurityConfig {
                 // ثبت شده‌اند چون اولین entry point ثبت‌شده، fallback پیش‌فرض
                 // هم می‌شود - با فقط یکی، ریدایرکت به /api هم نشت می‌کرد.
                 .exceptionHandling(ex -> ex
+                        .accessDeniedHandler((request, response, denied) -> {
+                            if (denied instanceof CsrfException && request.getRequestURI().startsWith("/api/")) {
+                                response.setHeader("X-CSRF-Rejected", "true");
+                            }
+                            defaultAccessDeniedHandler.handle(request, response, denied);
+                        })
                         .defaultAuthenticationEntryPointFor(
                                 new org.springframework.security.web.authentication.Http403ForbiddenEntryPoint(),
                                 request -> request.getRequestURI().startsWith("/api/")
