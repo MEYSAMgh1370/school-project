@@ -21,6 +21,8 @@ public final class SchoolException extends RuntimeException {
             case SchoolError.AcademicYearChanged e -> "سال تحصیلی جاری مدرسه تغییر کرده است.";
             case SchoolError.AcademicYearNotFound e -> "سال تحصیلی با شناسهٔ " + e.academicYearId() + " یافت نشد.";
             case SchoolError.InvalidSetting e -> e.reason();
+            case SchoolError.InvalidPost e -> e.reason();
+            case SchoolError.PostNotFound e -> "این پیام در فهرست پیام‌های مدرسه وجود ندارد.";
             case SchoolError.InvalidCalendarEntry e -> e.reason();
             case SchoolError.CalendarEntryNotFound e -> "رویدادی با شناسه " + e.entryId() + " در تقویم یافت نشد.";
             case SchoolError.PlatformHolidayNotFound e -> "تعطیلی سراسری با شناسهٔ " + e.holidayId() + " یافت نشد.";

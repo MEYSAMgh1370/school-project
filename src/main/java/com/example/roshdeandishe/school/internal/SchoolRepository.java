@@ -1,5 +1,6 @@
 package com.example.roshdeandishe.school.internal;
 
+import com.example.roshdeandishe.school.SchoolFacade.SchoolStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -13,6 +14,8 @@ interface SchoolRepository extends JpaRepository<SchoolEntity, Long> {
     Optional<SchoolEntity> findBySlug(String slug);
 
     boolean existsBySlug(String slug);
+
+    boolean existsByIdAndStatus(Long id, SchoolStatus status);
 
     /**
      * «اگر هنوز همان است، عوض کن» در یک UPDATE اتمیک: ۱ اگر عوض شد، ۰ اگر سالِ

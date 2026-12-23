@@ -64,6 +64,16 @@ public class SchoolExceptionHandler {
                     "تنظیم نامعتبر است",
                     e.reason()
             );
+            case SchoolError.InvalidPost e -> {
+                ProblemDetail problem = ProblemDetailFactory.problem(HttpStatus.BAD_REQUEST, "invalid-school-post",
+                        "اطلاعات پیام نامعتبر است", e.reason());
+                problem.setProperty("field", e.field());
+                yield problem;
+            }
+            case SchoolError.PostNotFound e -> ProblemDetailFactory.problem(
+                    HttpStatus.NOT_FOUND, "school-post-not-found",
+                    "پیام یافت نشد", "این پیام در فهرست پیام‌های مدرسه وجود ندارد."
+            );
             case SchoolError.InvalidCalendarEntry e -> ProblemDetailFactory.problem(
                     HttpStatus.BAD_REQUEST, "invalid-calendar-entry",
                     "اطلاعات مورد تقویم نامعتبر است",

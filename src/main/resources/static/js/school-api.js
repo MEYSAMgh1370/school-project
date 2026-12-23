@@ -21,7 +21,7 @@ window.SchoolApi = (function () {
             if (type.endsWith('permission-denied')) {
                 return { blocking: true, message: messages.denied };
             }
-            return { blocking: false, type, message: body.detail || body.title || 'خطایی رخ داد.' };
+            return { blocking: false, type, field: body.field, message: body.detail || body.title || 'خطایی رخ داد.' };
         } catch (e) {
             return { blocking: false, message: 'خطایی رخ داد. (' + response.status + ')' };
         }
@@ -41,12 +41,18 @@ window.SchoolApi = (function () {
             body: body === undefined ? undefined : JSON.stringify(body)
         });
         if (!response.ok) {
+            if (response.status === 403 && response.headers.get('X-CSRF-Rejected') === 'true') {
+                throw Object.assign(new Error('اعتبار درخواست پایان یافته است. دوباره تلاش کنید.'), {
+                    status: 403, blocking: false, csrfRejected: true
+                });
+            }
             const classified = await classifyError(response, messages);
             const error = new Error(classified.message);
             error.blocking = classified.blocking;
             // برای صفحه‌هایی که متن را بر اساس نوعِ ProblemDetail خودشان می‌سازند (bale-bot.js)
             error.status = response.status;
             error.type = classified.type || '';
+            error.field = classified.field;
             throw error;
         }
         return response.status === 204 ? null : response.json();

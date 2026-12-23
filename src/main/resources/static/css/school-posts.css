@@ -1,0 +1,52 @@
+.school-posts-content {
+    max-inline-size: 54rem;
+}
+
+.school-posts-search .input {
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+}
+
+.school-posts-text {
+    overflow-wrap: anywhere;
+}
+
+.school-posts-body {
+    white-space: pre-wrap;
+}
+
+.school-posts-summary {
+    align-content: center;
+    cursor: pointer;
+    min-block-size: var(--space-7);
+}
+
+.school-posts-roles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+}
+
+.school-posts-role {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--space-7);
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+}
+
+dialog.school-posts-confirm {
+    inline-size: 28rem;
+    max-inline-size: calc(100% - var(--space-6));
+    margin: auto;
+    border: 0;
+}
+
+dialog.school-posts-confirm:not([open]) {
+    display: none;
+}
+
+.school-posts-confirm::backdrop {
+    background: var(--bulma-overlay-background-color, hsl(216 30% 15% / 0.6));
+}

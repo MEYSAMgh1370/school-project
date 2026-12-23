@@ -64,9 +64,22 @@ class NavCatalogTest {
 
     @Test
     void groupIsVisibleForTheUnionOfItsLinkRoles() {
+        Group finance = NavCatalog.groups().stream().filter(g -> g.id().equals("finance")).findFirst().orElseThrow();
+        assertThat(finance.visibleWhen("selectedRole"))
+                .isEqualTo("['SCHOOL_ADMIN', 'FINANCE_ADMIN', 'STUDENT', 'PARENT'].includes(selectedRole)");
+    }
+
+    @Test
+    void schoolFeedSupportsCustomMembersAndPortalLinkRequiresTheAdminRole() {
         Group school = NavCatalog.groups().stream().filter(g -> g.id().equals("school")).findFirst().orElseThrow();
-        assertThat(school.visibleWhen("selectedRole"))
-                .isEqualTo("['SCHOOL_ADMIN', 'TEACHER', 'FINANCE_ADMIN'].includes(selectedRole)");
+        Link feed = school.links().stream().filter(link -> link.href().equals("/school-feed")).findFirst().orElseThrow();
+        Link portal = school.links().stream().filter(link -> link.href().equals("/school-portal")).findFirst().orElseThrow();
+
+        assertThat(feed.visibleWhen("selectedRole", "permissions"))
+                .isEqualTo("Boolean(selectedRole) && selectedRole !== 'PLATFORM_ADMIN'");
+        assertThat(school.visibleWhen("selectedRole", "permissions")).startsWith(feed.visibleWhen("selectedRole"));
+        assertThat(portal.visibleWhen("selectedRole", "permissions"))
+                .isEqualTo("['SCHOOL_ADMIN'].includes(selectedRole)");
     }
 
     @Test
@@ -98,7 +111,8 @@ class NavCatalogTest {
     @Test
     void selfServiceLinksAreRoleOnlyAndManagementLinksNameTheirManagePermission() {
         allLinks().forEach(link -> {
-            if (link.href().startsWith("/my-") || link.href().equals("/yearly-plan")) {
+            if (link.href().startsWith("/my-") || link.href().equals("/yearly-plan")
+                    || link.href().equals("/school-feed")) {
                 // «من» و «برنامه‌ی سالانه» (خواندنش برای همه‌ی اعضاست): بدونِ Permission -
                 // GRADES_VIEW/FINANCE_VIEW را نقش‌های دیگر هم دارند
                 assertThat(link.permissions()).as(link.href()).isEmpty();
@@ -249,7 +263,7 @@ class NavCatalogTest {
         Group school = NavCatalog.groups().stream().filter(g -> g.id().equals("school")).findFirst().orElseThrow();
 
         assertThat(school.visibleWhen("role", "perms"))
-                .startsWith("['SCHOOL_ADMIN', 'TEACHER', 'FINANCE_ADMIN'].includes(role) || [")
+                .startsWith(school.visibleWhen("role") + " || [")
                 .contains("['MEMBERSHIP_MANAGE'].every(", "['STUDENT_ENROLL', 'STUDENT_VIEW'].every(",
                         "['ROLE_MANAGE'].every(", "['ACADEMIC_YEAR_MANAGE'].every(", "['SCHOOL_SETTINGS_MANAGE'].every(")
                 .endsWith(".every(p => perms.includes(p))");
