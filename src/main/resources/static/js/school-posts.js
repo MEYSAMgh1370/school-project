@@ -412,6 +412,9 @@ document.addEventListener('alpine:init', () => {
             if (this.clockPaused(this.feedClock)) {
                 return this.load(this.page);
             }
+            if (this.feedClock) {
+                this.pruneAndScheduleStories(this.expiryBounds(this.feedClock).earliest);
+            }
             if (!this.loading && !this.checkingExpiry) {
                 return this.load(this.page, Boolean(this.feedClock));
             }

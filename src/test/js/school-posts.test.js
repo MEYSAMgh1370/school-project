@@ -405,6 +405,45 @@ test('resuming after device sleep refreshes the feed even when its monotonic clo
     }
 });
 
+test('returning to the tab removes stories already expired, even during a pending refresh', async (t) => {
+    const origin = Date.parse('2026-12-23T12:00:00Z');
+    const at = offset => new Date(origin + offset).toISOString();
+    const expiredBeforeReturn = { id: 1, expiresAt: at(60_000) };
+    const expiresDuringRefresh = { id: 2, expiresAt: at(180_000) };
+    const active = { id: 3, expiresAt: at(600_000) };
+    let elapsed = 0;
+    let requests = 0;
+    let sendRefresh;
+    const refreshReply = new Promise(resolve => { sendRefresh = resolve; });
+    t.mock.method(Date, 'now', () => origin + elapsed);
+    t.mock.method(performance, 'now', () => elapsed);
+    const page = newPage();
+    SchoolApi.request = async (_, __, url) => {
+        if (!url.includes('kind=STORY')) return list();
+        if (++requests === 2) return refreshReply;
+        return { ...list(expiredBeforeReturn, expiresDuringRefresh, active), serverTime: at(0) };
+    };
+    try {
+        await page.changeSchool(1);
+        await page.selectKind('STORY');
+        elapsed = 120_000;
+        const refresh = page.refreshStoriesOnResume();
+        assert.equal(requests, 2);
+        assert.deepEqual(page.items, [expiresDuringRefresh, active]);
+
+        elapsed = 190_000;
+        page.refreshStoriesOnResume();
+        assert.equal(requests, 2);
+        assert.deepEqual(page.items, [active]);
+
+        sendRefresh({ ...list(expiresDuringRefresh, active), serverTime: at(120_000) });
+        await refresh;
+        assert.deepEqual(page.items, [active]);
+    } finally {
+        page.destroy();
+    }
+});
+
 test('a feed request interrupted by device sleep is repeated before rendering its stories', async (t) => {
     const origin = Date.parse('2026-12-23T12:00:00Z');
     const story = { id: 1, expiresAt: new Date(origin + 60_000).toISOString() };
