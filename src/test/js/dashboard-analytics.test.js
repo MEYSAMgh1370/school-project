@@ -69,3 +69,45 @@ test('historical coverage shows the recorded count when the total is unknown', (
     assert.equal(page.coverage({ schoolDay: true, classesTaken: 2, classesTotal: null }),
         '2 کلاس ثبت شده، تعداد کل کلاس‌ها در این روز مشخص نیست');
 });
+
+test('attendance starts on the last seven days, covers all 30, and resets on a school change', async () => {
+    const page = components.dashboardAttendanceTrend();
+    page.$store = { nav: { selectedSchoolId: 1, permissions: ['ATTENDANCE_VIEW_ALL'] } };
+    page.$root = { querySelector: () => ({}) };
+    global.SchoolApi.request = async () => Array.from({ length: 30 }, (_, i) => ({ day: i + 1 }));
+    page.selectSchool();
+    await Promise.resolve();
+    assert.deepEqual(page.days.map(row => row.day), [24, 25, 26, 27, 28, 29, 30]);
+    page.page = 4;
+    assert.deepEqual(page.days.map(row => row.day), [1, 2]);
+    page.$store.nav.selectedSchoolId = 2;
+    page.selectSchool();
+    assert.equal(page.page, 0);
+    assert.deepEqual(page.days, []);
+});
+
+test('admin chart averages by observation, excludes double counting overall marks and resets on role change', async () => {
+    const page = components.dashboardGradeAverages();
+    page.$store = { nav: { selectedSchoolId: 4, selectedRole: 'SCHOOL_ADMIN', permissions: ['GRADES_EDIT'] } };
+    page.$root = { querySelector: () => ({ dataset: { year: '1405-1406' } }) };
+    const calls = [];
+    global.SchoolApi.request = async (id, method, url) => {
+        calls.push(url);
+        return [
+            { courseId: 7, courseName: 'علوم', gradeLevel: 4, term: 'FIRST', average: 0, observations: 1 },
+            { courseId: 7, courseName: 'علوم', gradeLevel: 4, term: 'SECOND', average: 20, observations: 3 },
+            { courseId: 8, courseName: 'ریاضی', gradeLevel: 4, term: 'FIRST', average: 16, observations: 1 },
+            { courseId: null, term: 'FIRST', average: 19, observations: 5 }
+        ];
+    };
+    page.selectSchool();
+    await Promise.resolve();
+    assert.deepEqual(page.points.map(p => p.score), [15, 16]);
+    page.setView(true);
+    assert.deepEqual(page.points.map(p => p.score), [8, 20]);
+    assert.match(page.line, /^M150 96 L450 0$/);
+    page.$store.nav.selectedRole = 'STUDENT';
+    page.selectSchool();
+    assert.deepEqual(page.points, []);
+    assert.deepEqual(calls, ['/api/admin/schools/4/grades/averages?academicYear=1405-1406']);
+});

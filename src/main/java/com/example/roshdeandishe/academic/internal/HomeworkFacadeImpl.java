@@ -162,6 +162,11 @@ class HomeworkFacadeImpl implements HomeworkFacade {
     }
 
     @Override
+    public long pendingReviewCount(Long schoolId) {
+        return reviews.countBySchoolIdAndDecidedAtIsNull(schoolId);
+    }
+
+    @Override
     public List<ReviewItem> reviewQueue(Long schoolId, boolean history) {
         var rows = history ? reviews.findBySchoolIdAndDecidedAtIsNotNullOrderByDecidedAtDescIdDesc(schoolId)
                 : reviews.findBySchoolIdAndDecidedAtIsNullOrderBySubmittedAtAscIdAsc(schoolId);

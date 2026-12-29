@@ -134,6 +134,16 @@ class GradeByCourseFlowIntegrationTest {
         // ثبت دوباره‌ی همان درس، همان ردیف را به‌روز می‌کند
         record(admin, studentId, classId, "19", math);
 
+        mockMvc.perform(get("/api/admin/schools/1/grades/averages").header("X-School-ID", "1")
+                        .session(admin).param("academicYear", "1404-1405"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.courseId == " + math + " && @.average == 19 && @.observations == 1)]").exists())
+                .andExpect(jsonPath("$[*].studentId").isEmpty());
+        mockMvc.perform(get("/api/admin/schools/1/students/counts").header("X-School-ID", "1").session(admin))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.students").value(org.hamcrest.Matchers.greaterThan(0)))
+                .andExpect(jsonPath("$.classes").value(org.hamcrest.Matchers.greaterThan(0)));
+
         // بدون courseId: فقط «نمرهٔ کل» (همان رفتار پیش از این قابلیت)
         mockMvc.perform(get("/api/admin/schools/1/grades")
                         .header("X-School-ID", "1")

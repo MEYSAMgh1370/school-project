@@ -7,8 +7,17 @@
 
 <section class="section" id="main-content" role="main" tabindex="-1" x-data="peoplePage()">
     <div class="container">
-        @template.layout.page-header(
-            title = "اعضای مدرسه")
+        <header class="app-page-heading people-heading">
+            <div>
+                <h1 class="title is-4">اعضا و کادر مدرسه <span class="tag is-primary is-light" x-cloak x-show="members.length" x-text="memberCount.toLocaleString(document.documentElement.lang) + ' عضو'"></span></h1>
+                <p class="subtitle is-6">مدیریت اعضای مدرسه، معلمان، اولیا و دانش‌آموزان</p>
+            </div>
+            <button type="button" class="button is-primary" x-cloak x-show="schoolId" aria-controls="invite-form"
+                    :aria-expanded="adding" @click="adding = !adding">
+                @template.layout.icon(name = "people", size = 16)
+                <span x-text="adding ? 'بستن فرم' : 'افزودن عضو جدید'"></span>
+            </button>
+        </header>
 
         @template.layout.school-scope(
             noSchoolMessage = "برای مدیریت اعضا، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
@@ -29,7 +38,7 @@
                     </div>
                 </div>
 
-                <div class="box">
+                <div class="box" id="invite-form" x-show="adding">
                     <h2 class="title is-6">افزودن عضو جدید</h2>
                     <form @submit.prevent="addMember">
                         <div class="field is-grouped is-grouped-multiline">
@@ -52,7 +61,7 @@
                                 </div>
                             </div>
                             <div class="control app-control-align-end">
-                                <button class="button is-link" type="submit" :class="{ 'is-loading': submitting }">
+                                <button class="button is-link" type="submit" :disabled="submitting" :class="{ 'is-loading': submitting }">
                                     افزودن
                                 </button>
                             </div>
@@ -62,33 +71,45 @@
 
                 <%-- فهرست ردیفی (DESIGN.md §5a): جست‌وجوی نام/ایمیل/نقش، هر عضو یک ردیف با آواتار، نقش و وضعیت به
                      کلمه (نه فقط رنگ)، و دو اقدام کم‌حجم. --%>
+                <p role="status" x-show="loading && !members.length">در حال دریافت فهرست اعضا…</p>
+                <button class="button is-light" type="button" x-show="!loading && error && !members.length"
+                        @click="load()">دریافت دوبارهٔ فهرست</button>
                 <template x-if="members.length > 0">
                     <div>
-                        <div class="field">
+                        <div class="box people-filters">
                             <label class="label is-sr-only" for="memberSearch">جست‌وجو در اعضا</label>
                             <div class="control">
                                 <input class="input" id="memberSearch" type="search" x-model="filterText"
                                        placeholder="جست‌وجوی نام، ایمیل یا نقش">
                             </div>
+                            <div class="buttons are-small mb-0" role="group" aria-label="فیلتر نقش">
+                                <button type="button" class="button" :aria-pressed="!roleFilter" @click="roleFilter = ''">همه نقش‌ها</button>
+                                <template x-for="code in filterRoleCodes" :key="code">
+                                    <button type="button" class="button" :aria-pressed="roleFilter === code" @click="roleFilter = code" x-text="labelFor(code)"></button>
+                                </template>
+                            </div>
                         </div>
 
-                        <div class="app-list" role="list">
+                        <div class="app-list people-list" role="list">
+                            <div class="people-columns" aria-hidden="true">
+                                <span>نام و نام خانوادگی</span><span>نقش سازمانی</span><span>اطلاعات تماس</span><span>عضویت و حساب</span><span>عملیات</span>
+                            </div>
                             <template x-for="member in visibleMembers()" :key="member.membershipId">
                                 <div class="app-member-row" role="listitem">
                                     <span class="app-avatar" aria-hidden="true" x-text="member.fullName.charAt(0)"></span>
                                     <div class="app-member-row__main">
                                         <span class="app-member-row__name" x-text="member.fullName"></span>
-                                        <span class="is-size-7 has-text-grey" dir="ltr" x-text="member.email"></span>
-                                        <span class="is-size-7 has-text-grey" x-text="labelFor(member.roleCode)"></span>
+                                        <span class="member-email is-size-7 has-text-grey" dir="ltr" x-text="member.email"></span>
+                                        <span class="tag is-light member-role" x-text="labelFor(member.roleCode)"></span>
                                     </div>
                                     <div class="app-member-row__status">
-                                        <span class="tag is-success" x-show="member.active && member.hasPassword">فعال</span>
-                                        <span class="tag is-danger" x-show="!member.active">غیرفعال</span>
+                                        <span class="tag is-success is-light" x-show="member.active && member.hasPassword">عضویت فعال</span>
+                                        <span class="tag is-danger is-light" x-show="!member.active">عضویت غیرفعال</span>
                                         <span class="tag is-light" x-show="member.hasPassword">حساب فعال است</span>
                                         <span class="tag is-warning" x-show="!member.hasPassword">در انتظار فعال‌سازی</span>
                                     </div>
                                     <div class="app-member-row__actions">
-                                        <button class="button is-light" type="button" @click="member.active ? askDeactivate(member) : toggleActive(member)">
+                                        <button class="button is-light" :class="{ 'is-danger': member.active }" type="button" @click="member.active ? askDeactivate(member) : toggleActive(member)">
                                             <span x-show="member.active">غیرفعال کردن</span>
                                             <span x-show="!member.active">فعال کردن</span>
                                         </button>
@@ -111,7 +132,7 @@
                 </template>
 
                 @template.layout.empty-state(
-                    show = "!loading && members.length === 0",
+                    show = "!loading && !error && members.length === 0",
                     art = "people",
                     message = @`هنوز عضوی در این مدرسه ثبت نشده است.`)
 

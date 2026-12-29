@@ -59,6 +59,20 @@ class NavSharedSourceRenderTest {
     }
 
     @Test
+    void accountMenuHasANameEvenWhenTheMobileLayoutHidesTheUserLabel() {
+        String html = render("layout/navbar.jte", Map.of("navbar", NAVBAR));
+        assertThat(html).containsPattern("<button[^>]*aria-controls=\"app-account-menu\"[^>]*aria-label=\"منوی حساب کاربری سارا احمدی\"");
+    }
+
+    @Test
+    void peopleUsesDistinctUserCountAndSeparateFilterAndInvitationOptions() {
+        String html = render("people.jte", Map.of("navbar", NAVBAR));
+        assertThat(html).contains("memberCount.toLocaleString", "code in filterRoleCodes", "code in roleCodes",
+                "x-show=\"member.hasPassword\">حساب فعال است", "x-show=\"!member.active\">عضویت غیرفعال",
+                "x-show=\"!member.hasPassword\">در انتظار فعال‌سازی");
+    }
+
+    @Test
     void sidebarRendersEveryCatalogLinkAndGroup() {
         String html = render("layout/navbar.jte", Map.of("navbar", NAVBAR));
 
@@ -220,25 +234,34 @@ class NavSharedSourceRenderTest {
         assertThat(featured).isPositive();
         assertThat(firstRow).isGreaterThan(featured);
         // ردیف‌ها زیرِ عنوانِ گروهِ NavCatalog می‌آیند و هیچ کارتی دوباره به‌صورت ردیف نمی‌آید
-        assertThat(html).contains("<h3 class=\"title is-6 mb-2\">مدرسه</h3>");
+        assertThat(html).contains("<h3 class=\"title is-6 mb-2\">مدیریت و کاربران</h3>");
         assertThat(html).doesNotContain("class=\"app-row\" href=\"/grades\"")
                 .doesNotContain("class=\"app-row\" href=\"/exams\"");
         assertThat(html).contains("class=\"app-row\" href=\"/students\"");
     }
 
     @Test
-    void shortcutColumnsStayTwoPerRowOnMobile() {
+    void shortcutsLetTheResponsiveGridSizeEachCard() {
         String html = render("dashboard.jte", Map.of("model", dashboardModel(), "navbar", NAVBAR));
 
-        assertThat(html).contains("columns is-multiline is-mobile");
-        assertThat(html).contains("is-6-mobile");
+        assertThat(html).contains("class=\"shortcut-grid\"").doesNotContain("is-6-mobile");
+        assertThat(html.split("class=\"shortcut-cell\"", -1).length - 1).isEqualTo(NavCatalog.dailyShortcuts().size());
+    }
+
+    @Test
+    void schoolSpecificLinksCarryTheDisplayedSchoolAndTheQueueUsesItsCount() {
+        String html = HtmlUtils.htmlUnescape(render("dashboard.jte", Map.of("model", dashboardModel(), "navbar", NAVBAR)));
+        assertThat(html).contains("href=\"/school-feed?stories\" x-school-link", "href=\"/settings\" x-school-link",
+                "href=\"/approval-queue\" x-school-link", "homework-approvals/count", "data-shortcut x-school-link");
+        assertThat(html.split("/school-posts[?]stories\" x-school-link", -1).length - 1).isEqualTo(2);
     }
 
     @Test
     void theNavbarAndTheDashboardShowTheSelectedSchoolsCurrentYearInPersianDigits() {
         NavbarModel navbar = new NavbarModel("سارا", List.of(
                 new NavbarModel.SchoolOption(1L, "مدرسه‌ی یک", List.of("SCHOOL_ADMIN"), Map.of(),
-                        com.example.roshdeandishe.school.SchoolFacade.WeekStart.SATURDAY, "1405-1406"),
+                        com.example.roshdeandishe.school.SchoolFacade.WeekStart.SATURDAY, "1405-1406",
+                        java.time.LocalDate.of(2026, 12, 30), "sample"),
                 new NavbarModel.SchoolOption(2L, "مدرسه‌ی دو", List.of("SCHOOL_ADMIN"))));
 
         String sidebar = render("layout/navbar.jte", Map.of("navbar", navbar));
@@ -251,6 +274,8 @@ class NavSharedSourceRenderTest {
         assertThat(sidebar).contains("۱۴۰۵-۱۴۰۶");
         assertThat(HtmlUtils.htmlUnescape(dashboard))
                 .contains("x-show=\"$store.nav.selectedSchoolId === 1\"")
+                .contains("Calendar.formatDate('2026-12-30')", "href=\"/s/sample\"")
+                .doesNotContain("new Date()")
                 .contains("سال تحصیلی جاری: <span dir=\"ltr\">۱۴۰۵-۱۴۰۶</span>")
                 .doesNotContain("$store.nav.selectedSchoolId === 2");
     }

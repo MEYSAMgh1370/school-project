@@ -100,6 +100,11 @@ class ExamFacadeImpl implements ExamFacade {
     }
 
     @Override
+    public long activeCollectiveExamCount(Long schoolId) {
+        return examRepository.countActive(schoolId, ExamType.COLLECTIVE, LocalDateTime.now());
+    }
+
+    @Override
     public List<ExamInfo> listCollectiveExams(Long schoolId) {
         return examRepository.findBySchoolIdAndExamTypeOrderByIdDesc(schoolId, ExamType.COLLECTIVE).stream()
                 .map(this::toExamInfo)

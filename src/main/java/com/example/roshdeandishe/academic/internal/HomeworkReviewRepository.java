@@ -42,6 +42,8 @@ interface HomeworkReviewRepository extends JpaRepository<HomeworkReviewEntity, L
 
     List<HomeworkReviewEntity> findBySchoolIdAndAssignmentIdOrderByIdDesc(Long schoolId, Long assignmentId);
 
+    long countBySchoolIdAndDecidedAtIsNull(Long schoolId);
+
     List<HomeworkReviewEntity> findBySchoolIdAndDecidedAtIsNullOrderBySubmittedAtAscIdAsc(Long schoolId);
 
     List<HomeworkReviewEntity> findBySchoolIdAndDecidedAtIsNotNullOrderByDecidedAtDescIdDesc(Long schoolId);

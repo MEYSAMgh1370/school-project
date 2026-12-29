@@ -32,6 +32,12 @@ public class HomeworkApprovalController {
         return homework.reviewQueue(schoolId, history);
     }
 
+    @GetMapping("/count")
+    public long pendingCount(@PathVariable Long schoolId) {
+        TenantContext.requireMatches(schoolId);
+        return homework.pendingReviewCount(schoolId);
+    }
+
     @GetMapping("/history")
     public ReviewHistoryPage history(@PathVariable Long schoolId, @RequestParam(defaultValue = "0") int page,
                                      @RequestParam(defaultValue = "25") int size,

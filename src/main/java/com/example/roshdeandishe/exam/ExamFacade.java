@@ -56,6 +56,8 @@ public interface ExamFacade {
 
     List<ExamInfo> listCollectiveExams(Long schoolId);
 
+    long activeCollectiveExamCount(Long schoolId);
+
     ExamInfo getExam(Long schoolId, Long examId);
 
     /**

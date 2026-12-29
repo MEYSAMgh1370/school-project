@@ -43,10 +43,10 @@ class DashboardStudentSummaryRenderTest {
 
     @Test
     void theStudentSeesGradesExamsAndAbsenceCountsWithNoAverage() {
-        String html = render(List.of(new OwnSummaryRow("مدرسه‌ی نمونه", full())), List.of());
+        String html = render(List.of(new OwnSummaryRow(1L, "مدرسه‌ی نمونه", full())), List.of());
 
         assertThat(html).contains("id=\"dashboardStudentSummary\"", "خلاصه‌ی من", "ریاضی", "نوبت اول",
-                "Calendar.digits('18.5')", "آزمون هفتگی", "۱۴ مهر ۱۴۰۵", "href=\"/my-grades\">همه‌ی نمره‌ها</a>");
+                "Calendar.digits('18.5')", "آزمون هفتگی", "۱۴ مهر ۱۴۰۵", "href=\"/my-grades?school=1\">همه‌ی نمره‌ها</a>");
         assertThat(html).contains("Calendar.digits('2')", "روز غیبت", "موجه", "تأخیر");
         assertThat(html).doesNotContain("میانگین");
     }
@@ -54,7 +54,7 @@ class DashboardStudentSummaryRenderTest {
     @Test
     void emptySectionsSayNothingWasRecordedAndAMissingAttendanceModuleHidesTheRow() {
         StudentSummary empty = new StudentSummary(List.of(), List.of(), null);
-        String html = render(List.of(new OwnSummaryRow("مدرسه‌ی نمونه", empty)), List.of());
+        String html = render(List.of(new OwnSummaryRow(1L, "مدرسه‌ی نمونه", empty)), List.of());
 
         assertThat(html).contains("نمره‌ای ثبت نشده است.", "آزمونی برای روزهای آینده ثبت نشده است.");
         assertThat(html).doesNotContain("غیبت امسال");

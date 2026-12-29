@@ -200,6 +200,13 @@ class HomeworkFlowIntegrationTest {
         long reviewId = json(adminRequest(school, teacher, put(assignment + "/review"), Map.of())
                 .andExpect(status().isOk())).get("reviewId").asLong();
 
+        adminRequest(school, school.admin(), get(school.approvals() + "/count"), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$").value(1));
+        adminRequest(otherSchool, otherSchool.admin(), get(otherSchool.approvals() + "/count"), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$").value(0));
+        adminRequest(school, teacher, get(school.approvals() + "/count"), null).andExpect(status().isForbidden());
+        adminRequest(school, school.admin(), get(otherSchool.approvals() + "/count"), null)
+                .andExpect(status().isBadRequest());
         adminRequest(otherSchool, otherSchool.admin(), get(otherSchool.approvals()), null)
                 .andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
         decide(otherSchool, otherSchool.admin(), reviewId, "APPROVED", "").andExpect(status().isNotFound());
@@ -221,6 +228,8 @@ class HomeworkFlowIntegrationTest {
         decide(school, school.admin(), reviewId, "REJECTED", "").andExpect(status().isBadRequest());
         decide(school, school.admin(), reviewId, "REJECTED", "تکلیف برای این پایه مناسب نیست.")
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("REJECTED"));
+        adminRequest(school, school.admin(), get(school.approvals() + "/count"), null)
+                .andExpect(status().isOk()).andExpect(jsonPath("$").value(0));
         adminRequest(school, teacher, put(assignment + "/review"), Map.of(
                 "previousReviewId", reviewId, "title", "تمرین تازه", "instructions", "شرح تازه",
                 "dueAt", futureDue().toString())).andExpect(status().isConflict());

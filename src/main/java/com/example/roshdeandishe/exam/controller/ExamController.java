@@ -61,6 +61,13 @@ public class ExamController {
         return examFacade.listCollectiveExams(schoolId).stream().map(ExamController::toResponse).toList();
     }
 
+    @GetMapping("/active-count")
+    @RequiresPermission("EXAM_VIEW")
+    public long activeCount(@PathVariable Long schoolId) {
+        TenantContext.requireMatches(schoolId);
+        return examFacade.activeCollectiveExamCount(schoolId);
+    }
+
     @GetMapping("/{examId}")
     @RequiresPermission("EXAM_VIEW")
     public ExamResponse getExam(@PathVariable Long schoolId, @PathVariable Long examId) {

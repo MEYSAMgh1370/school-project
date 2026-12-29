@@ -67,7 +67,8 @@ public class NavbarModelAssembler {
                     // مدرسه‌ی نیافته فقط یک گزینه‌ی نمایشی است؛ اجرای قاعده‌ی هفته با سرور است
                     school.map(SchoolFacade.SchoolInfo::weekStart).orElse(SchoolFacade.WeekStart.SATURDAY),
                     schoolFacade.findCurrentAcademicYear(new SchoolId(schoolId))
-                            .map(SchoolFacade.AcademicYearInfo::code).orElse(null)));
+                            .map(SchoolFacade.AcademicYearInfo::code).orElse(null),
+                    AttendanceTodayAssembler.today(school), school.map(SchoolFacade.SchoolInfo::slug).orElse(null)));
         });
         Map<Long, Map<String, String>> roleNames = new LinkedHashMap<>();
         allRolesBySchool.forEach((schoolId, roles) -> {

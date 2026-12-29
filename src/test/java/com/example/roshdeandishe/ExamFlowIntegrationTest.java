@@ -469,6 +469,11 @@ class ExamFlowIntegrationTest {
                                 + "\"fullName\":\"دانش‌آموز بدون دسترسی مدیریتی\",\"roleCode\":\"STUDENT\"}"))
                 .andExpect(status().isOk());
 
+        mockMvc.perform(get("/api/admin/schools/1/exams/active-count").header("X-School-ID", "1").session(teacherSession))
+                .andExpect(status().isOk()).andExpect(jsonPath("$").value(org.hamcrest.Matchers.greaterThan(0)));
+        mockMvc.perform(get("/api/admin/schools/1/exams/active-count").header("X-School-ID", "1").session(studentSession))
+                .andExpect(status().isForbidden());
+
         mockMvc.perform(get("/api/admin/schools/1/exams")
                         .header("X-School-ID", "1")
                         .session(studentSession))

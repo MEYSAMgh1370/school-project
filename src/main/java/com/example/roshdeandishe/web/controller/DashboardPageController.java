@@ -207,7 +207,7 @@ public class DashboardPageController {
     private List<OwnSummaryRow> ownSummaries(UserId userId, List<MembershipInfo> memberships,
                                             Map<Long, Optional<SchoolInfo>> schools) {
         return studentViewFacade.ownSummaries(userId, memberships).stream()
-                .map(own -> new OwnSummaryRow(
+                .map(own -> new OwnSummaryRow(own.schoolId(),
                         schoolName(schools.getOrDefault(own.schoolId(), Optional.empty()), own.schoolId()),
                         own.summary()))
                 .toList();

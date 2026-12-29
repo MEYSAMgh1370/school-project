@@ -48,6 +48,13 @@ public class StudentController {
         return toResponse(info);
     }
 
+    @GetMapping("/counts")
+    @RequiresPermission("STUDENT_VIEW")
+    public AcademicFacade.StudentCounts counts(@PathVariable Long schoolId) {
+        TenantContext.requireMatches(schoolId);
+        return academicFacade.studentCounts(schoolId);
+    }
+
     @GetMapping("/{studentId}")
     @RequiresPermission("STUDENT_VIEW")
     public StudentResponse getStudent(@PathVariable Long schoolId, @PathVariable Long studentId) {

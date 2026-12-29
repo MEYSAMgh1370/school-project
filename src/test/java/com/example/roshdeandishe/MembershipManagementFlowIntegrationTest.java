@@ -95,6 +95,30 @@ class MembershipManagementFlowIntegrationTest {
                         .header("X-School-ID", "1")
                         .session(session))
                 .andExpect(status().isForbidden());
+        mockMvc.perform(post("/api/admin/schools/1/memberships/with-invite").session(session).with(csrf())
+                        .header("X-School-ID", "1").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"email":"one.step@roshdeandishe.test","fullName":"معلم تازه","roleCode":"TEACHER"}
+                                """))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void addingWithInviteIssuesTheTokenInTheOriginalSchoolAndChecksTheTenant() throws Exception {
+        MockHttpSession admin = loginAsAdmin();
+        String request = """
+                {"email":"one.step@roshdeandishe.test","fullName":"معلم تازه","roleCode":"TEACHER"}
+                """;
+        mockMvc.perform(post("/api/admin/schools/2/memberships/with-invite").session(admin).with(csrf())
+                        .header("X-School-ID", "1").contentType(MediaType.APPLICATION_JSON).content(request))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/api/admin/schools/1/memberships/with-invite").session(admin).with(csrf())
+                        .header("X-School-ID", "1").contentType(MediaType.APPLICATION_JSON).content(request))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.member.schoolId").value(1))
+                .andExpect(jsonPath("$.member.hasPassword").value(false))
+                .andExpect(jsonPath("$.invitation.issued").value(true))
+                .andExpect(jsonPath("$.invitation.inviteToken").isNotEmpty());
     }
 
     @Test

@@ -213,7 +213,7 @@
    Ink: body #1C2430 (14.3:1 page / 15.6:1 card), weak #5B6573 (5.4:1 page /
    5.9:1 card). Every `is-size-7 has-text-grey` caption depends on weak ink. */
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:where(:not([data-theme])) {
     --bulma-scheme-main-l:     100%;
     --bulma-scheme-main-bis-l: 98%;
     --bulma-scheme-main-ter-l: 95%;
@@ -270,7 +270,7 @@
    2. Saturation. 34% is right for paper at 95%+ lightness and muddy at 13%,
       so the dark scheme runs its own lower value. Hue stays 28. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:where(:not([data-theme])) {
     --bulma-scheme-h: 215;
     --bulma-scheme-s: 22%;
 
@@ -356,44 +356,44 @@
    is the same trick Bulma uses for `.tag.is-light.is-light`. The neutral
    button/tag keep their own 40%/96% fill from the dark block. */
 @media (prefers-color-scheme: dark) {
-  .notification.is-light.is-light {
-    --bulma-notification-background-l: 24%;
-    --bulma-notification-color-l: 92%;
-  }
+  :root:where(:not([data-theme])) {
+    .notification.is-light.is-light {
+      --bulma-notification-background-l: 24%;
+      --bulma-notification-color-l: 92%;
+    }
 
-  .button:is(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger).is-light {
-    --bulma-button-background-l: 24%;
-    --bulma-button-color-l: 92%;
-  }
+    .button:is(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger).is-light {
+      --bulma-button-background-l: 24%;
+      --bulma-button-color-l: 92%;
+    }
 
-  /* Bulma lightens a button on hover in the dark scheme (+5%). On a tinted
-     fill that lifts the label to 4.1:1 (measured on the expanded «پرداخت‌ها»
-     toggle after a click). The tint keeps its fill on hover; the darkening
-     below still shows the state. */
-  .button.is-light {
-    --bulma-button-hover-background-l-delta: -3%;
-  }
+    /* Bulma lightens a button on hover in the dark scheme (+5%). On a tinted
+       fill that lifts the label to 4.1:1 (measured on the expanded «پرداخت‌ها»
+       toggle after a click). The tint keeps its fill on hover; the darkening
+       below still shows the state. */
+    .button.is-light {
+      --bulma-button-hover-background-l-delta: -3%;
+    }
 
-  /* Focused inputs use Bulma's focus lightness; the dark primary is 2.4:1 on
-     the dark card (WCAG 1.4.11 needs 3:1). A lifted focus teal clears it. */
-  :root {
+    /* Focused inputs use Bulma's focus lightness; the dark primary is 2.4:1 on
+       the dark card (WCAG 1.4.11 needs 3:1). A lifted focus teal clears it. */
     --bulma-focus-l: 60%;
-  }
 
-  .tag:is(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger).is-light {
-    --bulma-tag-background-l: 24%;
-    --bulma-tag-color-l: 92%;
-  }
+    .tag:is(.is-primary, .is-link, .is-info, .is-success, .is-warning, .is-danger).is-light {
+      --bulma-tag-background-l: 24%;
+      --bulma-tag-color-l: 92%;
+    }
 
-  /* A field inside a tinted notification (the amber «نسبت دادن به سال» block on
-     academic-year/finance): the control border is measured against the
-     notification fill, not the card, and the stock grey was 1.79:1 on it.
-     Weak ink is 3.6:1 there. `:not(.is-danger)` keeps the invalid state's own
-     border. */
-  .notification .input:not(.is-danger),
-  .notification .textarea:not(.is-danger),
-  .notification .select:not(.is-danger) select {
-    border-color: var(--bulma-text-weak);
+    /* A field inside a tinted notification (the amber «نسبت دادن به سال» block on
+       academic-year/finance): the control border is measured against the
+       notification fill, not the card, and the stock grey was 1.79:1 on it.
+       Weak ink is 3.6:1 there. `:not(.is-danger)` keeps the invalid state's own
+       border. */
+    .notification .input:not(.is-danger),
+    .notification .textarea:not(.is-danger),
+    .notification .select:not(.is-danger) select {
+      border-color: var(--bulma-text-weak);
+    }
   }
 }
 
@@ -1272,31 +1272,160 @@ html[dir="ltr"] .app-dir-glyph {
     box-shadow: var(--shadow-sm);
   }
 }
-@media screen and (prefers-color-scheme: light) {
-  body:has(> .app-shell-nav) {
-    --workspace-canvas: #f8fafc;
-    --bulma-scheme-main: #fff;
-    --bulma-scheme-main-bis: #f8fafc;
-    --bulma-scheme-main-ter: #f1f5f9;
-    --bulma-border: #cbd5e1;
-    --bulma-border-weak: #e2e8f0;
-    --bulma-text: #334155;
-    --bulma-text-strong: #0f172a;
-    --bulma-text-weak: #475569;
-    --bulma-primary-h: 175deg;
-    --bulma-primary-s: 76%;
-    --bulma-primary-l: 26%;
-    --bulma-link-h: var(--bulma-primary-h);
-    --bulma-link-s: var(--bulma-primary-s);
-    --bulma-link-l: var(--bulma-primary-l);
-    color: var(--bulma-text);
+
+@media screen {
+  :root[data-theme] {
+    --app-workspace-accent: #007d73;
+    --app-workspace-accent-strong: #005f5a;
+    --workspace-canvas: light-dark(#f8fafc, #0b0f19);
+    --workspace-ink: light-dark(#006b62, #5eead4);
+    --workspace-tint: light-dark(#f0fdfa, #11333b);
+    --bulma-scheme-main: light-dark(#fff, #151e2e);
+    --bulma-scheme-main-bis: var(--workspace-canvas);
+    --bulma-scheme-main-ter: light-dark(#f1f5f9, #101828);
+    --bulma-border: light-dark(#cbd5e1, #37465b);
+    --bulma-border-weak: light-dark(#e2e8f0, #263348);
+    --bulma-text: light-dark(#334155, #cbd5e1);
+    --bulma-text-strong: light-dark(#0f172a, #f8fafc);
+    --bulma-text-title: var(--bulma-text-strong);
+    --bulma-text-weak: light-dark(#64748b, #a5b4c8);
+    --bulma-link-text: var(--workspace-ink);
+    --bulma-primary-text: var(--workspace-ink);
+    --shadow-sm: 0 1px 3px light-dark(#0f172a0d, #0005);
+    --shadow-md: 0 8px 18px light-dark(#0f172a12, #0006);
   }
-  .app-sidebar-brand { color: var(--app-workspace-accent-strong); }
-  .app-topbar-context .app-year-tag {
-    border-color: #99f6e4;
-    background: #f0fdfa;
-    color: var(--app-workspace-accent-strong);
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bulma-focus-l: 60%;
+    --bulma-light-l: 22%;
+    --bulma-light-invert-l: 96%;
+    --bulma-light-light-invert-l: 96%;
   }
-  .app-topbar-context .app-year-tag > .app-icon { color: inherit; }
-  .app-topbar, .app-sidebar, body:has(> .app-shell-nav) .box { background-color: #fff; }
+  [data-theme="dark"] .notification.is-light {
+    --bulma-notification-background-l: 24%;
+    --bulma-notification-color-l: 92%;
+  }
+  [data-theme="dark"] .button:is(.is-primary,.is-link,.is-info,.is-success,.is-warning,.is-danger).is-light {
+    --bulma-button-background-l: 24%;
+    --bulma-button-color-l: 92%;
+  }
+  [data-theme="dark"] .tag:is(.is-primary,.is-link,.is-info,.is-success,.is-warning,.is-danger).is-light {
+    --bulma-tag-background-l: 24%;
+    --bulma-tag-color-l: 92%;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  body:has(> .app-shell-nav) { color: var(--bulma-text); font-size: .875rem; }
+  #main-content.section > .container:not(.app-narrow-container) { max-inline-size: 76rem; }
+  .app-sidebar .menu-list a:not([aria-current="page"],:hover) { background: transparent; }
+  .app-sidebar .menu-list a[aria-current="page"]:hover { background: #00786f; }
+  .app-shell-nav ~ .section .button.is-light:not(.is-primary,.is-link,.is-danger,.is-info,.is-warning,.is-success),
+  .app-shell-nav ~ .section .tag.is-light:not(.is-primary,.is-link,.is-danger,.is-info,.is-warning,.is-success) {
+    background: var(--bulma-scheme-main-ter); color: var(--bulma-text);
+  }
+  .app-shell-nav ~ .section .button.is-light:hover { border-color: var(--workspace-ink); }
+  .people-heading .button { gap: .5rem; }
+  .people-heading .tag.is-primary, .people-list .tag.is-success {
+    background: var(--workspace-tint); color: var(--workspace-ink);
+  }
+  .app-shell-nav ~ .section .people-list .button.is-light {
+    color: var(--workspace-ink); background: var(--workspace-tint); border: 1px solid currentColor;
+  }
+  .app-shell-nav ~ .section .people-list .button.is-danger { color: light-dark(#be123c,#fda4af); background: transparent; }
+  .app-topbar-home { inline-size: 40px; block-size: 40px; border-radius: .75rem; }
+  .app-toolbar-actions { display: flex; align-items: center; justify-self: end; grid-column: -2; min-width: 0; }
+  .app-theme-switch, .app-navbar-notifications {
+    position: relative; display: grid; place-items: center; flex: none;
+    width: 44px; height: 44px; border: 0; background: transparent;
+    color: var(--bulma-text-weak); cursor: pointer;
+  }
+  [data-theme="dark"] .app-theme-switch { color: #ffb900; }
+  .app-navbar-notifications .tag {
+    position: absolute; inset-block-start: 1px; inset-inline-start: 0;
+    background: #e80041; color: white; font-size: .625rem; border-radius: 2rem;
+  }
+  .app-portal-link {
+    display: inline-flex; gap: .35rem; align-items: center; flex-shrink: 0;
+    font-size: .75rem; color: var(--bulma-text); padding-inline: .5rem;
+  }
+  .app-topbar-context { gap: .75rem; }
+  .app-topbar-control, .app-year-tag { min-block-size: 30px; border-radius: .75rem; font-size: .75rem; }
+  .app-topbar-control.app-topbar-role { border-radius: 2rem; }
+  .app-year-tag { border-radius: .5rem; border-color: color-mix(in srgb, teal 25%, transparent); background: var(--workspace-tint); color: var(--workspace-ink); }
+  .app-year-tag > .app-icon { color: inherit; }
+  .app-sidebar-toggle { font-size: .7rem; margin-block-start: 12px; }
+  .app-sidebar-toggle[aria-expanded=true]:not(:hover,:focus-visible) .app-sidebar-chevron { opacity: 0; }
+  .app-sidebar .menu-list a { color: var(--bulma-text); }
+  .app-sidebar .menu-list a:hover { background: var(--bulma-scheme-main-ter); }
+  .app-page-heading .title { font-size: 1.5rem; font-weight: 900; }
+  .app-page-heading .subtitle { font-size: .875rem; color: var(--bulma-text-weak); }
+  .app-shell-nav ~ .section :is(.input,.textarea,.select select):not(.is-danger,:focus) {
+    background-color: var(--bulma-scheme-main-bis);
+    border-color: var(--bulma-border);
+    border-radius: .75rem;
+  }
+  .app-shell-nav ~ .section :is(.input,.textarea,.select,.button):not(.is-small,.is-large,.is-medium) { font-size: .875rem; }
+  .app-shell-nav ~ .section .button { border-radius: .7rem; font-weight: 600; }
+  .app-shell-nav ~ .section .button:is(.is-primary,.is-link):not(.is-light,.is-outlined) {
+    background: var(--app-workspace-accent); color: white; border-color: transparent;
+  }
+  .app-shell-nav ~ .section .button:is(.is-primary,.is-link):not(.is-light,.is-outlined):hover { background: #00786f; }
+  .app-shell-nav ~ .section .table { background: var(--bulma-scheme-main); font-size: .875rem; }
+  .app-shell-nav ~ .section .table thead { background: var(--bulma-scheme-main-bis); }
+  .app-shell-nav ~ .section .table :is(td,th) { border-color: var(--bulma-border-weak); padding: .8rem 1rem; }
+  .people-heading, .people-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+  .people-filters.box { padding: 1rem; }
+  .people-filters .control { flex: 0 1 18rem; }
+  .people-filters .button { margin: 0; background: var(--bulma-scheme-main-ter); color: var(--bulma-text); border: none; }
+  .people-filters [aria-pressed=true] { background: var(--app-workspace-accent); color: white; }
+  .people-columns { display: none; }
+  .people-list .app-avatar { background: var(--workspace-tint); color: var(--workspace-ink); }
+  .people-list .app-member-row__actions .button { font-size: .75rem; }
+  .people-list .member-role { align-self: start; }
+  .people-filters > *, #invite-form :is(.control, .select, select),
+  .people-list :is(.app-member-row__main, .app-member-row__status, .app-member-row__actions) {
+    min-inline-size: 0; max-inline-size: 100%;
+  }
+  .people-list :is(.member-email, .app-member-row__name) { overflow-wrap: anywhere; }
+  .people-list .tag, .people-filters .button {
+    min-inline-size: 0; max-inline-size: 100%; block-size: auto;
+    white-space: normal; overflow-wrap: anywhere; line-height: 1.65;
+    padding-block: .3rem;
+  }
+}
+@media screen and (min-width: 1024px) {
+  .app-sidebar .menu-list a { min-block-size: 36px; margin-block-end: 4px; padding: 8px 12px; }
+  .app-topbar-inner { display: flex; justify-content: space-between; padding-inline: 2rem; }
+  .app-topbar-account { border-inline-start: 1px solid var(--bulma-border-weak); padding-inline-start: .75rem; }
+  .app-shell-nav ~ .section { padding: 2rem; }
+  .app-shell-nav ~ .section :is(.button,.input,.select select) { min-block-size: 36px; }
+  #main-content :is(.people-filters,.people-list,.story-toolbar,.welcome-links) .button {
+    font-size: .75rem; min-block-size: 28px; height: auto; padding: .35rem .7rem;
+    line-height: 1.4; border-radius: .55rem;
+  }
+}
+@media screen and (min-width: 1180px) {
+  .people-list .app-member-row, .people-columns {
+    display: grid;
+    grid-template-columns: 2rem minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.5fr) minmax(7rem,1fr) 14rem;
+    gap: .75rem; align-items: center; padding: 1rem;
+  }
+  .people-columns { background: var(--bulma-scheme-main-bis); font-weight: 700; color: var(--bulma-text-weak); padding-block: .75rem; }
+  .people-columns span:first-child { grid-column: span 2; }
+  .people-list .app-member-row__main { display: contents; }
+  .people-list .member-role { grid-area: 1 / 3; align-self: center; justify-self: start; }
+  .people-list .member-email { text-align: end; }
+  .people-list .app-member-row__status { flex-direction: column; align-items: start; }
+}
+@media screen and (max-width: 1023px) {
+  .app-portal-link { display: none; }
+  .app-topbar-inner { grid-template-columns: auto minmax(0,1fr); padding-inline: .75rem; }
+  .app-shell-nav ~ .section { padding: 1.5rem; }
+}
+@media screen and (max-width: 639px) {
+  .app-shell-nav ~ .section { padding: .75rem; }
+  .app-topbar-account .app-topbar-label { display: none; }
+  .app-page-heading .title { font-size: 1.25rem; }
+  .people-filters .control { flex: 1 1 100%; }
+  #invite-form :is(.control,.select,select) { inline-size: 100%; }
+  .people-list .app-member-row__actions .button, .people-filters .button { min-block-size: 2.75rem; }
 }

@@ -273,10 +273,16 @@ class NavCatalogTest {
     void aGroupIsAlsoVisibleForTheUnionOfItsLinksPermissions() {
         Group school = NavCatalog.groups().stream().filter(g -> g.id().equals("school")).findFirst().orElseThrow();
 
+        Group management = NavCatalog.groups().getFirst();
+        assertThat(management.id()).isEqualTo("management");
+        assertThat(management.visibleWhen("role", "perms"))
+                .contains("['MEMBERSHIP_MANAGE'].every(", "['ROLE_MANAGE'].every(", "['APPROVAL_QUEUE_MANAGE'].every(");
+        Group education = NavCatalog.groups().get(1);
+        assertThat(education.id()).isEqualTo("education");
+        assertThat(education.visibleWhen("role", "perms")).contains("['STUDENT_ENROLL', 'STUDENT_VIEW'].every(");
         assertThat(school.visibleWhen("role", "perms"))
                 .startsWith(school.visibleWhen("role") + " || [")
-                .contains("['MEMBERSHIP_MANAGE'].every(", "['STUDENT_ENROLL', 'STUDENT_VIEW'].every(",
-                        "['ROLE_MANAGE'].every(", "['ACADEMIC_YEAR_MANAGE'].every(", "['SCHOOL_SETTINGS_MANAGE'].every(")
+                .contains("['ACADEMIC_YEAR_MANAGE'].every(", "['SCHOOL_SETTINGS_MANAGE'].every(")
                 .endsWith(".every(p => perms.includes(p))");
     }
 

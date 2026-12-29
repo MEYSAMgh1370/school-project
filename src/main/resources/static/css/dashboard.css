@@ -192,7 +192,7 @@
 
   .app-dashboard-overview {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
     column-gap: var(--space-4);
   }
 
@@ -245,14 +245,12 @@
   }
 }
 
-.dashboard-analytics-days,
 .dashboard-analytics-courses,
 .dashboard-analytics-terms {
     display: grid;
     gap: var(--space-3);
 }
 
-.dashboard-analytics-days > li,
 .dashboard-analytics-courses > li {
     border: 1px solid var(--bulma-border);
     border-radius: var(--radius-sm);
@@ -263,18 +261,158 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.dashboard-analytics-day {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-2);
-}
-
 @media (min-width: 769px) {
-    .dashboard-analytics-days {
-        grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    }
-
     .dashboard-analytics-courses {
         grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
     }
 }
+
+@media screen {
+  body .box.dashboard-stories { border-radius: 1.5rem; }
+  .story-toolbar, .dashboard-review, .welcome-links {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .625rem;
+  }
+  .story-toolbar { border-block-end: 1px solid var(--bulma-border-weak); padding-block-end: .75rem; }
+  .story-toolbar .title { font-size: .875rem; font-weight: 800; }
+  .story-toolbar a:first-of-type, .dashboard-review a { margin-inline-start: auto; }
+  .story-live { padding: .15rem .65rem; border-radius: 2rem; background: #f43f5e1a; color: light-dark(#be123c,#fda4af); font-size: .7rem; }
+  .dashboard-stories .story-strip { gap: 1.25rem; padding-block: 1.125rem .625rem; }
+  .dashboard-stories .story-entry { flex-basis: 4.5rem; font-size: .7rem; }
+  .dashboard-stories .story-ring { inline-size: 4.25rem; outline-color: #ec4899; border-width: 3px; }
+  .dashboard-stories button .story-ring {
+    position: relative; overflow: hidden; font-size: 1.25rem;
+    background: linear-gradient(140deg, #0d9488, #134e4a);
+  }
+  .dashboard-stories button:nth-of-type(3n+1) .story-ring { background: linear-gradient(140deg, #6479b4, #312e81); }
+  .dashboard-stories button:nth-of-type(3n+2) .story-ring { background: linear-gradient(140deg, #c36b36, #7c2d12); }
+  .dashboard-stories .story-ring video {
+    position: absolute; inset: 0; inline-size: 100%; block-size: 100%;
+    opacity: 0; pointer-events: none; object-fit: cover;
+  }
+  .dashboard-stories .story-ring video.is-ready { opacity: 1; }
+  .dashboard-stories .story-add .story-ring { outline: 2px dashed #14b8a6; background: transparent; color: var(--workspace-ink); font-size: 1.625rem; }
+  .dashboard-stories .story-add { color: var(--workspace-ink); }
+  .app-dashboard-welcome { padding: 1.5rem; min-block-size: 8.375rem; }
+  .app-dashboard-year { padding: .1rem .65rem; background: #ffffff19; }
+  .welcome-links .button { font-size: .75rem; gap: .4rem; border: 0; }
+  .welcome-links .button:first-child { background: #003e3940; color: white; }
+  .welcome-links .app-dashboard-welcome-action { background: var(--bulma-scheme-main); color: var(--workspace-ink); box-shadow: var(--shadow-md); }
+  .dashboard-review {
+    padding: 1.25rem; border: 1px solid light-dark(#fcd34d,#422e24);
+    background: linear-gradient(to left, transparent, light-dark(#fff3dd,#231410));
+    border-radius: 1rem; box-shadow: var(--shadow-sm); font-size: .75rem;
+  }
+  .dashboard-review .app-tile { width: 44px; height: 44px; background: #ff9800; color: white; border-radius: 1rem; }
+  .dashboard-review .button { background: #b45309; color: white; border: 0; }
+  .app-dashboard-stat { font-size: .8rem; position: relative; }
+  .app-dashboard-stat-heading + p.has-text-grey { display: none; }
+  .app-dashboard-stat > p.mt-3:last-child { margin-block-start: .25rem !important; }
+  .app-dashboard-stat > p.mb-2 { margin-block-end: .25rem !important; }
+  .app-dashboard-stat-heading .title { font-size: .8rem; color: var(--bulma-text-weak); }
+  .app-dashboard-stat strong { color: var(--workspace-ink); font-size: 1.25rem; }
+  .app-dashboard-stat .progress { height: .4rem; margin-block-end: .5rem; }
+  .app-dashboard-stat-heading .app-tile, .dashboard-shortcuts .app-tile {
+    border-radius: .75rem; background: var(--workspace-tint); color: var(--workspace-ink);
+  }
+  [aria-labelledby^="dashboard-attendance-title"] { order: -1; }
+  [aria-labelledby^="dashboard-attendance-title"] .app-tile { background: #3b82f621; color: light-dark(#2563eb,#93c5fd); }
+  .dashboard-shortcuts .title.is-5 { font-size: 1rem; }
+  .dashboard-shortcuts .shortcut-grid, .dashboard-shortcuts .app-list {
+    display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr));
+    gap: .75rem; margin: 0 0 1rem; border: none;
+  }
+  .dashboard-shortcuts .shortcut-cell { min-inline-size: 0; }
+  .dashboard-shortcuts .app-row, body:has(> .app-shell-nav) .dashboard-shortcuts .app-shortcut {
+    flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: .875rem; gap: .625rem;
+    border-radius: .875rem; border: 1px solid var(--bulma-border-weak);
+    box-shadow: none; font-size: .8125rem; font-weight: 600;
+  }
+  .dashboard-shortcuts .app-row:hover, body:has(> .app-shell-nav) .dashboard-shortcuts .app-shortcut:hover {
+    background: var(--workspace-tint); border-color: var(--app-workspace-accent);
+  }
+  .dashboard-shortcuts .app-row > .app-icon:first-child { color: var(--workspace-ink); }
+  .dashboard-shortcuts .app-shortcut__text .title { font-size: .875rem; }
+  .dashboard-shortcuts :is(.app-row,.app-shortcut) > .app-icon:last-child { display: none; }
+  .student-stat { order: -2; }
+  .exam-stat .app-tile { background: #a855f71a; color: light-dark(#7e22ce, #d8b4fe); }
+  .dashboard-charts {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    column-gap: var(--space-4);
+  }
+  .dashboard-chart { min-inline-size: 0; margin-block-end: 1.5rem; }
+  .dashboard-chart > .box { block-size: 100%; }
+  .chart-heading, .chart-controls {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: .5rem; margin-block-end: .5rem;
+  }
+  .chart-controls { margin-block-start: 1rem; }
+  .chart-controls, .dashboard-chart details { font-size: .75rem; }
+  .dashboard-chart summary { cursor: pointer; color: var(--workspace-ink); }
+  #main-content .dashboard-chart .button {
+    min-block-size: 2rem; height: auto; padding: .3rem .6rem; font-size: .75rem;
+  }
+  .dashboard-analytics-days, .grade-plot ol {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr);
+    gap: .25rem; list-style: none; margin: 0; padding: 0;
+  }
+  .dashboard-analytics-days, .grade-plot {
+    margin-block-start: 1.5rem;
+    background: repeating-linear-gradient(0deg, var(--bulma-border-weak) 0 1px, transparent 1px 2.5rem);
+    background-size: 100% 10rem; background-repeat: no-repeat;
+  }
+  .dashboard-analytics-days li, .grade-plot li {
+    min-inline-size: 0; text-align: center; font-size: .75rem; overflow-wrap: anywhere;
+  }
+  .dashboard-analytics-days time, .grade-plot li > span {
+    display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .attendance-bar, .grade-axis { block-size: 10rem; margin-block-end: .6rem; position: relative; }
+  .attendance-bar {
+    display: flex; align-items: end; justify-content: center;
+    inline-size: 72%; max-inline-size: 3rem; margin-inline: auto; border-radius: .35rem .35rem 0 0;
+    overflow: hidden;
+  }
+  .chart-legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: .75rem; }
+  .chart-legend span:not(:last-child)::before {
+    content: ""; display: inline-block; inline-size: .65rem; block-size: .65rem;
+    margin-inline-end: .3rem; border-radius: .2rem; background: #0d9488;
+  }
+  .attendance-bar.has-roll, .dashboard-chart .chart-legend span:nth-child(2)::before { background: light-dark(#fecdd3, #823847); }
+  .attendance-bar span { inline-size: 100%; background: #0d9488; }
+  .grade-plot { position: relative; }
+  .grade-plot ol { gap: 0; }
+  .grade-plot svg { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 100%; block-size: 10rem; }
+  [dir="rtl"] .grade-plot svg { transform: scaleX(-1); }
+  .grade-axis span {
+    position: absolute; inset-inline-start: calc(50% - .3rem);
+    inline-size: .6rem; block-size: .6rem; transform: translateY(50%); border-radius: 50%;
+    background: #0d9488; border: 2px solid var(--bulma-scheme-main); box-shadow: 0 0 0 1px #0d9488;
+  }
+}
+@media screen and (max-width: 639px) {
+  .app-dashboard-welcome, .dashboard-review, .dashboard-stories.box { padding: 1rem; }
+  .app-dashboard-welcome .title { font-size: 1.25rem; }
+  .dashboard-shortcuts .shortcut-grid, .dashboard-shortcuts .app-list { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .dashboard-shortcuts.box, .dashboard-chart > .box { padding: .75rem; }
+  .dashboard-analytics-days li { font-size: .6875rem; }
+  .dashboard-analytics-days time { white-space: normal; font-size: .625rem; }
+  .grade-plot li > span { white-space: normal; }
+  .chart-controls { justify-content: center; }
+  .dashboard-chart .story-mode button { padding-inline: .6rem; }
+  #main-content .dashboard-chart .button, .story-mode button { min-block-size: 2.75rem; }
+}
+
+.story-mode { display: flex; padding: 3px; border-radius: .75rem; background: var(--bulma-scheme-main-ter); }
+.story-mode button {
+  font: inherit; font-size: .75rem; font-weight: 600; cursor: pointer;
+  padding: .2rem .75rem; border-radius: .55rem; background: transparent;
+  border: none; color: var(--bulma-text-weak);
+}
+.story-mode [aria-pressed=true] { background: var(--bulma-scheme-main); color: var(--workspace-ink); box-shadow: var(--shadow-sm); }
+.story-cards .story-entry {
+  flex-basis: 9rem; padding: .75rem; background: var(--bulma-scheme-main-bis);
+  border: 1px solid var(--bulma-border-weak); border-radius: 1rem;
+}
+.story-cards .story-label { white-space: normal; overflow-wrap: anywhere; }
+.story-cards .story-ring { border-radius: .75rem; width: 100%; aspect-ratio: 2; }

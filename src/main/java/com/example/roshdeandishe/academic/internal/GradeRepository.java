@@ -1,5 +1,6 @@
 package com.example.roshdeandishe.academic.internal;
 
+import com.example.roshdeandishe.academic.AcademicFacade.GradeAverage;
 import com.example.roshdeandishe.academic.GradingTerm;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -20,6 +21,15 @@ interface GradeRepository extends JpaRepository<GradeEntity, Long> {
 
     List<GradeEntity> findByClassIdAndAcademicYearAndTermAndCourseIdIsNull(
             Long classId, String academicYear, GradingTerm term);
+
+    @Query("""
+            select g.courseId, c.name, c.gradeLevel, g.term, avg(g.numericScore), count(g)
+            from GradeEntity g left join CourseEntity c on c.id = g.courseId
+            where g.schoolId = :schoolId and g.academicYear = :year and g.numericScore is not null
+            group by g.courseId, c.name, c.gradeLevel, g.term
+            order by c.gradeLevel, c.name, g.courseId, g.term
+            """)
+    List<GradeAverage> averages(Long schoolId, String year);
 
     List<GradeEntity> findByStudentIdIn(List<Long> studentIds);
 

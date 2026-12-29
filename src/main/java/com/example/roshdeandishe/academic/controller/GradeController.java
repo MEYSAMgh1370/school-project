@@ -53,6 +53,14 @@ public class GradeController {
         return toResponse(academicFacade.getGrade(gradeId.value()));
     }
 
+    @GetMapping("/averages")
+    @RequiresPermission("GRADES_EDIT")
+    public List<AcademicFacade.GradeAverage> averages(@PathVariable Long schoolId, @RequestParam String academicYear) {
+        TenantContext.requireMatches(schoolId);
+        yearVisibility.requireVisible(schoolId, academicYear);
+        return academicFacade.gradeAverages(schoolId, academicYear);
+    }
+
     @GetMapping
     @RequiresPermission("GRADES_EDIT")
     public List<GradeResponse> listGrades(

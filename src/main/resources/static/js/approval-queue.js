@@ -39,7 +39,7 @@ document.addEventListener('alpine:init', () => {
         init() {
             this.onSchoolChanged = (event) => this.selectSchool(event.detail.id);
             window.addEventListener('school-changed', this.onSchoolChanged);
-            this.selectSchool(localStorage.getItem('selectedSchoolId'));
+            this.selectSchool(this.$store.nav.selectedSchoolId);
         },
 
         destroy() {

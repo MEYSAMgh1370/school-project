@@ -1,6 +1,10 @@
 document.addEventListener('alpine:init', () => {
+    const emptyForm = (roleCode = 'STUDENT') => ({ email: '', fullName: '', roleCode });
+
     Alpine.data('peoplePage', () => ({
         schoolId: null,
+        schoolGeneration: 0,
+        listRequest: 0,
         members: [],
         loading: false,
         submitting: false,
@@ -13,10 +17,12 @@ document.addEventListener('alpine:init', () => {
         invite: null,
         // جست‌وجوی آزاد روی نام، ایمیل و نقش (فهرست ردیفی؛ DESIGN.md §6)
         filterText: '',
+        roleFilter: '',
+        adding: false,
         // صفحه‌بندی «نمایش بیشتر» (DESIGN.md §6): ۲۵ ردیف در هر نوبت
         pageSize: 25,
         shown: 25,
-        form: { email: '', fullName: '', roleCode: 'STUDENT' },
+        form: emptyForm(),
         roleLabels: {
             STUDENT: 'دانش‌آموز',
             TEACHER: 'معلم',
@@ -24,12 +30,14 @@ document.addEventListener('alpine:init', () => {
             SCHOOL_ADMIN: 'مدیر مدرسه',
             FINANCE_ADMIN: 'مدیر مالی'
         },
-        // نقش‌های سفارشیِ همین مدرسه (از /roles، ROLE_MANAGE) - بدون این،
-        // یک نقش سفارشیِ تازه‌ساخته‌شده هرگز در دراپ‌داون این صفحه قابل‌تخصیص
-        // نبود. فقط SCHOOL_ADMIN هم MEMBERSHIP_MANAGE و هم ROLE_MANAGE را
-        // دارد، پس این فراخوانی هرگز برای کاربری که اصلاً نمی‌تواند این
-        // صفحه را ببیند 403 نمی‌شود.
         customRoles: [],
+        get memberCount() {
+            return new Set(this.members.map(member => member.userId)).size;
+        },
+        // Filtering must work even when ROLE_MANAGE is unavailable.
+        get filterRoleCodes() {
+            return [...new Set(this.members.map(member => member.roleCode))];
+        },
         get roleCodes() {
             return [...Object.keys(this.roleLabels), ...this.customRoles.map(r => r.code)];
         },
@@ -42,30 +50,42 @@ document.addEventListener('alpine:init', () => {
         },
 
         init() {
-            const saved = parseInt(localStorage.getItem('selectedSchoolId') || '', 10);
-            this.schoolId = Number.isInteger(saved) ? saved : null;
+            this.schoolId = this.$store.nav.selectedSchoolId;
+            this.$watch('roleFilter', () => { this.shown = this.pageSize; });
             this.$watch('filterText', () => { this.shown = this.pageSize; });
-            window.addEventListener('school-changed', (e) => {
-                this.schoolId = e.detail.id;
-                this.invite = null;
-                this.confirm = null;
-                this.filterText = '';
-                this.shown = this.pageSize;
-                this.error = '';
-                this.notice = '';
-                this.load();
-            });
+            window.addEventListener('school-changed', (e) => this.changeSchool(e.detail.id));
             if (this.schoolId) {
                 this.load();
             }
         },
 
+        changeSchool(id) {
+            if (id === this.schoolId) return;
+            // A → B → A must still invalidate requests from the first visit to A.
+            this.schoolGeneration++;
+            this.schoolId = id;
+            this.form = emptyForm();
+            this.members = [];
+            this.customRoles = [];
+            this.invite = null;
+            this.confirm = null;
+            this.filterText = '';
+            this.roleFilter = '';
+            this.adding = false;
+            this.submitting = false;
+            this.toggling = false;
+            this.loading = false;
+            this.shown = this.pageSize;
+            this.error = '';
+            this.notice = '';
+            if (id) return this.load();
+        },
+
         filteredMembers() {
             const query = this.filterText.trim();
-            if (!query) {
-                return this.members;
-            }
-            return this.members.filter(member => ListSearch.matches(query, [
+            const members = this.roleFilter ? this.members.filter(m => m.roleCode === this.roleFilter) : this.members;
+            if (!query) return members;
+            return members.filter(member => ListSearch.matches(query, [
                 member.fullName,
                 member.email,
                 this.labelFor(member.roleCode)
@@ -103,7 +123,8 @@ document.addEventListener('alpine:init', () => {
 
         // confirmTarget: modal تأیید که درخواست از آن آمده (یا null). پیام بعد از خواندنِ بدنه
         // نوشته می‌شود؛ اگر modal در این فاصله بسته شده باشد، به خطای صفحه می‌رود.
-        async showError(response, confirmTarget = null) {
+        async showError(response, confirmTarget = null, listRequest = null) {
+            const generation = this.schoolGeneration;
             let message;
             try {
                 const body = await response.json();
@@ -111,6 +132,7 @@ document.addEventListener('alpine:init', () => {
             } catch (e) {
                 message = 'خطایی رخ داد. (' + response.status + ')';
             }
+            if (generation !== this.schoolGeneration || (listRequest !== null && listRequest !== this.listRequest)) return;
             if (confirmTarget && this.confirm === confirmTarget) {
                 confirmTarget.error = message;
             } else {
@@ -119,38 +141,48 @@ document.addEventListener('alpine:init', () => {
         },
 
         async load() {
+            const generation = this.schoolGeneration;
+            const request = ++this.listRequest;
+            const current = () => generation === this.schoolGeneration && request === this.listRequest;
             this.loading = true;
             this.error = '';
             try {
                 const response = await fetch(this.base(), {
                     headers: { 'X-School-ID': this.schoolId }
                 });
+                if (!current()) return;
                 if (!response.ok) {
-                    await this.showError(response);
                     this.members = [];
+                    await this.showError(response, null, request);
                     return;
                 }
-                this.members = await response.json();
+                const members = await response.json();
+                if (!current()) return;
+                this.members = members;
 
                 // best-effort: اگر به هر دلیلی 403/خطا شد، فقط نقش‌های
                 // سفارشی در دراپ‌داون/برچسب‌ها دیده نمی‌شوند - صفحه نمی‌شکند
                 const rolesResponse = await fetch(this.rolesBase(), { headers: { 'X-School-ID': this.schoolId } });
-                this.customRoles = rolesResponse.ok
+                const customRoles = rolesResponse.ok
                     ? (await rolesResponse.json()).filter(r => r.custom)
                     : [];
+                if (current()) this.customRoles = customRoles;
             } catch (e) {
+                if (!current()) return;
                 this.error = 'ارتباط با سرور برقرار نشد.';
             } finally {
-                this.loading = false;
+                if (current()) this.loading = false;
             }
         },
 
         async addMember() {
+            if (this.submitting || !this.schoolId) return;
+            const generation = this.schoolGeneration;
             this.submitting = true;
             this.error = '';
             this.notice = '';
             try {
-                const response = await fetch(this.base(), {
+                const response = await fetch(this.base() + '/with-invite', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
@@ -159,28 +191,31 @@ document.addEventListener('alpine:init', () => {
                     },
                     body: JSON.stringify(this.form)
                 });
+                if (generation !== this.schoolGeneration) return;
                 if (!response.ok) {
                     await this.showError(response);
                     return;
                 }
-                const created = await response.json();
+                const { member: created, invitation } = await response.json();
+                if (generation !== this.schoolGeneration) return;
+                this.adding = false;
                 // نقشِ انتخاب‌شده می‌ماند، تا افزودنِ چند معلمِ پشت‌سرهم هر بار نقش را دوباره انتخاب نخواهد.
-                this.form = { email: '', fullName: '', roleCode: this.form.roleCode };
-                await this.load();
+                this.form = emptyForm(this.form.roleCode);
                 if (created.hasPassword) {
                     // کاربرِ از قبل فعال دعوت‌نامه ندارد؛ فقط ایمیلِ «اضافه شدید» می‌گیرد. اگر آن هم نرفت،
                     // مدیر باید خودش خبر بدهد، وگرنه کاربر منتظرِ چیزی می‌ماند که نمی‌آید.
                     this.notice = created.notified
                         ? created.fullName + ' به مدرسه اضافه شد و ایمیل اطلاع‌رسانی برای او ارسال شد.'
                         : created.fullName + ' به مدرسه اضافه شد. حساب او از قبل فعال است. ایمیل اطلاع‌رسانی ارسال نشد. لطفاً به او خبر بدهید.';
-                    return;
+                } else {
+                    this.showInvitation(created, invitation, true);
                 }
-                // دعوت همان لحظه فرستاده می‌شود؛ مدیر مجبور نیست یادش بماند «ارسال دعوت» را جدا بزند.
-                await this.sendInvite({ membershipId: created.membershipId, fullName: created.fullName }, true);
+                await this.load();
             } catch (e) {
+                if (generation !== this.schoolGeneration) return;
                 this.error = 'ارتباط با سرور برقرار نشد.';
             } finally {
-                this.submitting = false;
+                if (generation === this.schoolGeneration) this.submitting = false;
             }
         },
 
@@ -209,6 +244,7 @@ document.addEventListener('alpine:init', () => {
 
         // confirmTarget: وقتی از modal تأیید می‌آید، خطا داخل همان modal نشان داده می‌شود
         async toggleActive(member, confirmTarget = null) {
+            const generation = this.schoolGeneration;
             if (this.toggling) {
                 return;
             }
@@ -225,6 +261,7 @@ document.addEventListener('alpine:init', () => {
                     },
                     body: JSON.stringify({ active: !member.active })
                 });
+                if (generation !== this.schoolGeneration) return;
                 if (!response.ok) {
                     await this.showError(response, confirmTarget);
                     return;
@@ -234,6 +271,7 @@ document.addEventListener('alpine:init', () => {
                 this.notice = member.active ? 'عضویت غیرفعال شد.' : 'عضویت فعال شد.';
                 await this.load();
             } catch (e) {
+                if (generation !== this.schoolGeneration) return;
                 // اگر modal بسته شده باشد، خطا بالای صفحه نشان داده می‌شود
                 if (confirmTarget && this.confirm === confirmTarget) {
                     confirmTarget.error = 'ارتباط با سرور برقرار نشد.';
@@ -241,12 +279,12 @@ document.addEventListener('alpine:init', () => {
                     this.error = 'ارتباط با سرور برقرار نشد.';
                 }
             } finally {
-                this.toggling = false;
+                if (generation === this.schoolGeneration) this.toggling = false;
             }
         },
 
-        // added=true یعنی همین الان با «افزودن» ساخته شده؛ فقط متنِ پیام فرق می‌کند.
-        async sendInvite(member, added = false) {
+        async sendInvite(member) {
+            const generation = this.schoolGeneration;
             this.error = '';
             this.notice = '';
             this.invite = null;
@@ -258,34 +296,29 @@ document.addEventListener('alpine:init', () => {
                         'X-XSRF-TOKEN': this.csrfToken()
                     }
                 });
-                if (!response.ok) {
-                    await this.showError(response);
-                    if (added) {
-                        this.notice = member.fullName + ' به مدرسه اضافه شد، اما ارسال دعوت‌نامه ناموفق بود. برای تلاش دوباره «ارسال دعوت‌نامه» را بزنید.';
-                    }
-                    return;
-                }
+                if (generation !== this.schoolGeneration) return;
+                if (!response.ok) return await this.showError(response);
                 const body = await response.json();
-                if (!body.issued) {
-                    this.notice = added
-                        ? member.fullName + ' به مدرسه اضافه شد و حساب او از قبل فعال است.'
-                        : 'حساب این عضو از قبل فعال است.';
-                } else if (body.emailSent) {
-                    this.notice = added
-                        ? member.fullName + ' به مدرسه اضافه شد و ایمیل دعوت برای او ارسال شد.'
-                        : 'ایمیل دعوت ارسال شد.';
-                } else {
-                    if (added) {
-                        this.notice = member.fullName + ' اضافه شد.';
-                    }
-                    this.invite = {
-                        fullName: member.fullName,
-                        emailSent: false,
-                        link: `${location.origin}/activate?token=${body.inviteToken}`
-                    };
-                }
+                if (generation === this.schoolGeneration) this.showInvitation(member, body, false);
             } catch (e) {
+                if (generation !== this.schoolGeneration) return;
                 this.error = 'ارتباط با سرور برقرار نشد.';
+            }
+        },
+
+        showInvitation(member, body, added) {
+            const prefix = added ? member.fullName + ' به مدرسه اضافه شد. ' : '';
+            if (!body.issued) {
+                this.notice = prefix + 'حساب این عضو از قبل فعال است.';
+            } else if (body.emailSent) {
+                this.notice = prefix + 'ایمیل دعوت ارسال شد.';
+            } else {
+                this.notice = prefix;
+                this.invite = {
+                    fullName: member.fullName,
+                    emailSent: false,
+                    link: `${location.origin}/activate?token=${body.inviteToken}`
+                };
             }
         },
 

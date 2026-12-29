@@ -1,8 +1,27 @@
-<div class="story-strip" x-show="kind === 'STORY' && items.length" aria-label="استوری‌های مدرسه">
+@param boolean dashboard = false
+<div class="story-strip" x-show="kind === 'STORY' && (items.length @if(dashboard)|| $store.nav.permissions.includes('SCHOOL_POST_MANAGE')@endif)" aria-label="استوری‌های مدرسه">
+    @if(dashboard)
+        <a class="story-entry story-add" href="/school-posts?stories" x-school-link x-show="$store.nav.permissions.includes('SCHOOL_POST_MANAGE')">
+            <span class="story-ring" aria-hidden="true">＋</span>
+            <span class="story-label">ثبت استوری</span>
+        </a>
+    @endif
     <template x-for="post in items" :key="post.id">
         <button type="button" class="story-entry" @click="openStory(post)" :title="post.title"
+                x-data="{ preview: false }" @pointerenter="preview = true" @focus="preview = true"
                 :aria-label="(post.hasVideo ? 'پخش ویدیو ' : 'خواندن استوری ') + post.title">
-            <span class="story-ring" aria-hidden="true" x-text="post.hasVideo ? '▶' : post.title.slice(0, 1)"></span>
+            @if(dashboard)
+                <span class="story-ring" aria-hidden="true">
+                    <span x-text="post.hasVideo ? '▶' : post.title.slice(0, 1)"></span>
+                    <template x-if="post.hasVideo && preview">
+                        <video muted playsinline preload="metadata" tabindex="-1"
+                               :src="endpoint() + '/' + post.id + '/video#t=0.1'"
+                               @loadeddata="$el.classList.add('is-ready')"></video>
+                    </template>
+                </span>
+            @else
+                <span class="story-ring" aria-hidden="true" x-text="post.hasVideo ? '▶' : post.title.slice(0, 1)"></span>
+            @endif
             <span class="story-label is-size-7" dir="auto" x-text="post.title"></span>
         </button>
     </template>

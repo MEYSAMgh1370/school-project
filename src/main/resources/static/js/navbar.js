@@ -1,3 +1,9 @@
+{
+    const saved = localStorage.getItem('workspaceTheme');
+    document.documentElement.dataset.theme = saved === 'light' || saved === 'dark'
+        ? saved : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+}
+
 document.addEventListener('alpine:init', () => {
     // نقشِ انتخاب‌شده برای بخش‌هایی خارج از navbar (کارت‌های «دسترسی سریع»
     // پیشخوان) - منبع حقیقت همچنان state خودِ سوییچر است و این store فقط
@@ -13,10 +19,27 @@ document.addEventListener('alpine:init', () => {
     // سوییچر مدرسه/نقش (Open Question 2 - حل‌شده): انتخاب فقط client-side
     // است و در localStorage می‌ماند؛ نقش صرفاً نمایشی است (backend همه‌ی
     // نقش‌های فعال را چک می‌کند - CLAUDE.md بند ۱۱ سؤال ۲).
+    // Resolve links before navigation so opening in another tab retains the displayed school.
+    Alpine.directive('school-link', (element, { expression }, { effect }) => {
+        const original = element.getAttribute('href');
+        effect(() => {
+            const id = expression || Alpine.store('nav').selectedSchoolId;
+            const url = new URL(original, window.location.origin);
+            if (id) url.searchParams.set('school', id);
+            element.setAttribute('href', url.pathname + url.search + url.hash);
+        });
+    });
+
     Alpine.data('schoolNavbar', (schoolRoles, rolePermissions) => ({
         menuOpen: false,
         schoolOpen: false,
         roleOpen: false,
+        dark: document.documentElement.dataset.theme === 'dark',
+        toggleTheme() {
+            this.dark = !this.dark;
+            document.documentElement.dataset.theme = this.dark ? 'dark' : 'light';
+            localStorage.setItem('workspaceTheme', document.documentElement.dataset.theme);
+        },
         personOpen: false,
         selectedSchoolId: null,
         selectedRole: '',
@@ -134,7 +157,7 @@ document.addEventListener('alpine:init', () => {
         markCurrentPage() {
             const path = window.location.pathname;
             this.$root.querySelectorAll('.app-sidebar .menu-list a[href]').forEach((link) => {
-                const current = link.getAttribute('href') === path;
+                const current = link.pathname === path;
                 link.classList.toggle('is-active', current);
                 if (current) {
                     link.setAttribute('aria-current', 'page');
@@ -150,6 +173,11 @@ document.addEventListener('alpine:init', () => {
         },
         selectSchool(id) {
             this.selectedSchoolId = id;
+            const url = new URL(window.location.href);
+            if (url.searchParams.has('school')) {
+                url.searchParams.set('school', id);
+                window.history.replaceState(window.history.state, '', url);
+            }
             localStorage.setItem('selectedSchoolId', id);
             const roles = this.schoolRoles[id] || [];
             if (!roles.includes(this.selectedRole)) {

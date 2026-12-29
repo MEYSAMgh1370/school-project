@@ -20,6 +20,8 @@ public interface HomeworkFacade {
 
     List<ReviewItem> assignmentReviews(Long schoolId, Long teacherId, Long assignmentId);
 
+    long pendingReviewCount(Long schoolId);
+
     List<ReviewItem> reviewQueue(Long schoolId, boolean history);
 
     ReviewHistoryPage reviewHistory(Long schoolId, int page, int size, String query, Instant asOf);

@@ -11,6 +11,12 @@ import java.util.Optional;
 
 interface ExamRepository extends JpaRepository<ExamEntity, Long> {
 
+    @Query("""
+            select count(e) from ExamEntity e where e.schoolId = :schoolId
+            and e.examType = :type and :now between e.startAt and e.endAt
+            """)
+    long countActive(Long schoolId, ExamType type, LocalDateTime now);
+
     List<ExamEntity> findBySchoolIdAndExamTypeOrderByIdDesc(Long schoolId, ExamType examType);
 
     Optional<ExamEntity> findByStudentIdAndExamTypeAndWeekStart(Long studentId, ExamType examType, LocalDate weekStart);

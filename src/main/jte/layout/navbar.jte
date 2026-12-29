@@ -34,19 +34,9 @@
                     <span aria-hidden="true"></span>
                     <span aria-hidden="true"></span>
                 </button>
-                <a class="app-topbar-home" href="/dashboard" aria-label="پیشخوان رشدِاندیشه">
+                <a class="app-topbar-home" href="/dashboard" x-school-link aria-label="پیشخوان رشدِاندیشه">
                     @template.layout.icon(name = "school", size = 24)
                 </a>
-                @if(!navbar.schools().isEmpty())
-                    <a class="app-navbar-notifications" href="/notifications"
-                       aria-label="اعلان‌ها" :aria-label="notificationLabel()"
-                       :aria-current="onNotificationsPage ? 'page' : null">
-                        @template.layout.icon(name = "bell", size = 16)
-                        <span class="is-hidden-touch">اعلان‌ها</span>
-                        <span class="tag is-primary is-light" aria-hidden="true" x-cloak
-                              x-show="unreadNotifications > 0" x-text="formatCount(unreadNotifications)"></span>
-                    </a>
-                @endif
             </div>
 
             @if(!navbar.schools().isEmpty())
@@ -75,7 +65,7 @@
                         @if(school.currentYear() != null)
                             <span class="app-year-tag" x-cloak x-show="selectedSchoolId === ${school.id()}" title="سال تحصیلی جاری">
                                 @template.layout.icon(name = "calendar", size = 16)
-                                <bdi dir="ltr">${school.currentYearDisplay()}</bdi>
+                                سال <bdi dir="ltr">${school.currentYearDisplay()}</bdi>
                             </span>
                         @endif
                     @endfor
@@ -108,15 +98,44 @@
                 </div>
             @endif
 
-            <div class="app-topbar-menu app-topbar-account" @click.outside="personOpen = false">
-                <button type="button" class="app-topbar-control app-topbar-person" aria-controls="app-account-menu"
-                        :aria-expanded="personOpen" @click="personOpen = !personOpen; schoolOpen = false; roleOpen = false">
-                    <span class="app-topbar-avatar" aria-hidden="true">@template.layout.icon(name = "person", size = 16)</span>
-                    <span class="app-topbar-label">${navbar.fullName()}</span>
-                    <span class="app-topbar-chevron" aria-hidden="true"></span>
+            <div class="app-toolbar-actions">
+                @for(var school : navbar.schools())
+                    @if(school.slug() != null && !school.slug().isBlank())
+                        <a class="app-portal-link" href="/s/${school.slug()}" x-cloak x-show="selectedSchoolId === ${school.id()}">
+                            @template.layout.icon(name = "school", size = 16)
+                            پرتال عمومی
+                        </a>
+                    @endif
+                @endfor
+                @if(!navbar.schools().isEmpty())
+                    <a class="app-navbar-notifications" href="/notifications" x-school-link
+                       aria-label="اعلان‌ها" :aria-label="notificationLabel()"
+                       :aria-current="onNotificationsPage ? 'page' : null">
+                        @template.layout.icon(name = "bell", size = 19)
+                        <span class="is-sr-only">اعلان‌ها</span>
+                        <span class="tag is-primary is-light" aria-hidden="true" x-cloak
+                              x-show="unreadNotifications > 0" x-text="formatCount(unreadNotifications)"></span>
+                    </a>
+                @endif
+                <button type="button" class="app-theme-switch" @click="toggleTheme()"
+                        :aria-label="dark ? 'تغییر به حالت روز' : 'تغییر به حالت شب'">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                        <g x-show="dark"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></g>
+                        <path x-show="!dark" d="M21 13A9 9 0 0 1 11 3a7 7 0 0 0 10 10Z"/>
+                    </svg>
                 </button>
-                <div id="app-account-menu" class="app-topbar-dropdown" x-cloak x-show="personOpen">
-                    <button type="button" class="app-sidebar-account-item" @click="logout">خروج</button>
+                <div class="app-topbar-menu app-topbar-account" @click.outside="personOpen = false">
+                    <button type="button" class="app-topbar-control app-topbar-person" aria-controls="app-account-menu"
+                            aria-label="منوی حساب کاربری ${navbar.fullName()}"
+                            :aria-expanded="personOpen" @click="personOpen = !personOpen; schoolOpen = false; roleOpen = false">
+                        <span class="app-topbar-avatar" aria-hidden="true">@template.layout.icon(name = "person", size = 16)</span>
+                        <span class="app-topbar-label">${navbar.fullName()}</span>
+                        <span class="app-topbar-chevron" aria-hidden="true"></span>
+                    </button>
+                    <div id="app-account-menu" class="app-topbar-dropdown" x-cloak x-show="personOpen">
+                        <a class="app-sidebar-account-item" href="/dashboard#account-contact" x-school-link @click="personOpen = false">ویرایش شماره تلفن</a>
+                        <button type="button" class="app-sidebar-account-item" @click="logout">خروج</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -124,11 +143,11 @@
 
     <aside class="app-sidebar menu" id="app-sidebar" :class="{ 'is-open': menuOpen }" aria-label="صفحه‌های مدرسه">
         <div class="app-sidebar-header">
-            <a class="app-sidebar-brand" href="/dashboard">رشدِاندیشه</a>
+            <a class="app-sidebar-brand" href="/dashboard" x-school-link>رشدِاندیشه</a>
             <button type="button" class="delete app-sidebar-close" aria-label="بستن منو" @click="menuOpen = false"></button>
         </div>
         <ul class="menu-list">
-            <li><a href="/dashboard">@template.layout.icon(name = "dashboard", size = 16)<span>پیشخوان</span></a></li>
+            <li><a href="/dashboard" x-school-link>@template.layout.icon(name = "dashboard", size = 16)<span>پیشخوان اصلی</span></a></li>
             @if(navbar.platformAdmin())
                 <%-- فقط برای مدیر پلتفرم (iam.platform_admins)؛ فقط نمایش - مجوز را API پلتفرم می‌سنجد --%>
                 <li><a href="/platform/holidays" data-platform-link>تعطیلی‌های سراسری</a></li>
@@ -145,7 +164,7 @@
                     </button>
                     <ul class="menu-list" id="sidebar-group-${group.id()}-list" x-show="isGroupOpen('${group.id()}')">
                         @for(var link : group.links())
-                            <li><a href="${link.href()}" x-show="${link.visibleWhen("selectedRole", "permissions")}">@template.layout.icon(name = link.icon(), size = 16)<span>${link.label()}</span></a></li>
+                            <li><a href="${link.href()}" x-show="${link.visibleWhen("selectedRole", "permissions")}" x-school-link>@template.layout.icon(name = link.icon(), size = 16)<span>${link.label()}</span></a></li>
                         @endfor
                     </ul>
                 </div>
@@ -172,6 +191,11 @@
                 @endfor
                 <hr class="navbar-divider">
             @endif
+            @for(var school : navbar.schools())
+                @if(school.slug() != null && !school.slug().isBlank())
+                    <a class="app-sidebar-account-item" href="/s/${school.slug()}" x-show="selectedSchoolId === ${school.id()}">پرتال عمومی</a>
+                @endif
+            @endfor
             <button type="button" class="app-sidebar-account-item" @click="logout">خروج</button>
         </div>
     </aside>

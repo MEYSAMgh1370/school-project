@@ -141,6 +141,10 @@ public interface IamFacade {
      */
     MembershipInfo addMember(String email, String fullName, Long schoolId, String roleCode);
 
+    InvitedMember addMemberWithInvite(String email, String fullName, Long schoolId, String roleCode);
+
+    record InvitedMember(MembershipInfo membership, Optional<InviteIssued> invitation) {}
+
     /**
      * فعال/غیرفعال کردن یک Membership خاص با شناسه‌ی آن، در محدوده‌ی همان
      * مدرسه. این دقیقاً همان

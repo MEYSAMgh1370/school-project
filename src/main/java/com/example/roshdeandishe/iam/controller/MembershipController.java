@@ -4,6 +4,7 @@ import com.example.roshdeandishe.iam.IamFacade;
 import com.example.roshdeandishe.iam.IamFacade.MembershipInfo;
 import com.example.roshdeandishe.iam.dto.request.CreateMembershipRequest;
 import com.example.roshdeandishe.iam.dto.response.InviteTokenResponse;
+import com.example.roshdeandishe.iam.dto.response.MemberInvitationResponse;
 import com.example.roshdeandishe.iam.dto.response.MemberNameResponse;
 import com.example.roshdeandishe.iam.dto.response.AddedMembershipResponse;
 import com.example.roshdeandishe.iam.dto.response.MembershipResponse;
@@ -53,6 +54,19 @@ public class MembershipController {
         // کاربرِ از قبل فعال دعوت‌نامه نمی‌گیرد؛ پس باید خودش بفهمد که به مدرسه‌ای اضافه شده است.
         boolean notified = info.hasPassword() && iamFacade.notifyAddedToSchool(schoolId, info.membershipId());
         return AddedMembershipResponse.from(info, notified);
+    }
+
+    @PostMapping("/with-invite")
+    @RequiresPermission("MEMBERSHIP_MANAGE")
+    public MemberInvitationResponse addAndInvite(@PathVariable Long schoolId, @RequestBody CreateMembershipRequest request) {
+        TenantContext.requireMatches(schoolId);
+        var added = iamFacade.addMemberWithInvite(request.email(), request.fullName(), schoolId, request.roleCode());
+        MembershipInfo info = added.membership();
+        boolean notified = info.hasPassword() && iamFacade.notifyAddedToSchool(schoolId, info.membershipId());
+        var invitation = added.invitation()
+                .map(issued -> new InviteTokenResponse(issued.emailSent() ? null : issued.token(), true, issued.emailSent()))
+                .orElseGet(() -> new InviteTokenResponse(null, false, false));
+        return new MemberInvitationResponse(AddedMembershipResponse.from(info, notified), invitation);
     }
 
     @GetMapping

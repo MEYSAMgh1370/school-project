@@ -46,7 +46,7 @@ window.Calendar = (function () {
         }
         let id = null;
         try {
-            id = localStorage.getItem('selectedSchoolId');
+            id = window.Alpine?.store('nav')?.selectedSchoolId ?? localStorage.getItem('selectedSchoolId');
         } catch (e) {
             // حالت خصوصی/مسدود: مثل navbar، اولین مدرسه
         }

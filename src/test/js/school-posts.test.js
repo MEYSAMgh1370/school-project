@@ -594,3 +594,20 @@ test('school API leaves the multipart boundary to the browser and reads media wi
     assert.equal(media.type, 'video/mp4');
     assert.equal(await media.text(), 'video');
 });
+
+test('story mode applies to both the publisher draft and the feed with a school parameter', async () => {
+    const previous = global.location;
+    try {
+        global.location = { search: '?school=7&stories' };
+        SchoolApi.request = async (_, __, url) => url.endsWith('/audiences') ? [] : list();
+        for (const publisher of [true, false]) {
+            const page = newPage(publisher);
+            await page.changeSchool(7);
+            assert.equal(page.kind, 'STORY');
+            if (publisher) assert.equal(page.draft.kind, 'STORY');
+            page.destroy();
+        }
+    } finally {
+        global.location = previous;
+    }
+});

@@ -1,4 +1,31 @@
 document.addEventListener('alpine:init', () => {
+    Alpine.data('dashboardMetric', (path, permission) => {
+        let generation = 0;
+        return {
+            value: null,
+            error: false,
+            loading: false,
+            async refresh(nav) {
+                const request = ++generation;
+                const id = nav.selectedSchoolId;
+                this.value = null;
+                this.error = false;
+                const allowed = id && nav.permissions.includes(permission);
+                this.loading = Boolean(allowed);
+                if (!allowed) return;
+                try {
+                    const value = await SchoolApi.request(id, 'GET', '/api/admin/schools/' + id + '/' + path,
+                        undefined, {});
+                    if (generation === request) this.value = value;
+                } catch (error) {
+                    if (generation === request && !error.blocking) this.error = true;
+                } finally {
+                    if (generation === request) this.loading = false;
+                }
+            }
+        };
+    });
+
     // فیلد شماره تلفن روی پیشخوان - قدم اول برای اتصال ربات بله و ورود با
     // کد پیامکی (UX_ROADMAP.md §6.6 مورد ۳). مقدار اولیه از رندر سمت سرور
     // می‌آید (profile.phoneNumber از IamFacade.findUser، از طریق data-phone-number

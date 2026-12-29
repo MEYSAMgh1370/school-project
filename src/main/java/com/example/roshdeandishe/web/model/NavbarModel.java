@@ -2,6 +2,7 @@ package com.example.roshdeandishe.web.model;
 
 import com.example.roshdeandishe.school.SchoolFacade.WeekStart;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -64,7 +65,12 @@ public record NavbarModel(String fullName, List<SchoolOption> schools, Map<Long,
      *                        (academic-year.md فاز ۱)؛ ناوبار و پیشخوان آن را نشان می‌دهند.
      */
     public record SchoolOption(Long id, String name, List<String> roles, Map<String, List<String>> rolePermissions,
-                               WeekStart weekStart, String currentYear) {
+                               WeekStart weekStart, String currentYear, LocalDate today, String slug) {
+
+        public SchoolOption(Long id, String name, List<String> roles, Map<String, List<String>> rolePermissions,
+                            WeekStart weekStart, String currentYear) {
+            this(id, name, roles, rolePermissions, weekStart, currentYear, LocalDate.now(), null);
+        }
 
         /** بدون Permission، هفته‌ی شنبه‌محور و بدونِ سالِ جاری (صفحه‌هایی که فقط نقش‌های سیستمی دارند و در تست‌ها). */
         public SchoolOption(Long id, String name, List<String> roles) {

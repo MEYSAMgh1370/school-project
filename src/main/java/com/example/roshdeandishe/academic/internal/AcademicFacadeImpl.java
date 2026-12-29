@@ -167,6 +167,16 @@ class AcademicFacadeImpl implements AcademicFacade {
     }
 
     @Override
+    public StudentCounts studentCounts(Long schoolId) {
+        return studentRepository.counts(schoolId, List.of(StudentStatus.ACTIVE, StudentStatus.PENDING));
+    }
+
+    @Override
+    public List<GradeAverage> gradeAverages(Long schoolId, String academicYear) {
+        return gradeRepository.averages(schoolId, AcademicYearCodes.canonical(academicYear));
+    }
+
+    @Override
     public List<StudentInfo> listStudents(Long schoolId) {
         return studentRepository.findBySchoolIdAndStatusIn(schoolId, List.of(StudentStatus.ACTIVE, StudentStatus.PENDING))
                 .stream()

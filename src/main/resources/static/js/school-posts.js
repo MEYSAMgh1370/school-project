@@ -27,6 +27,7 @@ document.addEventListener('alpine:init', () => {
         searchInput: '',
         query: '',
         page: 0,
+        storyCards: false,
         items: [],
         hasNext: false,
         hasLoaded: false,
@@ -153,7 +154,8 @@ document.addEventListener('alpine:init', () => {
             this.pendingWithdrawal = null;
             this.pendingPublication = null;
             this.feedClock = null;
-            this.kind = dashboard || globalThis.location?.search === '?stories' ? 'STORY' : 'ANNOUNCEMENT';
+            this.kind = dashboard || new URLSearchParams(globalThis.location?.search).has('stories') ? 'STORY' : 'ANNOUNCEMENT';
+            if (publisher && this.kind === 'STORY') this.draft.kind = 'STORY';
             this.searchInput = '';
             this.query = '';
             this.page = 0;

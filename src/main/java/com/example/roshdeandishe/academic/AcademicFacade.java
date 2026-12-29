@@ -48,6 +48,16 @@ public interface AcademicFacade {
      */
     List<StudentInfo> listStudents(Long schoolId);
 
+    StudentCounts studentCounts(Long schoolId);
+
+    record StudentCounts(long students, long classes) {}
+
+    List<GradeAverage> gradeAverages(Long schoolId, String academicYear);
+
+    record GradeAverage(Long courseId, String courseName, Integer gradeLevel, GradingTerm term,
+                        double average, long observations) {}
+
+
     /**
      * دانش‌آموزانِ یک کلاس: کسانی که همین الان در آن‌اند، به‌علاوه‌ی کسانی که در سالی در آن ثبت‌نام داشته‌اند
      * (با هر وضعیتِ فعلی) - برای دفتر نمراتِ کلاسِ یک سالِ قبل (academic-year.md فاز ۳). ClassNotFound اگر

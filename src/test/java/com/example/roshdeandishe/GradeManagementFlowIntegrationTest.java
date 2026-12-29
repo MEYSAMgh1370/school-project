@@ -279,6 +279,12 @@ class GradeManagementFlowIntegrationTest {
         MockHttpSession studentSession = registerAndLogin(studentEmail, "دانش‌آموز محدود");
         long studentId = enrollStudent(admin, studentEmail, "دانش‌آموز محدود", classId);
 
+        mockMvc.perform(get("/api/admin/schools/1/grades/averages").header("X-School-ID", "1")
+                        .param("academicYear", "1404-1405").session(studentSession))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(get("/api/admin/schools/1/students/counts").header("X-School-ID", "1").session(studentSession))
+                .andExpect(status().isForbidden());
+
         // STUDENT فقط GRADES_VIEW دارد، نه GRADES_EDIT - این کنترلر عمداً فقط
         // با GRADES_EDIT گیت شده تا نشتِ نمره‌ی هم‌کلاسی‌ها ممکن نباشد
         mockMvc.perform(get("/api/admin/schools/1/grades")

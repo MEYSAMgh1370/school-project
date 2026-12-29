@@ -12,8 +12,7 @@ document.addEventListener('alpine:init', () => {
         seq: 0,
 
         init() {
-            const saved = parseInt(localStorage.getItem('selectedSchoolId') || '', 10);
-            this.schoolId = Number.isInteger(saved) ? saved : null;
+            this.schoolId = this.$store.nav.selectedSchoolId;
             window.addEventListener('school-changed', (e) => {
                 this.schoolId = e.detail.id;
                 this.refresh();

@@ -378,6 +378,14 @@ class IamFacadeImpl implements IamFacade {
 
     @Override
     @Transactional
+    public InvitedMember addMemberWithInvite(String email, String fullName, Long schoolId, String roleCode) {
+        MembershipInfo member = addMember(email, fullName, schoolId, roleCode);
+        return new InvitedMember(member, member.hasPassword() ? Optional.empty()
+                : issueInviteToken(schoolId, member.membershipId()));
+    }
+
+    @Override
+    @Transactional
     public void setMembershipActive(Long schoolId, Long membershipId, boolean active) {
         SchoolMembershipEntity membership = schoolMembershipRepository.findByIdAndSchoolId(membershipId, schoolId)
                 .orElseThrow(() -> new IamException(new IamError.MembershipIdNotFound(membershipId)));

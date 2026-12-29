@@ -11,6 +11,7 @@ document.addEventListener('alpine:init', () => {
             loading: false,
             error: '',
             requestId: 0,
+            page: 0,
 
             selectSchool() {
                 const nav = this.$store.nav;
@@ -28,6 +29,7 @@ document.addEventListener('alpine:init', () => {
                 const schoolId = this.schoolId;
                 const requestId = ++this.requestId;
                 this.rows = [];
+                this.page = 0;
                 this.error = '';
                 this.loading = Boolean(schoolId);
                 if (!schoolId) {
@@ -110,6 +112,16 @@ document.addEventListener('alpine:init', () => {
             attendanceMessages
         ),
 
+        get days() {
+            const end = this.rows.length - this.page * 7;
+            return this.rows.slice(Math.max(0, end - 7), end);
+        },
+
+        dayName(iso) {
+            return new Intl.DateTimeFormat(document.documentElement.lang, { weekday: 'short', timeZone: 'UTC' })
+                .format(new Date(iso + 'T00:00:00Z'));
+        },
+
         coverage(row) {
             if (!row.schoolDay) {
                 return 'روز غیردرسی';
@@ -121,6 +133,57 @@ document.addEventListener('alpine:init', () => {
                 return 'کلاسی تعریف نشده است';
             }
             return Calendar.digits(row.classesTaken) + ' از ' + Calendar.digits(row.classesTotal) + ' کلاس ثبت شده';
+        }
+    }));
+
+    // Keep overall marks separate from individual courses. Weight each term by recorded
+    // scores so a small class cannot contribute as much as a large one by accident.
+    function averagePoints(rows, byTerm) {
+        const courses = rows.filter(row => row.courseId != null);
+        const series = courses.length ? courses : rows;
+        const groups = new Map();
+        for (const row of series) {
+            const key = byTerm ? row.term : row.courseId;
+            if (!groups.has(key)) {
+                const term = row.term === 'FIRST' ? 'نوبت اول' : 'نوبت دوم';
+                const course = row.courseId == null ? 'نمرهٔ کل' : row.courseName + ' · ' + Calendar.digits(row.gradeLevel);
+                groups.set(key, { label: byTerm ? term : course, total: 0, count: 0 });
+            }
+            const group = groups.get(key);
+            group.total += row.average * row.observations;
+            group.count += row.observations;
+        }
+        const keys = byTerm ? ['FIRST', 'SECOND'].filter(key => groups.has(key)) : [...groups.keys()];
+        return keys.map(key => {
+            const group = groups.get(key);
+            return { label: group.label, score: Number((group.total / group.count).toFixed(2)) };
+        });
+    }
+
+    Alpine.data('dashboardGradeAverages', () => ({
+        ...analyticsCard(
+            (root, id) => '/api/admin/schools/' + id + '/grades/averages?academicYear='
+                + encodeURIComponent(gradeYear(root, id)),
+            (root, id, nav) => nav.selectedRole === 'SCHOOL_ADMIN' && nav.permissions.includes('GRADES_EDIT')
+                && Boolean(gradeYear(root, id)),
+            rows => rows,
+            { entitled: 'بخش آموزش این مدرسه فعال نیست.', denied: 'دسترسی به دفتر نمرات لازم است.' }
+        ),
+        byTerm: false,
+        get points() {
+            return averagePoints(this.rows, this.byTerm);
+        },
+        get visiblePoints() {
+            return this.points.slice(this.page * 6, this.page * 6 + 6);
+        },
+        get line() {
+            const points = this.visiblePoints;
+            return points.map((point, index) =>
+                (index ? 'L' : 'M') + (index + 0.5) * 600 / points.length + ' ' + (160 - point.score * 8)).join(' ');
+        },
+        setView(byTerm) {
+            this.byTerm = byTerm;
+            this.page = 0;
         }
     }));
 
