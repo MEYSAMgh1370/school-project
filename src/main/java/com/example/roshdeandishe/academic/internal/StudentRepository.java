@@ -4,6 +4,7 @@ import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -17,6 +18,8 @@ interface StudentRepository extends JpaRepository<StudentEntity, Long> {
     Optional<StudentEntity> findLockedByUserIdAndSchoolId(Long userId, Long schoolId);
 
     List<StudentEntity> findBySchoolId(Long schoolId);
+
+    List<StudentEntity> findBySchoolIdAndIdIn(Long schoolId, Collection<Long> ids);
 
     List<StudentEntity> findBySchoolIdAndStatusIn(Long schoolId, java.util.Collection<com.example.roshdeandishe.academic.StudentStatus> statuses);
 

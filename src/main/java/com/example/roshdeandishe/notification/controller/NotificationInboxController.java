@@ -25,8 +25,8 @@ public class NotificationInboxController {
     }
 
     @GetMapping("/{key}")
-    public Item event(@PathVariable Long schoolId, @PathVariable String key) {
-        return inbox.event(schoolId, key);
+    public Item detail(@PathVariable Long schoolId, @PathVariable String key) {
+        return inbox.detail(schoolId, key);
     }
 
     @PutMapping("/{key}/read")

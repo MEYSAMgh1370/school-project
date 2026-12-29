@@ -32,12 +32,12 @@ class NavCatalogTest {
     }
 
     @Test
-    void everyLinkHasLabelDescriptionAndAtLeastOneRole() {
+    void everyLinkHasLabelDescriptionAndAnAccessRule() {
         allLinks().forEach(link -> {
             assertThat(link.href()).startsWith("/");
             assertThat(link.label()).isNotBlank();
             assertThat(link.description()).isNotBlank();
-            assertThat(link.roles()).as(link.href()).isNotEmpty();
+            assertThat(link.roles().isEmpty() && link.permissions().isEmpty()).as(link.href()).isFalse();
         });
     }
 
@@ -111,8 +111,11 @@ class NavCatalogTest {
     @Test
     void selfServiceLinksAreRoleOnlyAndManagementLinksNameTheirManagePermission() {
         allLinks().forEach(link -> {
-            if (link.href().startsWith("/my-") || link.href().equals("/yearly-plan")
-                    || link.href().equals("/school-feed")) {
+            if (link.href().equals("/my-extra-classes")) {
+                assertThat(link.permissions()).containsExactly("TIMETABLE_ASSIGNABLE");
+                assertThat(link.roles()).containsExactly("TEACHER", "STUDENT", "PARENT");
+            } else if (link.href().startsWith("/my-") || link.href().equals("/yearly-plan")
+                    || link.visibility() == NavCatalog.Visibility.ALL_SCHOOL_ROLES) {
                 // «من» و «برنامه‌ی سالانه» (خواندنش برای همه‌ی اعضاست): بدونِ Permission -
                 // GRADES_VIEW/FINANCE_VIEW را نقش‌های دیگر هم دارند
                 assertThat(link.permissions()).as(link.href()).isEmpty();
@@ -121,6 +124,14 @@ class NavCatalogTest {
             }
         });
         assertThat(permissionsOf("/timetable")).containsExactly("TIMETABLE_MANAGE");
+    }
+
+    @Test
+    void surveyAndDisciplinaryPagesExposeTheRightLinksForMembersAndManagers() {
+        assertThat(linkOf("/surveys").visibility()).isEqualTo(NavCatalog.Visibility.ALL_SCHOOL_ROLES);
+        assertThat(linkOf("/my-disciplinary-records").roles()).containsExactly("STUDENT", "PARENT");
+        assertThat(permissionsOf("/manage-surveys")).containsExactly("SURVEY_MANAGE");
+        assertThat(permissionsOf("/disciplinary-records")).containsExactly("DISCIPLINE_MANAGE");
     }
 
     @Test

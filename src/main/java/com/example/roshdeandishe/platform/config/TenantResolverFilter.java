@@ -112,6 +112,11 @@ public class TenantResolverFilter extends OncePerRequestFilter {
             // «غیبت‌های من»: همان استدلال /my-timetable (fetch آن /api/me است و schoolId از path می‌آید)
             "/my-attendance",
             "/approval-queue",
+            "/disciplinary-records", "/my-disciplinary-records", "/manage-surveys", "/surveys",
+            "/support-tickets", "/manage-support-tickets",
+            "/manage-counseling", "/my-counseling", "/counseling-notes",
+            "/manage-transport",
+            "/manage-extra-classes", "/my-extra-classes",
             // صفحه‌ی ثبت مدرسه: مدرسه هنوز وجود ندارد که schoolId داشته باشد
             "/schools/new",
             // درِ ورودی برنددار مدرسه (/s/{slug}): صفحه‌ی عمومی، بازدیدکننده

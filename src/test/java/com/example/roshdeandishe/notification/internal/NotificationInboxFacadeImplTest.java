@@ -16,6 +16,9 @@ import com.example.roshdeandishe.school.SchoolFacade;
 import com.example.roshdeandishe.school.SchoolFacade.ReminderEvent;
 import com.example.roshdeandishe.school.SchoolFacade.SchoolId;
 import com.example.roshdeandishe.school.SchoolFacade.SchoolInfo;
+import com.example.roshdeandishe.transportation.TransportationFacade;
+import com.example.roshdeandishe.transportation.TransportationFacade.Alert;
+import com.example.roshdeandishe.transportation.TransportationFacade.Kind;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -45,9 +48,10 @@ class NotificationInboxFacadeImplTest {
     private final ExamFacade exams = mock(ExamFacade.class);
     private final FinanceFacade finance = mock(FinanceFacade.class);
     private final SchoolFacade schools = mock(SchoolFacade.class);
+    private final TransportationFacade transportation = mock(TransportationFacade.class);
     private final NotificationReadRepository reads = mock(NotificationReadRepository.class);
     private final NotificationInboxFacadeImpl inbox = new NotificationInboxFacadeImpl(
-            iam, academic, exams, finance, schools, reads);
+            iam, academic, exams, finance, schools, transportation, reads);
 
     @BeforeEach
     void setViewer() {
@@ -111,11 +115,47 @@ class NotificationInboxFacadeImplTest {
         when(schools.reminderRoleCodes(school)).thenReturn(Optional.of(Set.of("PARENT")));
         when(schools.dueReminderEvents(eq(school), any())).thenReturn(List.of(new ReminderEvent(8L, date, "رویداد", 2)));
 
-        assertThat(inbox.event(SCHOOL, key)).isEqualTo(inbox.list(SCHOOL, 0, 1).items().getFirst());
-        assertThat(inbox.event(SCHOOL, key).href()).isEqualTo("/notifications?event=" + key);
+        assertThat(inbox.detail(SCHOOL, key)).isEqualTo(inbox.list(SCHOOL, 0, 1).items().getFirst());
+        assertThat(inbox.detail(SCHOOL, key).href()).isEqualTo("/notifications?event=" + key);
 
         when(schools.reminderRoleCodes(school)).thenReturn(Optional.of(Set.of("TEACHER")));
-        assertThatThrownBy(() -> inbox.event(SCHOOL, key)).isInstanceOf(NotificationException.class);
+        assertThatThrownBy(() -> inbox.detail(SCHOOL, key)).isInstanceOf(NotificationException.class);
         assertThat(inbox.list(SCHOOL, 0, 1).items()).isEmpty();
+    }
+
+    @Test
+    void transportCorrectionReplacesReadAlertAndRechecksGuardianAccess() {
+        LocalDate tripDate = LocalDate.now(SchoolInfo.DEFAULT_ZONE);
+        UserId wardAccount = new UserId(42L);
+        when(iam.findActiveRoleCodes(VIEWER, SCHOOL)).thenReturn(Set.of("PARENT"));
+        when(academic.listWards(VIEWER.value(), SCHOOL))
+                .thenReturn(List.of(new StudentInfo(new StudentId(STUDENT), wardAccount.value(), SCHOOL, null)));
+        when(iam.findUser(wardAccount)).thenReturn(Optional.of(
+                new IamFacade.UserProfile(wardAccount, null, "دانش‌آموز نمونه", null)));
+        when(transportation.guardianAlerts(eq(SCHOOL), eq(VIEWER.value()), any()))
+                .thenReturn(List.of(new Alert(9, STUDENT, tripDate, Kind.BOARDING, false, false)));
+
+        var original = inbox.detail(SCHOOL, "TRANSPORT-9");
+        assertThat(original.type()).isEqualTo(Type.TRANSPORT);
+        assertThat(original.dueDate()).isEqualTo(tripDate);
+        assertThat(original.title()).contains("سوار شدن", "دانش‌آموز نمونه");
+        assertThat(original.href()).isEqualTo("/notifications?event=TRANSPORT-9");
+        inbox.markRead(SCHOOL, original.key());
+        verify(reads).markRead(SCHOOL, VIEWER.value(), original.key());
+
+        when(transportation.guardianAlerts(eq(SCHOOL), eq(VIEWER.value()), any()))
+                .thenReturn(List.of(new Alert(10, STUDENT, tripDate, Kind.BOARDING, true, true)));
+        var corrected = inbox.list(SCHOOL, 0, 10);
+        assertThat(corrected.unreadCount()).isEqualTo(1);
+        assertThat(corrected.items()).singleElement().satisfies(item -> {
+            assertThat(item.key()).isEqualTo("TRANSPORT-10");
+            assertThat(item.title()).contains("لغو ثبت");
+        });
+        assertThatThrownBy(() -> inbox.detail(SCHOOL, original.key())).isInstanceOf(NotificationException.class);
+
+        when(academic.listWards(VIEWER.value(), SCHOOL)).thenReturn(List.of());
+        assertThat(inbox.list(SCHOOL, 0, 10).items()).isEmpty();
+        assertThatThrownBy(() -> inbox.markRead(SCHOOL, "TRANSPORT-10")).isInstanceOf(NotificationException.class);
+        verify(reads, never()).markRead(SCHOOL, VIEWER.value(), "TRANSPORT-10");
     }
 }

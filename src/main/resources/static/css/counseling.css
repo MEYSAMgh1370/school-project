@@ -1,0 +1,62 @@
+.counseling-content {
+    max-inline-size: 54rem;
+}
+
+.counseling-line,
+.counseling-fields {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-4);
+}
+
+.counseling-line {
+    justify-content: space-between;
+}
+
+.counseling-line > .title {
+    margin-block-end: 0;
+}
+
+.counseling-line > .title,
+.counseling-line > p,
+.counseling-note-text {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.counseling-fields > .field {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+}
+
+.counseling-fields .select select {
+    max-inline-size: 100%;
+    text-overflow: ellipsis;
+}
+
+.counseling-notes {
+    list-style: none;
+}
+
+.counseling-note-text {
+    white-space: pre-wrap;
+}
+
+.counseling-dialog {
+    margin: auto;
+    inline-size: min(32rem, calc(100% - var(--space-6)));
+    max-block-size: calc(100% - var(--space-6));
+    overflow: auto;
+    color: var(--bulma-text);
+    border: 1px solid var(--bulma-border);
+}
+
+.counseling-dialog:not([open]) {
+    display: none;
+}
+
+.counseling-dialog::backdrop {
+    background: var(--bulma-text);
+    opacity: 0.4;
+}

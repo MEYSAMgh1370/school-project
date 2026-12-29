@@ -1,0 +1,61 @@
+.support-tickets-content {
+    max-inline-size: 54rem;
+}
+
+.support-ticket-line,
+.support-ticket-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+}
+
+.support-ticket-line {
+    justify-content: space-between;
+}
+
+.support-ticket-line > .title {
+    margin-block-end: 0;
+}
+
+.support-ticket-line > .title,
+.support-ticket-line > p,
+.support-ticket-message-text {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.support-ticket-filters > .field {
+    flex: 1 1 13rem;
+    min-inline-size: 0;
+}
+
+.support-ticket-message-text {
+    white-space: pre-wrap;
+}
+
+.support-ticket-message {
+    border-inline-start: var(--space-1) solid var(--bulma-border);
+}
+
+.support-ticket-message-staff {
+    border-inline-start-color: var(--bulma-primary);
+}
+
+.support-ticket-dialog {
+    margin: auto;
+    inline-size: min(32rem, calc(100% - var(--space-6)));
+    max-block-size: calc(100% - var(--space-6));
+    overflow: auto;
+    color: var(--bulma-text);
+    border: 1px solid var(--bulma-border);
+}
+
+.support-ticket-dialog:not([open]) {
+    display: none;
+}
+
+.support-ticket-dialog::backdrop {
+    background: var(--bulma-text);
+    opacity: 0.4;
+}

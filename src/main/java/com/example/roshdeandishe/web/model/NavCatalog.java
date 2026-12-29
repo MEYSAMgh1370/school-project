@@ -30,8 +30,16 @@ public final class NavCatalog {
 
     private static final List<Group> GROUPS = List.of(
             new Group("school", "مدرسه", List.of(
+                    new Link("/support-tickets", "درخواست‌های پشتیبانی من", "ارسال درخواست به مدرسه و پیگیری پاسخ‌ها",
+                            SYSTEM_ROLES, List.of()).withVisibility(Visibility.ALL_SCHOOL_ROLES).withIcon("share"),
+                    new Link("/manage-support-tickets", "مدیریت درخواست‌های پشتیبانی", "پاسخ‌گویی به درخواست‌های اعضای مدرسه",
+                            List.of(ADMIN), List.of(ADMIN)).withPermissions("SUPPORT_TICKET_MANAGE").withIcon("share"),
                     new Link("/school-feed", "اطلاعیه‌ها و استوری‌ها", "پیام‌های تازهٔ مدرسه",
                             SYSTEM_ROLES, List.of()).withVisibility(Visibility.ALL_SCHOOL_ROLES).withIcon("bell"),
+                    new Link("/surveys", "نظرسنجی‌ها", "شرکت در نظرسنجی‌های مدرسه",
+                            SYSTEM_ROLES, List.of()).withVisibility(Visibility.ALL_SCHOOL_ROLES).withIcon("check"),
+                    new Link("/manage-surveys", "مدیریت نظرسنجی‌ها", "انتشار نظرسنجی و بررسی نتایج و گزارش‌ها",
+                            List.of(ADMIN), List.of(ADMIN)).withPermissions("SURVEY_MANAGE").withIcon("check"),
                     new Link("/school-posts", "انتشار پیام‌های مدرسه", "انتشار اطلاعیه و استوری برای اعضای مدرسه",
                             List.of(ADMIN), List.of(ADMIN)).withPermissions("SCHOOL_POST_MANAGE").withIcon("share"),
                     new Link("/school-portal", "صفحهٔ عمومی مدرسه", "ویرایش و انتشار اطلاعات عمومی",
@@ -55,6 +63,18 @@ public final class NavCatalog {
                     new Link("/bale-bot", "ربات بلهٔ مدرسه", "ثبت، تغییر توکن و حذف ربات اختصاصی مدرسه",
                             List.of(ADMIN), List.of()).withPermissions("BALE_BOT_MANAGE").withIcon("share"))),
             new Group("education", "آموزش", List.of(
+                    new Link("/manage-extra-classes", "مدیریت کلاس‌های تکمیلی", "برنامه‌ریزی و لغو جلسه‌های تکمیلی",
+                            List.of(ADMIN), List.of(ADMIN)).withPermissions("EXTRA_CLASS_MANAGE").withIcon("calendar"),
+                    new Link("/my-extra-classes", "کلاس‌های تکمیلی من", "مشاهدهٔ زمان و وضعیت جلسه‌های تکمیلی",
+                            List.of(TEACHER, STUDENT, PARENT), List.of()).withPermissions("TIMETABLE_ASSIGNABLE").withIcon("calendar"),
+                    new Link("/manage-transport", "سرویس مدرسه", "ثبت سوار و پیاده شدن و بررسی سابقهٔ اصلاحات",
+                            List.of(ADMIN), List.of(ADMIN)).withPermissions("TRANSPORT_CHECK_IN_MANAGE").withIcon("check"),
+                    new Link("/manage-counseling", "مدیریت جلسات مشاوره", "رزرو و تغییر زمان جلسات مشاوره",
+                            List.of(ADMIN), List.of(ADMIN)).withPermissions("COUNSELING_SCHEDULE_MANAGE").withIcon("calendar"),
+                    new Link("/my-counseling", "جلسات مشاورهٔ من", "مشاهدهٔ زمان و وضعیت جلسات مشاوره",
+                            List.of(STUDENT, PARENT), List.of()).withIcon("calendar"),
+                    new Link("/counseling-notes", "یادداشت‌های مشاوره", "مشاهده و ثبت یادداشت جلسات واگذارشده",
+                            List.of(), List.of()).withPermissions("COUNSELING_NOTES_MANAGE").withIcon("exam"),
                     new Link("/classes", "کلاس‌ها", "کلاس‌ها و ثبت‌نام دانش‌آموزان",
                             List.of(ADMIN, TEACHER), List.of(ADMIN, TEACHER)).withPermissions("CLASS_VIEW").withIcon("class"),
                     new Link("/timetable", "برنامه‌ی کلاسی", "زنگ‌ها و برنامهٔ هفتگی کلاس‌ها",
@@ -74,6 +94,10 @@ public final class NavCatalog {
                     // خودسرویسِ حضور و غیاب: دانش‌آموز غیبت/تأخیرِ خودش را می‌بیند و والد برای فرزندش عذر می‌فرستد
                     new Link("/my-attendance", "غیبت‌های من", "مشاهدهٔ غیبت و تأخیر و ارسال دلیل غیبت فرزندان",
                             List.of(STUDENT, PARENT), List.of(STUDENT, PARENT)).withIcon("check"),
+                    new Link("/disciplinary-records", "مدیریت سوابق انضباطی", "ثبت و اصلاح سوابق انضباطی دانش‌آموزان",
+                            List.of(ADMIN), List.of(ADMIN)).withPermissions("DISCIPLINE_MANAGE").withIcon("exam"),
+                    new Link("/my-disciplinary-records", "سوابق انضباطی", "مشاهدهٔ سوابق نهایی‌شدهٔ دانش‌آموز",
+                            List.of(STUDENT, PARENT), List.of()).withIcon("exam"),
                     // ثبت: «یکی از دو مجوز» (معلم ATTENDANCE_RECORD، مدیر ATTENDANCE_RECORD_ANY)
                     new Link("/attendance", "حضور و غیاب", "ثبت حضور و غیاب کلاس‌ها",
                             List.of(ADMIN, TEACHER), List.of(ADMIN, TEACHER))

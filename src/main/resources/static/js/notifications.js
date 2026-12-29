@@ -5,7 +5,8 @@ document.addEventListener('alpine:init', () => {
         EXAM: 'آزمون',
         INVOICE: 'شهریه',
         INSTALLMENT: 'قسط شهریه',
-        EVENT: 'رویداد مدرسه'
+        EVENT: 'رویداد مدرسه',
+        TRANSPORT: 'سرویس مدرسه'
     };
 
     Alpine.data('notificationsPage', () => ({
