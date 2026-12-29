@@ -4,6 +4,9 @@ Status: stages 1 and 2 are implemented for homework. Stages 3 through 5 and the 
 
 ## Start here in a new session
 
+The [Edu web design specification](edu-web-design.md) defines the visual target.
+Features shown with demo data still need the corresponding domain contract.
+
 > Read `openspec/changes/edu-backend-roadmap.md`. Check the current implementation and help me design the first unfinished slice. Use my published edu project as the frontend reference.
 
 1. Read [AGENTS.md](../../AGENTS.md), [the OpenSpec index](../project.md), and [current system behavior](../specs/current-system.md). Check the working tree, migrations, and relevant tests for features that may have landed since this roadmap was written.

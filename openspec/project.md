@@ -16,6 +16,8 @@ These OpenSpec documents are the curated entry point for current behavior, propo
 
 - [`architecture.md`](architecture.md) - verified architecture and deployment shape.
 - [`specs/current-system.md`](specs/current-system.md) - current product/module behavior and known limitations.
+- [Edu web design specification](changes/edu-web-design.md) - visual target for the JTE website, including mobile navigation, role dashboards, management screens and comparison criteria. Partly implemented.
+- [Edu comparison checklist](changes/edu-web-parity.md) - remaining screen changes in priority order, dependencies and visual acceptance checks (Persian).
 - [`changes/school-communications.md`](changes/school-communications.md) - implemented school announcements, expiring stories, and approved public portal profiles.
 - [`diagrams/iam-c4.md`](diagrams/iam-c4.md) - C4-style IAM context, container, component, and flow diagrams, with PlantUML sources.
 - [`conventions.md`](conventions.md) - development, testing, documentation, and frontend conventions.
@@ -28,7 +30,7 @@ These OpenSpec documents are the curated entry point for current behavior, propo
 - [`changes/class-plus-extra-classes.md`](changes/class-plus-extra-classes.md) - stage 6 scheduling and visibility for one-time extra classes.
 - [`changes/class-homework.md`](changes/class-homework.md) - class homework, direct teacher publication, text submissions, and returned feedback.
 - [`changes/homework-approval-queue.md`](changes/homework-approval-queue.md) - optional homework review, delegated decisions, and review history (V38–V39).
-- [`changes/edu-workspace-alignment.md`](changes/edu-workspace-alignment.md) - published edu layout applied to the signed-in toolbar, sidebar, and dashboard.
+- [`changes/edu-workspace-alignment.md`](changes/edu-workspace-alignment.md) - earlier implementation of the signed-in toolbar, sidebar, dashboard and members screen.
 - [`changes/eu-market-readiness.md`](changes/eu-market-readiness.md) - audit of the market-specific coupling in the current build (localization, calendar, currency, messaging, data protection, commercial surface) and the work items it implies; proposed 2026-10-03, **partly implemented**: W0 (`/fonts` served), W3 (`lang`/`dir`/font from the resolved locale), W2/W2b (the `Calendar` client seam and digits) and W9 (a per-school week start) are done and their current behavior is in `specs/current-system.md`; W1 (strings), W4 (currency), W6/W7 (data protection, commercial surface) and W8 (academic year) are not implemented; W5 was already done on master.
 - [`changes/invite-to-first-login.md`](changes/invite-to-first-login.md) - invited member's path from «افزودن» to the first dashboard: the invite is issued on add, the email and `/activate` name the school and role, token problems are explained up front, and activation signs the user in; implemented 2026-10-12; the teacher's first dashboard is still open.
 - [`changes/teacher-dashboard.md`](changes/teacher-dashboard.md) - the teacher's first dashboard: personal greeting and role summary, «کلاس‌های من» with student counts and today's attendance state, a clear no-class message, and the class-creation form hidden unless the role can manage classes; implemented 2026-10-12; teacher «برنامه‌ی امروز» added 2026-10-13.

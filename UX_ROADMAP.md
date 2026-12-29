@@ -6,6 +6,10 @@ current system specification. Use [`openspec/project.md`](openspec/project.md),
 [`openspec/specs/current-system.md`](openspec/specs/current-system.md), and the
 implementation/tests to determine current behavior.
 
+For web visuals use the [Edu web design specification](openspec/changes/edu-web-design.md).
+It supersedes earlier layout, component and styling choices in this roadmap.
+The engineering and access rules still apply.
+
 ## 1. Purpose & scope
 
 This roadmap began when only `login`, `register`, `activate`, and `dashboard`
@@ -26,10 +30,10 @@ edited JTE pages unless a current OpenSpec change supersedes them.
   `assemble(profile, memberships)` for pages that already fetched those for
   their own content — see `DashboardPageController`). Do not re-implement the
   school/role composition logic per page.
-- **Tenant selection is client-side only.** `localStorage.selectedSchoolId` /
-  `selectedRole` are the only source of "which school/role is active" (§11 Q2
-  in CLAUDE_LEGACY.md) — the server never knows this. Every management page:
-  - reads `selectedSchoolId` from `localStorage` on load;
+- **Tenant selection.** Use the navbar's active school for the current tab.
+  The navbar validates a school from the URL against the user's memberships
+  and falls back to the saved selection. Preserve the selected school in
+  school-scoped links. Every management page:
   - sends `X-School-ID` on every `/api/admin/**` call;
   - sends `X-XSRF-TOKEN` (read from the `XSRF-TOKEN` cookie) on every mutating
     call (POST/PUT/PATCH/DELETE);

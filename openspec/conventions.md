@@ -94,7 +94,11 @@ For schema changes:
 
 ## Frontend
 
-Use [`../FRONTEND.md`](../FRONTEND.md), [`../UX_ROADMAP.md`](../UX_ROADMAP.md), and [`../DESIGN.md`](../DESIGN.md) together, but verify stale roadmap statements against code.
+Use the [Edu web design specification](changes/edu-web-design.md) and
+[design guide](../DESIGN.md) for visual decisions. The published Edu screen
+takes precedence over conflicting layout and styling guidance in older documents.
+Use [frontend onboarding](../FRONTEND.md) and the [UX roadmap](../UX_ROADMAP.md)
+for implementation context. Verify current behavior against source and tests.
 
 Current frontend constraints:
 

@@ -1,25 +1,17 @@
 # Roshdeandishe — Design System
 
-**Status: PROPOSED 2026-10-07 — visual direction "Paper & Ink-Teal".**
-Replaces the "Paper & Turquoise" direction adopted 2026-09-27 once the
-token values below are implemented in `app.css` and the contrast sweep in
-§7 has been re-run against real pages. Until then, `app.css` is still the
-source of truth for shipped values (same rule as before: if this file and
-the CSS disagree, the CSS wins and this file gets corrected).
+**Current web direction — [published Edu](https://remix-school-project-9861.ai.studio/).**
+Use the [Edu web design specification](openspec/changes/edu-web-design.md) for all
+JTE visual decisions, including mobile navigation, responsive grids, headings,
+color and control placement. Use the published screen to settle visual differences.
+The [current system](openspec/specs/current-system.md#web-ui) and the CSS describe
+the implementation. The [screen checklist](openspec/changes/edu-web-parity.md)
+tracks the remaining differences.
 
-What this revision keeps and what it changes is recorded in §11, so nothing
-from the previous direction is dropped silently.
-
-Scope, authority and subordination are unchanged: this file governs the
-**JTE web UI only** (management pages and the student web channel). It is
-subordinate to the OpenSpec current-behavior docs for architecture, domain
-and access control, and to `UX_ROADMAP.md` §2 for binding shared UX
-patterns. The native Android student app (Kotlin + Compose) inherits the
-intent (§1) and color values (§4) but gets its own Material-based system —
-do not translate Bulma classes or these component rules into Compose.
-
-The zero-build and no-CDN rules in `CLAUDE_LEGACY.md` §2 still hold for
-everything in this file, including the new icon set (§5b).
+The Edu specification takes precedence over older visual guidance in this file,
+the UX roadmap, onboarding guide and page workflows. Keep the existing web stack,
+server-side access checks, accessible interactions and locale handling. The
+Android app retains its own design system.
 
 ---
 
@@ -30,10 +22,9 @@ School software for admins, teachers, students and parents. It should feel
 repetitive work that dominates a school day (entering 32 grades, marking
 attendance, checking a schedule).
 
-Every screen reduces cognitive load: one primary action per page, the most
-frequent task given the most visual weight, progressive disclosure for rare
-tasks, always-visible system status, feedback for every action, and a
-recovery path for every mistake. Persian-first, RTL-first.
+Give each task a clear primary action. Give the most
+frequent task the most visual weight. Reveal rare tasks on demand, show
+status, confirm actions and give people a way to recover. Persian-first, RTL-first.
 
 **Design for the moment of use, not the screenshot.** A screen is not done
 until it has been checked in the states it is actually used in: keyboard
@@ -46,6 +37,37 @@ is calmer *and* faster for a repeat user.
 ---
 
 ## 2. Tokens
+
+Use [Edu appearance](openspec/changes/edu-web-design.md#shared-appearance) and
+[breakpoints](openspec/changes/edu-web-design.md#shell-and-breakpoints). Use
+12px controls, 16px panels, a 24px story panel and 24px section spacing.
+Implement shared values in the existing CSS and Bulma 1.x bridge.
+
+## 3. Typography
+
+Keep the self-hosted Vazirmatn variable font. Match the reference's type roles
+through the shared layout and CSS. Management headings are 18/24px and heavy,
+greetings 20/24px and bold, navigation and tables 12/14px. The breakpoint is
+640px. Preserve headings, labels and reading order independently of visual size.
+
+## 4. Color
+
+Use slate surfaces, teal selections and gradient greeting, an amber review
+notice and category-colored icon backgrounds. Keep semantic status text.
+See [the palette and use of color](openspec/changes/edu-web-design.md#shared-appearance).
+
+## 4a. The dark scheme
+
+Honor the saved theme, falling back to the system preference. Keep both
+themes consistent across navigation and content. Verify contrast in both.
+
+<details>
+<summary>Historical Paper &amp; Ink-Teal proposal and Bulma measurements (2026-10-07)</summary>
+
+The original values and restrictions below are preserved for maintenance of
+older screens. The Edu specification governs new work.
+
+### Historical tokens
 
 Defined as CSS custom properties in `app.css`. Do not invent values outside
 these scales.
@@ -77,7 +99,7 @@ A downgrade to 0.9.x makes the bridge inert and needs a separate decision.
 
 ---
 
-## 3. Typography
+### Historical typography
 
 The mechanism is unchanged: hierarchy is a fixed subset of Bulma classes, so
 "never invent typography" stays checkable in review. One role is added
@@ -115,7 +137,7 @@ option. Never add a face through a CDN `<link>`.
 
 ---
 
-## 4. Color
+### Historical color
 
 Roles, not palettes: **primary** (the single accent), **neutrals**, and
 **success / warning / danger / info** for semantics.
@@ -212,7 +234,7 @@ read as status. Dark-scheme pairs are an open item (§13).
 
 ---
 
-## 4a. The dark scheme
+### Historical dark scheme
 
 Owned, not inherited (Bulma 1.0.4 ships a `prefers-color-scheme: dark`
 block, so the app renders dark for OS-dark users whether designed or not).
@@ -292,6 +314,8 @@ Hues stay; lightness and saturation change.
 
 ---
 
+</details>
+
 ## 5. Components
 
 The library is still **the set of `.jte` templates that exist**, plus the
@@ -306,12 +330,10 @@ sidebar fed by `NavCatalog`), `layout/page-header.jte`,
 `layout/school-scope.jte`, `layout/empty-state.jte` (§5c), and the page
 templates composed from Bulma primitives.
 
-Authenticated pages use the edu workspace styling. The sticky toolbar spans the
-viewport, and the grouped desktop sidebar starts below it. The slate canvas,
-white light-mode cards, and teal selection and welcome styles are scoped to
-the workspace. At mobile widths, school and role controls are in the drawer.
-The dashboard uses a compact welcome panel and a responsive overview-card grid.
-See [Edu workspace alignment](openspec/changes/edu-workspace-alignment.md).
+The shared target includes a sticky toolbar, a 256px sidebar from 768px,
+a phone drawer and role-specific bottom navigation. Use a section header with
+optional count, context and actions, a separate filter card and a contained
+table where the reference shows one. See the [screen rules](openspec/changes/edu-web-design.md#interior-and-public-screens).
 
 Rules carried over unchanged: modals are Bulma `modal` driven by Alpine,
 one open at a time, never `alert()`/`confirm()`; destructive actions are
@@ -319,29 +341,16 @@ one open at a time, never `alert()`/`confirm()`; destructive actions are
 trigger, over 2s a progress message; no skeleton until a page needs one;
 the landing slider is landing-page-only.
 
-## 5a. Adopted patterns (from the 2026-10-07 canvas)
+## 5a. Dashboard and existing workflow patterns
 
-Each is adopted as a pattern, not pre-built as a component. Build it the
-first time a page needs it, then record the template here.
+**Dashboard.** Follow the [Edu dashboard order](openspec/changes/edu-web-design.md#dashboard).
+Use one equal-tile grid with 2, 3, 4 or 6 columns by width. Preserve
+`NavCatalog` as the source for authorized destinations and keep the
+`data-shortcut` test hook. The former featured, half-width and row tiers
+describe earlier implementation choices. They no longer determine visual weight.
 
-**Featured shortcut.** On a dashboard, the single most frequent destination
-gets one full-width card (`radius-lg`, `shadow-sm`, section-size title).
-The next two get half-width cards. Everything else is a **list row**
-(below). The grouping must come from `NavCatalog` groups, so the dashboard
-and the sidebar always agree.
-
-**Built 2026-10-07 on the dashboard** (`dashboard.jte`, `dashboard.css`). The
-featured card, half-width cards and list rows are `NavCatalog.Tier` values
-(`FEATURED`, `CARD`, `ROW`) on each link; tier is fixed per link, not per role,
-because the selected role changes client-side and the layout must stay correct
-for any subset. Current assignment — **a product choice to confirm**:
-`/grades` featured; `/timetable` and `/exams` cards; everything else a row,
-grouped under its `NavCatalog` group label. Deviations from the canvas, each
-following this file over the mockup: the featured card is a plain card with a
-shadow, **not** primary-filled (§4.2 forbids primary as a content background);
-icon tiles are neutral, not tinted (§4.4 tints are for avatars only); the
-greeting is not built (copy decision). Dashboard shortcut anchors carry
-`data-shortcut`; tests count them by that attribute.
+The notes below record existing workflows and earlier decisions. Retain the
+behavior when adapting their appearance to Edu.
 
 **Built 2026-10-07 on grade entry** (`grades.jte`, `grades.js`, `grades.css`;
 client-side only — each grade is still one `POST`, no bulk endpoint):
@@ -554,7 +563,7 @@ every one should name the action that creates the first item (§13).
 
 ## 6. Interaction rules (additions to UX_ROADMAP §2)
 
-UX_ROADMAP §2 remains binding. Additions:
+Keep the shared behavior in UX_ROADMAP §2. Use these interaction defaults where the published screen leaves the choice open.
 
 - One primary action per page. On desktop, at **inline-end** of the page
   header; **on mobile, in a bottom action bar** when the page is a long
@@ -659,15 +668,15 @@ in the PR or commit description when the work calls for one.
 
 ## 10. Screen reference
 
-Until implemented, the reference designs are the 2026-10-07 canvas
-artboards: grade entry (list), grade entry (keyboard open / focus mode),
-grade entry (review after failed submit), and the principal dashboard.
-Once built, `dashboard.jte` and the grade-entry page become the reference
-implementations; new pages should look like their siblings.
+Compare each screen with the [published Edu workspace](https://remix-school-project-9861.ai.studio/)
+using the [comparison procedure](openspec/changes/edu-web-design.md#implementation-and-acceptance).
+The October canvas and existing JTE screens are historical and implementation
+references respectively. Use the Edu shell and nearest matching screen for
+local-only tasks.
 
 ---
 
-## 11. Changes from "Paper & Turquoise" (decision record)
+## 11. Historical changes from "Paper & Turquoise" (2026-10-07)
 
 **Kept:** design intent's core (calm, one primary action, status, feedback),
 spacing and radius scales, motion, two shadow levels, Vazirmatn
@@ -706,7 +715,7 @@ modal and loading rules, all voice and date/digit conventions, the
 ## 12. Non-goals
 
 - A general Toast system (only the narrow undo bar, §5a).
-- Drawer / Wizard / DataGrid components.
+- General-purpose wizard and data-grid libraries. The Edu navigation drawer and bottom bar are in scope.
 - An icon **pack** or icon-font dependency (the vendored set in §5b is not
   one).
 - Carousels on authenticated pages.
@@ -715,7 +724,7 @@ modal and loading rules, all voice and date/digit conventions, the
 
 ---
 
-## 13. Open questions
+## 13. Historical questions from the October proposal
 
 1. **Implementation and sweep.** Move the §4 / §4a values into `app.css`,
    then measure computed styles across the component set and real pages in
