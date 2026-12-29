@@ -26,12 +26,13 @@
                 <button class="button is-light mt-3" type="button" x-show="eventKey || retryPage !== null"
                         @click="eventKey ? loadEvent() : load(retryPage)">تلاش دوباره</button>
             </div>
-            <p class="notification is-light" x-show="eventUnavailable" role="status">این یادآوری در دسترس نیست.</p>
+            <p class="notification is-light" x-show="eventUnavailable" role="status">این اعلان در دسترس نیست.</p>
             <template x-if="event">
                 <section class="box" aria-labelledby="notification-event-title">
-                    <p class="tag is-light mb-2">رویداد مدرسه</p>
+                    <p class="tag is-light mb-2" x-text="typeLabel(event.type)"></p>
                     <h2 class="title is-5 mb-3" id="notification-event-title" x-text="event.title"></h2>
-                    <p>تاریخ رویداد <time :datetime="event.dueDate" x-text="formatDate(event.dueDate)"></time></p>
+                    <p><span x-text="event.type === 'TRANSPORT' ? 'تاریخ سفر' : 'تاریخ رویداد'"></span>
+                        <time :datetime="event.dueDate" x-text="formatDate(event.dueDate)"></time></p>
                 </section>
             </template>
             <p class="notification is-success is-light" x-show="notice" x-text="notice" role="status"></p>

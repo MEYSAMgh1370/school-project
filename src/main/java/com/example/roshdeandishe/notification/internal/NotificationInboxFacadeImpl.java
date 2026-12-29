@@ -17,6 +17,7 @@ import com.example.roshdeandishe.school.SchoolFacade;
 import com.example.roshdeandishe.school.SchoolFacade.ReminderEvent;
 import com.example.roshdeandishe.school.SchoolFacade.SchoolId;
 import com.example.roshdeandishe.school.SchoolFacade.SchoolInfo;
+import com.example.roshdeandishe.transportation.TransportationFacade;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,6 +37,7 @@ import java.util.Set;
 class NotificationInboxFacadeImpl implements NotificationInboxFacade {
 
     private static final int UPCOMING_DAYS = 7;
+    private static final int RECENT_TRANSPORT_DAYS = 7;
     private static final int MAX_PAGE_SIZE = 50;
 
     private final IamFacade iam;
@@ -43,15 +45,18 @@ class NotificationInboxFacadeImpl implements NotificationInboxFacade {
     private final ExamFacade exams;
     private final FinanceFacade finance;
     private final SchoolFacade schools;
+    private final TransportationFacade transportation;
     private final NotificationReadRepository reads;
 
     NotificationInboxFacadeImpl(IamFacade iam, AcademicFacade academic, ExamFacade exams,
-                                FinanceFacade finance, SchoolFacade schools, NotificationReadRepository reads) {
+                                FinanceFacade finance, SchoolFacade schools, TransportationFacade transportation,
+                                NotificationReadRepository reads) {
         this.iam = iam;
         this.academic = academic;
         this.exams = exams;
         this.finance = finance;
         this.schools = schools;
+        this.transportation = transportation;
         this.reads = reads;
     }
 
@@ -69,15 +74,23 @@ class NotificationInboxFacadeImpl implements NotificationInboxFacade {
     }
 
     @Override
-    public Item event(Long schoolId, String key) {
+    public Item detail(Long schoolId, String key) {
         UserId viewer = iam.currentUserId();
         Set<String> roles = activeRoles(schoolId, viewer);
         SchoolId school = new SchoolId(schoolId);
-        LocalDate today = LocalDate.now(zoneOf(school));
-        Item event = eligibleEvents(school, roles, today).stream()
-                .filter(item -> item.key().equals(key))
+        ZoneId zone = zoneOf(school);
+        LocalDate today = LocalDate.now(zone);
+        List<Item> candidates;
+        if (key.startsWith(Type.TRANSPORT.name() + "-")) {
+            candidates = roles.contains("PARENT")
+                    ? transportItems(schoolId, viewer, wardNames(schoolId, viewer), today, zone) : List.of();
+        } else {
+            candidates = eligibleEvents(school, roles, today);
+        }
+        Item item = candidates.stream()
+                .filter(candidate -> candidate.key().equals(key))
                 .findFirst().orElseThrow(() -> new NotificationException(new NotificationError.InboxItemNotFound()));
-        return reads.findReadKeys(schoolId, viewer.value(), List.of(key)).contains(key) ? event.asRead() : event;
+        return reads.findReadKeys(schoolId, viewer.value(), List.of(key)).contains(key) ? item.asRead() : item;
     }
 
     @Override
@@ -111,19 +124,52 @@ class NotificationInboxFacadeImpl implements NotificationInboxFacade {
             });
         }
         if (roles.contains("PARENT")) {
-            for (var ward : academic.listWards(viewer.value(), schoolId)) {
-                if (!tuitionSubjects.containsKey(ward.id().value())) {
-                    String name = Optional.ofNullable(ward.userId()).map(UserId::new).flatMap(iam::findUser)
-                            .map(IamFacade.UserProfile::fullName).orElse("");
-                    tuitionSubjects.put(ward.id().value(), name.isBlank() ? "" : " — " + name);
-                }
-            }
+            Map<Long, String> wards = wardNames(schoolId, viewer);
+            wards.forEach((studentId, name) -> tuitionSubjects.putIfAbsent(studentId, subjectSuffix(name)));
+            items.addAll(transportItems(schoolId, viewer, wards, today, zone));
         }
         addTuitionItems(schoolId, tuitionSubjects, zone, through, items);
 
         items.addAll(eligibleEvents(school, roles, today));
         return items.stream().distinct().sorted(Comparator.comparing(Item::overdue)
                 .thenComparing(Item::dueDate).thenComparing(Item::key)).toList();
+    }
+
+    private Map<Long, String> wardNames(long schoolId, UserId viewer) {
+        Map<Long, String> wards = new LinkedHashMap<>();
+        for (var ward : academic.listWards(viewer.value(), schoolId)) {
+            String name = Optional.ofNullable(ward.userId()).map(UserId::new).flatMap(iam::findUser)
+                    .map(IamFacade.UserProfile::fullName).orElse("");
+            wards.put(ward.id().value(), name);
+        }
+        return wards;
+    }
+
+    private List<Item> transportItems(long schoolId, UserId viewer, Map<Long, String> wards,
+                                      LocalDate today, ZoneId zone) {
+        if (wards.isEmpty()) {
+            return List.of();
+        }
+        Instant since = today.minusDays(RECENT_TRANSPORT_DAYS).atStartOfDay(zone).toInstant();
+        return transportation.guardianAlerts(schoolId, viewer.value(), since).stream()
+                .filter(alert -> wards.containsKey(alert.studentId()))
+                .map(alert -> transportItem(alert, wards.get(alert.studentId())))
+                .toList();
+    }
+
+    private static Item transportItem(TransportationFacade.Alert alert, String name) {
+        String action = switch (alert.kind()) {
+            case BOARDING -> "سوار شدن به سرویس";
+            case DROP_OFF -> "پیاده شدن از سرویس";
+        };
+        String status = alert.voided() ? "لغو ثبت " : alert.corrected() ? "اصلاح ثبت " : "ثبت ";
+        String key = Type.TRANSPORT.name() + "-" + alert.id();
+        return new Item(key, Type.TRANSPORT, status + action + subjectSuffix(name), alert.tripDate(), false, false,
+                "/notifications?event=" + key);
+    }
+
+    private static String subjectSuffix(String name) {
+        return name.isBlank() ? "" : " — " + name;
     }
 
     private Set<String> activeRoles(Long schoolId, UserId viewer) {

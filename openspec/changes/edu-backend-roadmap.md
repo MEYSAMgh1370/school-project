@@ -1,6 +1,6 @@
 # Edu backend roadmap
 
-Status: stages 1 and 2 implemented for homework. Stages 3 and 4 are implemented. Later stages are proposed. Product decisions are open unless recorded in a feature proposal or decision record.
+Status: stages 1 and 2 are implemented for homework. Stages 3 through 5 and the stage 6 support ticket, counseling, transport, and extra-class backend slices are implemented. The remaining Class Plus work and stage 7 are proposed.
 
 ## Start here in a new session
 
@@ -23,8 +23,8 @@ The school app already has class enrollment, grades, exams, daily attendance and
 | 2 | Approval queue | Implemented for homework with a school opt-in, delegated review, publication on approval, change requests, rejection, and decision history. See the [homework approval queue](homework-approval-queue.md). Extensions to exams, teaching materials, and announcements remain proposed. |
 | 3 | Notification center and dashboard analytics | Implemented. See [notification center](notification-center.md) and [dashboard analytics](dashboard-analytics.md). Dashboard amounts depend on the [monetary unit](finance-monetary-unit.md) decision. |
 | 4 | Announcements, stories, and public portal | Implemented. Role-scoped member announcements, 24-hour member stories, and an administrator-approved public profile on `/s/{slug}`. See [school communications](school-communications.md). |
-| 5 | Disciplinary records and surveys | For discipline, decide staff access, corrections, guardian visibility, and notification policy. For surveys, decide audience, response limits, anonymity, aggregate-result visibility, and abuse reporting. Give the two workflows separate permissions and verification scenarios. |
-| 6 | Class Plus | Start with support tickets and replies. Plan counseling appointments and notes, transport check-ins and guardian notifications, extra classes, and the teaching-material library as separate slices. Per-period attendance is explicitly undecided in edu and remains an open product decision. |
+| 5 | Disciplinary records and surveys | Implemented. Staff and family record pages use the audited record APIs. Managers publish and close surveys and review totals and reports. Eligible members can vote once and report a survey from their feed. See the [stage 5 contract](disciplinary-records-and-surveys.md). |
+| 6 | Class Plus | Implemented [support tickets](class-plus-support-tickets.md), [counseling appointments and notes](class-plus-counseling.md), [transport staff pages, check-in APIs, and in-app guardian alerts](class-plus-transport.md), and [extra-class APIs and web pages](class-plus-extra-classes.md). The teaching-material library is proposed. Per-period attendance remains an open product decision. |
 | 7 | Profile editing | Extend the existing account profile with display name and avatar. Keep email-change design separate because email participates in sign-in and password recovery. Decide how a new email is verified before it becomes active. |
 
 Stages express the suggested delivery order. If publication requires approval from the first release, bring the minimum homework review and decision history from stage 2 into stage 1.
@@ -58,4 +58,10 @@ Implemented in the [class homework change](class-homework.md), which records the
 | Notification center | Implemented | [Notification center](notification-center.md) |
 | Dashboard analytics | Implemented | [Dashboard analytics](dashboard-analytics.md) |
 | Announcements, stories, and public portal | Implemented | [School communications](school-communications.md) |
+| Disciplinary records | Implemented | [Disciplinary records](disciplinary-records-and-surveys.md#disciplinary-records) |
+| Surveys | Implemented | [Surveys](disciplinary-records-and-surveys.md#surveys) |
+| Class Plus support tickets and replies | Implemented | [Support tickets and replies](class-plus-support-tickets.md) |
+| Class Plus counseling appointments and notes | Implemented | [Counseling appointments and notes](class-plus-counseling.md) |
+| Class Plus transport check-ins and guardian notifications | Implemented | [Transport check-ins and guardian notifications](class-plus-transport.md) |
+| Class Plus extra classes | Implemented | [Extra classes](class-plus-extra-classes.md) |
 | Later stages | Proposed | See the implementation order above |

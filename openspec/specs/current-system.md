@@ -267,6 +267,48 @@ Evidence:
 - `academic` and `finance` package controllers and facades.
 - `Finance*FlowIntegrationTest`, `Expense*FlowIntegrationTest`, `Grade*FlowIntegrationTest`, and related tests.
 
+## Disciplinary Records And Surveys
+
+Disciplinary records use the `ACADEMIC` module and the `DISCIPLINE_MANAGE` permission. Authorized staff create drafts, finalize them, and make corrections with a reason and the expected revision. The audit trail preserves each version with its actor and timestamp. Active students and linked guardians can read the current finalized records for their permitted students. This workflow sends no automatic alerts.
+
+Surveys use the `SCHOOL_COMMUNICATIONS` module and the separate `SURVEY_MANAGE` permission. Managers publish a single-choice question to selected school roles and can close voting. Each eligible account can vote once even if it holds multiple selected roles. Participation and option totals are stored separately. Managers see aggregate totals and review reports submitted by eligible members. Both staff permissions are granted to school administrators and can be delegated independently. See the [stage 5 API contract](../changes/disciplinary-records-and-surveys.md).
+
+The web pages use the shared school selector and sidebar. `/disciplinary-records` provides draft creation, finalization, correction, and revision history. `/my-disciplinary-records` lists finalized records for the caller's own student record and linked children. `/manage-surveys` handles publication, closure, results, and reports. `/surveys` is the member feed for eligible ballots and reports. The discipline pages obtain student names from the same school and family access rules as the records API.
+
+## Class Plus Support Tickets
+
+Active school members can open text tickets and read or reply to their own threads through `/api/me/schools/{schoolId}/support-tickets`. Authorized staff use `/api/admin/schools/{schoolId}/support-tickets` to review the school queue, reply, and close tickets. The staff routes require `SCHOOL_COMMUNICATIONS` and `SUPPORT_TICKET_MANAGE`. School administrators can delegate the permission through custom roles.
+
+Each ticket starts with its first message in a single transaction. Closing is final and preserves read access for eligible participants. Replies and closure serialize on the ticket row. The queue and reply history are paginated. [Class Plus support ticket API](../changes/class-plus-support-tickets.md)
+
+Members use `/support-tickets` to create and follow tickets. Staff use `/manage-support-tickets` to filter the queue, reply, and confirm closure. Both pages are accessible from the school sidebar and follow the selected school. [Class Plus web pages](../changes/class-plus-support-tickets.md#web-pages)
+
+## Class Plus Counseling
+
+Staff with `COUNSELING_SCHEDULE_MANAGE` book, reschedule, and cancel appointments for a student and eligible counselor in the same school. Booking changes are serialized per school and reject overlapping active slots for either participant. The counselor and student are fixed at booking. Students and linked guardians can read their permitted appointments through `/api/me/schools/{schoolId}/counseling-appointments`. Counselors with the notes permission can see their own assignments there.
+
+Rescheduling and cancellation require the revision returned with the appointment. A stale change returns `409`. The three appointment lists default to upcoming and in-progress appointments ordered by earliest start, with a separate history view for past and canceled appointments.
+
+Only the assigned counselor with the separately delegated `COUNSELING_NOTES_MANAGE` permission can read or append private appointment notes. Cancellation preserves the counselor's access to existing notes and ends new note entry. Schedule responses contain appointment metadata. [Counseling API contract](../changes/class-plus-counseling.md)
+
+The school sidebar exposes `/manage-counseling` for booking staff, `/my-counseling` for students and guardians, and `/counseling-notes` for authorized counselors. Booking choices and reschedule participant labels show record IDs for duplicate names. Rescheduling preserves the full precision of stored timestamps for untouched fields. The notes page lists only the counselor's own assignments and fetches note contents when the counselor opens an appointment. [Counseling web flows](../changes/class-plus-counseling.md#web-pages)
+
+## Class Plus Transport
+
+Schools with the `TRANSPORTATION` entitlement can delegate `TRANSPORT_CHECK_IN_MANAGE` to staff. The staff API records boarding and drop-off by student and school-local trip date. Corrections append revisions with the actor, recording time, and reason. Staff can read the audit history and void an erroneous entry. [Transport API contract](../changes/class-plus-transport.md#staff-api)
+
+Active guardians see current check-ins and corrections for their linked students in `/notifications`. Corrections replace the prior alert and start unread. Transport alerts are in-app only. [Guardian inbox contract](../changes/class-plus-transport.md#guardian-inbox)
+
+Staff use `/manage-transport` to record and review a day's boarding and drop-off events. Each record opens a detail page with its revision history and an audited correction form. The forms use the selected school's time zone. [Staff web pages](../changes/class-plus-transport.md#staff-web-pages)
+
+## Class Plus Extra Classes
+
+Staff with `EXTRA_CLASS_MANAGE` and the school `ACADEMIC` entitlement schedule and cancel one-time sessions for an existing class. The assigned teacher needs the school's `TIMETABLE_ASSIGNABLE` permission. Extra sessions cannot overlap for the same class or teacher within the school.
+
+The assigned teacher, current eligible students, and their active linked guardians can view sessions. The self-service API rechecks eligibility on each request. Upcoming sessions are ordered by earliest start, with canceled and ended sessions in history. [Extra class API](../changes/class-plus-extra-classes.md#api)
+
+The education sidebar links to `/manage-extra-classes` for staff scheduling and cancellation and `/my-extra-classes` for eligible viewers. Both pages show upcoming sessions and history in the selected school's time zone. A scheduling conflict brings the error into focus and preserves the draft. After a successful save or cancellation, focus returns to the refreshed session list heading. Staff session cards, accessible cancel button labels, and confirmation prompts include the class and teacher, with IDs for duplicate names in the scheduling choices. [Extra class web pages](../changes/class-plus-extra-classes.md#web-pages)
+
 ## Question box
 
 The `questionbox` module (`openspec/changes/question-box.md`, migration `V27`, schema `questionbox`) keeps teachers' own questions, reusable headers and saved printable sheets. The `QUESTION_BOX` module is a free school entitlement (granted at school creation and backfilled at startup) and every endpoint needs `QUESTION_BOX_MANAGE` (granted to `TEACHER` and `SCHOOL_ADMIN`).

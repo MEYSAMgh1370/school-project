@@ -197,6 +197,11 @@ class IamSeedDataRunner implements ApplicationRunner {
         permission(permissions, "STUDENT_VIEW", "مشاهدهٔ فهرست دانش‌آموزان");
         permission(permissions, "CLASS_MANAGE", "ایجاد و مدیریت کلاس‌ها");
         permission(permissions, "HOMEWORK_MANAGE", "انتشار تکلیف و ارسال بازخورد برای کلاس‌های خود");
+        permission(permissions, "DISCIPLINE_MANAGE", "ثبت و اصلاح سوابق انضباطی دانش‌آموزان");
+        permission(permissions, "COUNSELING_SCHEDULE_MANAGE", "مدیریت زمان جلسات مشاوره");
+        permission(permissions, "COUNSELING_NOTES_MANAGE", "ثبت و مشاهدهٔ یادداشت‌های جلسات مشاورهٔ واگذارشده");
+        permission(permissions, "TRANSPORT_CHECK_IN_MANAGE", "ثبت و اصلاح رویدادهای سرویس مدرسه");
+        permission(permissions, "EXTRA_CLASS_MANAGE", "برنامه‌ریزی و لغو کلاس‌های تکمیلی");
         permission(permissions, "APPROVAL_QUEUE_MANAGE", "بررسی و تأیید تکالیف مدرسه");
         permission(permissions, "CLASS_VIEW", "مشاهدهٔ فهرست کلاس‌ها");
         permission(permissions, "GUARDIAN_MANAGE", "معرفی والد برای دانش‌آموز");
@@ -219,6 +224,8 @@ class IamSeedDataRunner implements ApplicationRunner {
         permission(permissions, "YEARLY_PLAN_MANAGE", "مدیریت برنامهٔ سالانه");
         permission(permissions, "SCHOOL_SETTINGS_MANAGE", "مدیریت تنظیمات مدرسه");
         permission(permissions, "SCHOOL_POST_MANAGE", "انتشار اطلاعیه و استوری مدرسه");
+        permission(permissions, "SURVEY_MANAGE", "انتشار نظرسنجی و بررسی نتایج و گزارش‌ها");
+        permission(permissions, "SUPPORT_TICKET_MANAGE", "پاسخ‌گویی و بستن درخواست‌های پشتیبانی مدرسه");
         permission(permissions, "SCHOOL_PORTAL_MANAGE", "مدیریت صفحهٔ عمومی (مدیر مدرسه)");
         permission(permissions, "ATTENDANCE_RECORD", "ثبت حضور و غیاب کلاس‌های خود");
         permission(permissions, "ATTENDANCE_RECORD_ANY", "ثبت حضور و غیاب همهٔ کلاس‌ها");
@@ -316,6 +323,8 @@ class IamSeedDataRunner implements ApplicationRunner {
         // تنظیمات مدرسه (اقساط، ارتقای خودکار، ربات)؛ فقط SCHOOL_ADMIN، به نقش سفارشی قابل‌تخصیص
         grant(roles.get("SCHOOL_ADMIN"), permissions.get("SCHOOL_SETTINGS_MANAGE"));
         grant(roles.get("SCHOOL_ADMIN"), permissions.get("SCHOOL_POST_MANAGE"));
+        grant(roles.get("SCHOOL_ADMIN"), permissions.get("SURVEY_MANAGE"));
+        grant(roles.get("SCHOOL_ADMIN"), permissions.get("SUPPORT_TICKET_MANAGE"));
         grant(roles.get("SCHOOL_ADMIN"), permissions.get("SCHOOL_PORTAL_MANAGE"));
         // MEMBERSHIP_MANAGE از قبل هر آنچه MEMBER_NAMES_VIEW می‌دهد را پوشش
         // می‌دهد، اما این را هم صریحاً می‌گیرد تا SCHOOL_ADMIN هرگز به یک
@@ -327,6 +336,10 @@ class IamSeedDataRunner implements ApplicationRunner {
         grant(roles.get("SCHOOL_ADMIN"), permissions.get("CLASS_VIEW"));
         grant(roles.get("SCHOOL_ADMIN"), permissions.get("STUDENT_ENROLL"));
         grant(roles.get("SCHOOL_ADMIN"), permissions.get("STUDENT_VIEW"));
+        grant(roles.get("SCHOOL_ADMIN"), permissions.get("DISCIPLINE_MANAGE"));
+        grant(roles.get("SCHOOL_ADMIN"), permissions.get("COUNSELING_SCHEDULE_MANAGE"));
+        grant(roles.get("SCHOOL_ADMIN"), permissions.get("TRANSPORT_CHECK_IN_MANAGE"));
+        grant(roles.get("SCHOOL_ADMIN"), permissions.get("EXTRA_CLASS_MANAGE"));
         // لینک کردن ولی به دانش‌آموز، دسترسی به داده‌ی مالی/تحصیلی آن دانش‌آموز
         // را به کاربر دیگری می‌دهد - هم‌سطح حساسیتِ MEMBERSHIP_MANAGE، پس فقط
         // SCHOOL_ADMIN (نه TEACHER، بر خلاف STUDENT_ENROLL)

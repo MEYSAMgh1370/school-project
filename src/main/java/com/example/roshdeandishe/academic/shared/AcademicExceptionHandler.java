@@ -30,6 +30,17 @@ public class AcademicExceptionHandler {
     @ExceptionHandler(AcademicException.class)
     public ProblemDetail handleAcademicException(AcademicException ex) {
         return switch (ex.error()) {
+            case AcademicError.StudentNotFound e -> ProblemDetailFactory.problem(
+                    HttpStatus.NOT_FOUND, "student-not-found",
+                    "دانش‌آموز یافت نشد",
+                    "دانش‌آموزی با شناسه " + e.studentId() + " یافت نشد."
+            );
+            case AcademicError.DisciplinaryRecordNotFound e -> ProblemDetailFactory.problem(
+                    HttpStatus.NOT_FOUND, "disciplinary-record-not-found", "سابقهٔ انضباطی یافت نشد", ex.getMessage());
+            case AcademicError.DisciplinaryRecordChanged e -> ProblemDetailFactory.problem(
+                    HttpStatus.CONFLICT, "disciplinary-record-changed", "سابقهٔ انضباطی تغییر کرده است", ex.getMessage());
+            case AcademicError.InvalidDisciplinaryRecord e -> ProblemDetailFactory.problem(
+                    HttpStatus.BAD_REQUEST, "invalid-disciplinary-record", "سابقهٔ انضباطی نامعتبر است", ex.getMessage());
             case AcademicError.HomeworkNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "homework-not-found", "تکلیف یا پاسخ یافت نشد", ex.getMessage());
             case AcademicError.InvalidHomework e -> ProblemDetailFactory.problem(
@@ -38,11 +49,6 @@ public class AcademicExceptionHandler {
                     HttpStatus.CONFLICT, "homework-submission-changed", "پاسخ تغییر کرده است", ex.getMessage());
             case AcademicError.HomeworkClosed e -> ProblemDetailFactory.problem(
                     HttpStatus.CONFLICT, "homework-closed", "امکان ارسال پاسخ یا بازخورد وجود ندارد", ex.getMessage());
-            case AcademicError.StudentNotFound e -> ProblemDetailFactory.problem(
-                    HttpStatus.NOT_FOUND, "student-not-found",
-                    "دانش‌آموز یافت نشد",
-                    "دانش‌آموزی با شناسه " + e.studentId() + " یافت نشد."
-            );
             case AcademicError.HomeworkReviewNotFound e -> ProblemDetailFactory.problem(
                     HttpStatus.NOT_FOUND, "homework-review-not-found", "درخواست بررسی یافت نشد", ex.getMessage());
             case AcademicError.HomeworkReviewConflict e -> ProblemDetailFactory.problem(

@@ -53,6 +53,14 @@ class NavPermissionsFlowIntegrationTest {
                 if (link.permissions().isEmpty()) {
                     continue;
                 }
+                if (link.href().equals("/my-extra-classes")) {
+                    // Family roles qualify through the self-service roster, and instructor roles through the timetable permission.
+                    assertThat(link.roles()).containsExactlyInAnyOrder("TEACHER", "STUDENT", "PARENT");
+                    assertThat(link.permissions()).containsExactly("TIMETABLE_ASSIGNABLE");
+                    assertThat(link.visibleWhen("role", "permissions"))
+                            .contains("'STUDENT'", "'PARENT'", "['TIMETABLE_ASSIGNABLE'].every(p => permissions.includes(p))");
+                    continue;
+                }
                 for (String role : SYSTEM_ROLES) {
                     // «همه‌ی یک مجموعه» یا «همه‌ی یکی از جایگزین‌ها» (مثلاً حضور و غیاب: RECORD یا RECORD_ANY)
                     boolean byPermission = link.permissionSets().stream()

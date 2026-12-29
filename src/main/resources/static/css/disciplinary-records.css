@@ -1,0 +1,48 @@
+.discipline-content {
+    max-inline-size: 54rem;
+}
+
+.discipline-header,
+.discipline-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-3);
+}
+
+.discipline-header {
+    justify-content: space-between;
+}
+
+.discipline-header .title {
+    margin-block-end: 0;
+    overflow-wrap: anywhere;
+}
+
+.discipline-toolbar > .field {
+    flex: 1 1 14rem;
+    min-inline-size: 0;
+}
+
+.discipline-content .select select {
+    max-inline-size: 100%;
+    text-overflow: ellipsis;
+}
+
+.discipline-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.discipline-date {
+    inline-size: min(100%, 14rem);
+}
+
+.discipline-history {
+    list-style: none;
+}
+
+.discipline-revision {
+    border-block-start: 1px solid var(--bulma-border);
+    padding-block: var(--space-3);
+}

@@ -21,6 +21,11 @@ These OpenSpec documents are the curated entry point for current behavior, propo
 - [`conventions.md`](conventions.md) - development, testing, documentation, and frontend conventions.
 - [`changes/proposed-work.md`](changes/proposed-work.md) - planned or unresolved work that is not current behavior.
 - [`changes/edu-backend-roadmap.md`](changes/edu-backend-roadmap.md) - implementation handoff for backend features in the published edu app, starting with class homework and its publication policy.
+- [`changes/disciplinary-records-and-surveys.md`](changes/disciplinary-records-and-surveys.md) - stage 5 contract for audited disciplinary records, family visibility, and anonymous school surveys.
+- [`changes/class-plus-support-tickets.md`](changes/class-plus-support-tickets.md) - stage 6 backend for private school support tickets, replies, and closure.
+- [`changes/class-plus-counseling.md`](changes/class-plus-counseling.md) - stage 6 backend for counseling schedules and assigned-counselor notes.
+- [`changes/class-plus-transport.md`](changes/class-plus-transport.md) - stage 6 staff check-in APIs, audited corrections, and guardian inbox alerts.
+- [`changes/class-plus-extra-classes.md`](changes/class-plus-extra-classes.md) - stage 6 scheduling and visibility for one-time extra classes.
 - [`changes/class-homework.md`](changes/class-homework.md) - class homework, direct teacher publication, text submissions, and returned feedback.
 - [`changes/homework-approval-queue.md`](changes/homework-approval-queue.md) - optional homework review, delegated decisions, and review history (V38–V39).
 - [`changes/edu-workspace-alignment.md`](changes/edu-workspace-alignment.md) - published edu layout applied to the signed-in toolbar, sidebar, and dashboard.
