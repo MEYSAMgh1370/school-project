@@ -50,3 +50,113 @@ dialog.school-posts-confirm:not([open]) {
 .school-posts-confirm::backdrop {
     background: var(--bulma-overlay-background-color, hsl(216 30% 15% / 0.6));
 }
+
+#school-post-video, .story-preview {
+    max-inline-size: 100%;
+}
+
+.story-preview {
+    display: block;
+    inline-size: min(100%, 24rem);
+    max-block-size: 40dvh;
+    object-fit: contain;
+    background: var(--app-workspace-accent-strong);
+    border-radius: var(--radius-md);
+}
+
+.story-strip {
+    display: flex;
+    gap: var(--space-3);
+    overflow-x: auto;
+    padding: var(--space-3) var(--space-1);
+    scroll-snap-type: inline proximity;
+}
+
+.story-entry {
+    flex: 0 0 5.5rem;
+    min-inline-size: 0;
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    scroll-snap-align: start;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+
+.story-label {
+    max-inline-size: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.story-ring {
+    display: grid;
+    place-items: center;
+    inline-size: var(--space-8);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: solid var(--space-1) var(--bulma-scheme-main);
+    outline: 2px solid var(--app-workspace-accent);
+    background: linear-gradient(140deg, var(--app-workspace-accent), var(--app-workspace-accent-strong));
+    color: white;
+    font-weight: 700;
+}
+
+.story-viewer {
+    margin: auto;
+    inline-size: min(100%, 30rem);
+    block-size: 100dvh;
+    max-inline-size: 100%;
+    max-block-size: 100dvh;
+    padding: max(env(safe-area-inset-top), var(--space-4)) var(--space-4) max(env(safe-area-inset-bottom), var(--space-4));
+    background: var(--app-workspace-accent-strong);
+    color: white;
+    border: 0;
+}
+
+.story-viewer[open] {
+    display: grid;
+    gap: var(--space-3);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.story-viewer::backdrop {
+    background: hsl(216 30% 10% / 0.9);
+}
+
+.story-bars {
+    display: flex;
+    gap: var(--space-1);
+}
+
+.story-track {
+    flex: 1;
+    block-size: var(--space-1);
+    background: rgb(255 255 255 / 35%);
+}
+
+.story-track span {
+    display: block;
+    block-size: 100%;
+    background: white;
+}
+
+.story-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: safe center;
+    gap: var(--space-3);
+    overflow-y: auto;
+    text-align: center;
+}
+
+.story-stage video {
+    inline-size: 100%;
+    max-block-size: 100%;
+    flex-shrink: 0;
+    object-fit: contain;
+}

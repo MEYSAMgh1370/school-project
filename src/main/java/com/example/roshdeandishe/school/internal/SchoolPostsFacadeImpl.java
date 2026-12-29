@@ -50,16 +50,37 @@ class SchoolPostsFacadeImpl implements SchoolPostsFacade {
     @Override
     @Transactional(readOnly = true)
     public Page<MemberPost> listForMember(Long schoolId, Kind kind, int page, String query) {
+        Set<String> roles = memberRoles(schoolId);
+        Instant now = Instant.now();
+        Slice<MemberPost> results = posts.listForMember(schoolId, kind, searchText(query), now,
+                Audience.ALL, roles, pageRequest(page)).map(post -> new MemberPost(post.getId(), post.getKind(),
+                post.getTitle(), post.getBody(), post.getPublishedAt(), post.getExpiresAt(), post.isHasVideo()));
+        return new Page<>(results.getContent(), results.getNumber(), results.hasNext(), now);
+    }
+
+    private Set<String> memberRoles(Long schoolId) {
         UserId user = activeSchoolMember(schoolId);
         Set<String> roles = iam.findActiveRoleCodes(user, schoolId);
         if (roles.isEmpty()) {
             throw new IamException(new IamError.MembershipNotFound(user.value(), schoolId));
         }
-        Instant now = Instant.now();
-        Slice<MemberPost> results = posts.listForMember(schoolId, kind, searchText(query), now,
-                Audience.ALL, roles, pageRequest(page)).map(post -> new MemberPost(post.getId(), post.getKind(),
-                post.getTitle(), post.getBody(), post.getPublishedAt(), post.getExpiresAt()));
-        return new Page<>(results.getContent(), results.getNumber(), results.hasNext(), now);
+        return roles;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public byte[] videoForMember(Long schoolId, Long postId) {
+        Set<String> roles = memberRoles(schoolId);
+        return posts.memberVideo(schoolId, postId, Instant.now(), Audience.ALL, roles)
+                .flatMap(posts::video).orElseThrow(() -> new SchoolException(new SchoolError.PostNotFound()));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public byte[] videoForPublisher(Long schoolId, Long postId) {
+        activeSchoolMember(schoolId);
+        return posts.publisherVideo(schoolId, postId, Instant.now())
+                .flatMap(posts::video).orElseThrow(() -> new SchoolException(new SchoolError.PostNotFound()));
     }
 
     @Override
@@ -71,7 +92,7 @@ class SchoolPostsFacadeImpl implements SchoolPostsFacade {
     @Override
     @Transactional
     public Post publish(Long schoolId, Kind kind, String title, String body, Audience audience, List<String> roleCodes,
-                        String requestId) {
+                        String requestId, byte[] video) {
         UserId author = activeSchoolMember(schoolId);
         Instant now = Instant.now();
         if (requestId != null) {
@@ -89,12 +110,24 @@ class SchoolPostsFacadeImpl implements SchoolPostsFacade {
         if (kind == null) {
             throw invalid("kind", "نوع پیام را انتخاب کنید.");
         }
+        if (video != null) {
+            if (kind != Kind.STORY || !StoryVideo.valid(video)) {
+                throw invalid("video", "برای استوری یک ویدیوی MP4 تا ۶ مگابایت انتخاب کنید.");
+            }
+            if (title == null || title.isBlank()) {
+                title = "استوری ویدیویی";
+            }
+        }
         String cleanTitle = requiredText("title", "عنوان", title, 120);
-        String cleanBody = requiredText("body", "متن پیام", body, kind == Kind.STORY ? 1000 : 4000);
+        String cleanBody = video != null && (body == null || body.isBlank()) ? ""
+                : requiredText("body", "متن پیام", body, kind == Kind.STORY ? 1000 : 4000);
         Set<String> roles = validateRoles(schoolId, audience, roleCodes);
         Instant expiry = kind == Kind.STORY ? now.plus(Duration.ofHours(24)) : null;
         SchoolPostEntity post = posts.save(new SchoolPostEntity(schoolId, author.value(), kind, cleanTitle, cleanBody,
-                audience, roles, now, expiry));
+                audience, roles, now, expiry, video != null));
+        if (video != null) {
+            posts.saveVideo(post.getId(), video);
+        }
         if (requestId != null) {
             posts.completePublication(schoolId, author.value(), requestId, post.getId());
         }
@@ -184,6 +217,6 @@ class SchoolPostsFacadeImpl implements SchoolPostsFacade {
 
     private static Post publisherPost(SchoolPostEntity post) {
         return new Post(post.getId(), post.getKind(), post.getTitle(), post.getBody(), post.getAudience(),
-                post.getRoleCodes().stream().sorted().toList(), post.getPublishedAt(), post.getExpiresAt());
+                post.getRoleCodes().stream().sorted().toList(), post.getPublishedAt(), post.getExpiresAt(), post.isHasVideo());
     }
 }

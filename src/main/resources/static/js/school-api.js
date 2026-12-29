@@ -27,18 +27,20 @@ window.SchoolApi = (function () {
         }
     }
 
-    async function request(schoolId, method, url, body, messages) {
+    async function request(schoolId, method, url, body, messages, { binary = false, signal } = {}) {
         const headers = { 'X-School-ID': schoolId };
         if (method !== 'GET') {
             headers['X-XSRF-TOKEN'] = csrfToken();
         }
-        if (body !== undefined) {
+        const multipart = body instanceof FormData;
+        if (body !== undefined && !multipart) {
             headers['Content-Type'] = 'application/json';
         }
         const response = await fetch(url, {
             method,
             headers,
-            body: body === undefined ? undefined : JSON.stringify(body)
+            signal,
+            body: multipart ? body : JSON.stringify(body)
         });
         if (!response.ok) {
             if (response.status === 403 && response.headers.get('X-CSRF-Rejected') === 'true') {
@@ -55,6 +57,7 @@ window.SchoolApi = (function () {
             error.field = classified.field;
             throw error;
         }
+        if (binary) return response.blob();
         return response.status === 204 ? null : response.json();
     }
 

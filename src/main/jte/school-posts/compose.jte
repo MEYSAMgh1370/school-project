@@ -5,7 +5,7 @@
         <label class="label" for="school-post-kind">نوع پیام</label>
         <div class="control">
             <div class="select" :class="{ 'is-danger': fieldErrors.kind }">
-                <select id="school-post-kind" x-model="draft.kind" :aria-invalid="Boolean(fieldErrors.kind)"
+                <select id="school-post-kind" x-model="draft.kind" @change="chooseVideo(null)" :aria-invalid="Boolean(fieldErrors.kind)"
                         :disabled="busy === 'publish'" aria-describedby="school-post-kind-error">
                     <option value="ANNOUNCEMENT">اطلاعیه</option>
                     <option value="STORY">استوری</option>
@@ -16,19 +16,32 @@
         <p class="help" x-show="draft.kind === 'STORY'">استوری ۲۴ ساعت پس از انتشار از فهرست برداشته می‌شود.</p>
     </div>
     <div class="field">
-        <label class="label" for="school-post-title">عنوان</label>
+        <div x-show="draft.kind === 'STORY'" class="mb-4">
+            <label class="label" for="school-post-video">ویدیو (اختیاری)</label>
+            <input id="school-post-video" type="file" accept="video/mp4,.mp4" x-ref="videoInput"
+                   @change="chooseVideo($event.target.files[0])" :disabled="busy === 'publish'"
+                   :aria-invalid="Boolean(fieldErrors.video)" aria-describedby="video-help video-error">
+            <p id="video-help" class="help">فایل MP4 تا ۶ مگابایت. برای استوری متنی، فایل انتخاب نکنید.</p>
+            <p id="video-error" class="help is-danger" x-text="fieldErrors.video"></p>
+            <template x-if="previewUrl">
+                <video class="story-preview mt-3" :src="previewUrl" controls playsinline preload="metadata"></video>
+            </template>
+            <button class="button is-light mt-2" type="button" x-show="videoFile" :disabled="busy === 'publish'"
+                    @click="chooseVideo(null)">حذف ویدیو</button>
+        </div>
+        <label class="label" for="school-post-title">عنوان <span x-show="videoFile">(اختیاری)</span></label>
         <div class="control">
-            <input class="input" id="school-post-title" name="title" x-model="draft.title" dir="auto" required maxlength="120"
+            <input class="input" id="school-post-title" name="title" x-model="draft.title" dir="auto" :required="!videoFile" maxlength="120"
                    :class="{ 'is-danger': fieldErrors.title }" :aria-invalid="Boolean(fieldErrors.title)"
                    :disabled="busy === 'publish'" aria-describedby="school-post-title-error">
         </div>
         <p class="help is-danger" id="school-post-title-error" x-show="fieldErrors.title" x-text="fieldErrors.title"></p>
     </div>
     <div class="field">
-        <label class="label" for="school-post-body">متن پیام</label>
+        <label class="label" for="school-post-body" x-text="videoFile ? 'توضیح ویدیو (اختیاری)' : 'متن پیام'"></label>
         <div class="control">
             <textarea class="textarea" id="school-post-body" name="body" x-model="draft.body" rows="4" dir="auto"
-                      required :maxlength="bodyLimit" :class="{ 'is-danger': fieldErrors.body }"
+                      :required="!videoFile" :maxlength="bodyLimit" :class="{ 'is-danger': fieldErrors.body }"
                       :aria-invalid="Boolean(fieldErrors.body)" :disabled="busy === 'publish'"
                       aria-describedby="school-post-body-error"></textarea>
         </div>

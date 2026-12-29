@@ -11,6 +11,7 @@ document.addEventListener('alpine:init', () => {
     const clocksDiverged = (wallElapsed, monotonicElapsed) =>
         Math.abs(wallElapsed - monotonicElapsed) > clockPauseTolerance;
     const fieldTargets = {
+        video: '#school-post-video',
         kind: '#school-post-kind',
         title: '#school-post-title',
         body: '#school-post-body',
@@ -18,7 +19,7 @@ document.addEventListener('alpine:init', () => {
         roleCodes: '#school-post-form fieldset input'
     };
 
-    Alpine.data('schoolPosts', (publisher) => ({
+    Alpine.data('schoolPosts', (publisher, dashboard = false) => ({
         schoolId: null,
         schoolGeneration: 0,
         listGeneration: 0,
@@ -43,12 +44,93 @@ document.addEventListener('alpine:init', () => {
         feedClock: null,
         error: '',
         notice: '',
+        videoFile: null,
+        previewUrl: '',
+        activeStory: null,
+        playbackUrl: '',
+        mediaRequest: null,
+        mediaError: '',
+        progress: 0,
+        touchStart: null,
+
+        chooseVideo(file) {
+            if (this.previewUrl) URL.revokeObjectURL(this.previewUrl);
+            this.videoFile = file || null;
+            this.previewUrl = file && !this.videoProblem() ? URL.createObjectURL(file) : '';
+            if (!file && this.$refs.videoInput) this.$refs.videoInput.value = '';
+            this.fieldErrors.video = this.videoProblem();
+        },
+
+        videoProblem() {
+            const file = this.videoFile;
+            return file && (!file.size || file.size > 6 * 1024 * 1024 || !/\.mp4$/i.test(file.name))
+                ? 'یک ویدیوی MP4 تا ۶ مگابایت انتخاب کنید.' : '';
+        },
+
+        stopMedia() {
+            this.mediaRequest?.abort();
+            this.mediaRequest = null;
+            if (this.playbackUrl) {
+                this.$refs.player?.pause();
+                URL.revokeObjectURL(this.playbackUrl);
+            }
+            this.playbackUrl = '';
+            this.mediaError = '';
+            this.progress = 0;
+        },
+
+        closeStory() {
+            this.stopMedia();
+            this.activeStory = null;
+            this.$refs.storyDialog?.close();
+        },
+
+        get storyIndex() {
+            return this.items.findIndex(post => post.id === this.activeStory?.id);
+        },
+
+        moveStory(step) {
+            const next = this.items[this.storyIndex + step];
+            if (next) return this.openStory(next);
+            if (step > 0) this.closeStory();
+        },
+
+        swipeStory(event) {
+            if (this.touchStart == null) return;
+            const distance = event.changedTouches[0].clientX - this.touchStart;
+            this.touchStart = null;
+            if (Math.abs(distance) > 60) this.moveStory(distance > 0 ? 1 : -1);
+        },
+
+        async openStory(post) {
+            this.stopMedia();
+            this.activeStory = post;
+            if (!this.$refs.storyDialog.open) this.$refs.storyDialog.showModal();
+            if (!post.hasVideo) return;
+            const request = new AbortController();
+            this.mediaRequest = request;
+            try {
+                const blob = await SchoolApi.request(this.schoolId, 'GET', this.endpoint() + '/' + post.id + '/video',
+                    undefined, accessMessages, { binary: true, signal: request.signal });
+                if (!request.signal.aborted) this.playbackUrl = URL.createObjectURL(blob);
+            } catch (error) {
+                if (request.signal.aborted) return;
+                if (postNotFound(error)) {
+                    this.closeStory();
+                    return this.load(this.page);
+                }
+                if (accessLost(error)) return this.blockAccess(error);
+                this.mediaError = 'ویدیو دریافت نشد. دوباره تلاش کنید.';
+            }
+        },
 
         init() {
             return this.changeSchool(this.$store.nav.selectedSchoolId);
         },
 
         destroy() {
+            this.closeStory();
+            this.chooseVideo(null);
             clearTimeout(this.expiryTimer);
             this.schoolGeneration++;
             this.listGeneration++;
@@ -61,6 +143,8 @@ document.addEventListener('alpine:init', () => {
             this.schoolGeneration++;
             this.listGeneration++;
             clearTimeout(this.expiryTimer);
+            this.closeStory();
+            this.chooseVideo(null);
             this.$refs.withdrawDialog?.close();
             this.schoolId = schoolId;
             this.availableRoles = null;
@@ -69,7 +153,7 @@ document.addEventListener('alpine:init', () => {
             this.pendingWithdrawal = null;
             this.pendingPublication = null;
             this.feedClock = null;
-            this.kind = 'ANNOUNCEMENT';
+            this.kind = dashboard || globalThis.location?.search === '?stories' ? 'STORY' : 'ANNOUNCEMENT';
             this.searchInput = '';
             this.query = '';
             this.page = 0;
@@ -151,6 +235,8 @@ document.addEventListener('alpine:init', () => {
             this.schoolGeneration++;
             this.listGeneration++;
             clearTimeout(this.expiryTimer);
+            this.closeStory();
+            this.chooseVideo(null);
             this.$refs.withdrawDialog?.close();
             Object.assign(this, {
                 blocked: true, items: [], availableRoles: null, draft: emptyDraft(), fieldErrors: {},
@@ -180,6 +266,7 @@ document.addEventListener('alpine:init', () => {
             this.retryPage = null;
             this.error = '';
             if (!recheck) {
+                this.closeStory();
                 this.items = [];
                 this.feedClock = null;
                 clearTimeout(this.expiryTimer);
@@ -222,6 +309,7 @@ document.addEventListener('alpine:init', () => {
                     if (fallback && transient && !this.clockPaused(fallback.clock)) {
                         this.showFeed(fallback);
                     } else {
+                        this.closeStory();
                         this.items = [];
                         this.feedClock = null;
                         clearTimeout(this.expiryTimer);
@@ -262,10 +350,12 @@ document.addEventListener('alpine:init', () => {
             const errors = {};
             const title = this.draft.title.trim();
             const body = this.draft.body.trim();
-            if (!title || title.length > 120) {
+            const video = this.draft.kind === 'STORY' && this.videoFile;
+            if (video && this.videoProblem()) errors.video = this.videoProblem();
+            if ((!video && !title) || title.length > 120) {
                 errors.title = 'عنوان را در ۱ تا ۱۲۰ نویسه وارد کنید.';
             }
-            if (!body || body.length > this.bodyLimit) {
+            if ((!video && !body) || body.length > this.bodyLimit) {
                 errors.body = 'متن را در ۱ تا ' + Calendar.digits(this.bodyLimit) + ' نویسه وارد کنید.';
             }
             if (!this.draft.audience) {
@@ -304,17 +394,25 @@ document.addEventListener('alpine:init', () => {
                 roleCodes: this.draft.audience === 'ROLES' ? [...this.draft.roleCodes].sort() : []
             };
             const content = JSON.stringify(payload);
-            if (this.pendingPublication?.content !== content) {
+            const video = payload.kind === 'STORY' ? this.videoFile : null;
+            if (this.pendingPublication?.content !== content || this.pendingPublication?.video !== video) {
                 const parts = crypto.getRandomValues(new Uint32Array(4));
                 const requestId = Array.from(parts, part => part.toString(16).padStart(8, '0')).join('');
-                this.pendingPublication = { content, requestId };
+                this.pendingPublication = { content, requestId, video };
             }
             this.busy = 'publish';
             try {
-                await SchoolApi.request(this.schoolId, 'POST', this.endpoint(),
-                    { ...payload, requestId: this.pendingPublication.requestId }, accessMessages);
+                const post = { ...payload, requestId: this.pendingPublication.requestId };
+                let body = post;
+                if (video) {
+                    body = new FormData();
+                    body.append('post', new Blob([JSON.stringify(post)], { type: 'application/json' }));
+                    body.append('video', video);
+                }
+                await SchoolApi.request(this.schoolId, 'POST', this.endpoint(), body, accessMessages);
                 if (generation === this.schoolGeneration) {
                     this.pendingPublication = null;
+                    this.chooseVideo(null);
                     this.draft = { ...emptyDraft(), kind: payload.kind };
                     this.kind = payload.kind;
                     this.searchInput = '';
@@ -406,7 +504,11 @@ document.addEventListener('alpine:init', () => {
         },
 
         refreshStoriesOnResume() {
-            if (document.hidden || this.kind !== 'STORY' || !this.schoolId || this.blocked) {
+            if (document.hidden) {
+                this.$refs.player?.pause();
+                return;
+            }
+            if (this.kind !== 'STORY' || !this.schoolId || this.blocked) {
                 return;
             }
             if (this.clockPaused(this.feedClock)) {
@@ -463,6 +565,7 @@ document.addEventListener('alpine:init', () => {
                 }
                 return true;
             });
+            if (this.activeStory && this.storyIndex < 0) this.closeStory();
             if (Number.isFinite(nextDelay)) {
                 this.expiryTimer = setTimeout(() => this.removeExpiredStories(), Math.min(nextDelay, clockCheckInterval));
             }

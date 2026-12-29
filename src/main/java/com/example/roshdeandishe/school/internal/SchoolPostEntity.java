@@ -61,8 +61,11 @@ class SchoolPostEntity {
 
     private Instant expiresAt;
 
+    @Column(nullable = false)
+    private boolean hasVideo;
+
     SchoolPostEntity(Long schoolId, Long authorUserId, Kind kind, String title, String body, Audience audience,
-                     Set<String> roleCodes, Instant publishedAt, Instant expiresAt) {
+                     Set<String> roleCodes, Instant publishedAt, Instant expiresAt, boolean hasVideo) {
         this.schoolId = schoolId;
         this.authorUserId = authorUserId;
         this.kind = kind;
@@ -72,5 +75,6 @@ class SchoolPostEntity {
         this.roleCodes.addAll(roleCodes);
         this.publishedAt = publishedAt;
         this.expiresAt = expiresAt;
+        this.hasVideo = hasVideo;
     }
 }

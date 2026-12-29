@@ -12,7 +12,11 @@ public interface SchoolPostsFacade {
     List<AudienceRole> audienceRoles(Long schoolId);
 
     Post publish(Long schoolId, Kind kind, String title, String body, Audience audience, List<String> roleCodes,
-                 String requestId);
+                 String requestId, byte[] video);
+
+    byte[] videoForMember(Long schoolId, Long postId);
+
+    byte[] videoForPublisher(Long schoolId, Long postId);
 
     void withdraw(Long schoolId, Long postId);
 
@@ -25,7 +29,7 @@ public interface SchoolPostsFacade {
     record Page<T>(List<T> items, int page, boolean hasNext, Instant serverTime) {}
 
     record Post(Long id, Kind kind, String title, String body, Audience audience, List<String> roleCodes,
-                Instant publishedAt, Instant expiresAt) {}
+                Instant publishedAt, Instant expiresAt, boolean hasVideo) {}
 
-    record MemberPost(Long id, Kind kind, String title, String body, Instant publishedAt, Instant expiresAt) {}
+    record MemberPost(Long id, Kind kind, String title, String body, Instant publishedAt, Instant expiresAt, boolean hasVideo) {}
 }

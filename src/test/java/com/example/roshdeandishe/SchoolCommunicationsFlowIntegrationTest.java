@@ -14,9 +14,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -32,6 +33,7 @@ import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -58,6 +60,39 @@ class SchoolCommunicationsFlowIntegrationTest {
     private JdbcTemplate jdbc;
 
     private final ObjectMapper mapper = new ObjectMapper();
+
+    @Test
+    void videoUsesTheStoryAudienceAndLifetime() throws Exception {
+        School school = createSchool();
+        User student = register();
+        addMember(school, student, "STUDENT");
+        byte[] bytes;
+        try (var stream = getClass().getResourceAsStream("/story.mp4")) {
+            bytes = stream.readAllBytes();
+        }
+        var metadata = new MockMultipartFile("post", "post.json", "application/json",
+                mapper.writeValueAsBytes(Map.of("kind", "STORY", "audience", "ROLES",
+                        "roleCodes", List.of("STUDENT"), "requestId", "a".repeat(32))));
+        call(school.admin(), school, multipart(school.posts()).file(metadata)
+                .file("video", new byte[32]), null).andExpect(status().isBadRequest());
+        var story = json(call(school.admin(), school, multipart(school.posts()).file(metadata)
+                .file("video", bytes), null).andExpect(status().isCreated())
+                .andExpect(jsonPath("$.hasVideo").value(true)).andExpect(jsonPath("$.body").value("")));
+        long id = story.get("id").asLong();
+        String path = "/" + id + "/video";
+        call(student, null, get(school.feed() + path), null).andExpect(status().isOk())
+                .andExpect(content().contentType("video/mp4")).andExpect(content().bytes(bytes))
+                .andExpect(header().string("Cache-Control", containsString("no-store")));
+        call(school.admin(), null, get(school.feed() + path), null).andExpect(status().isNotFound());
+        call(school.admin(), school, get(school.posts() + path), null).andExpect(content().bytes(bytes));
+        School other = createSchool();
+        call(other.admin(), other, get(other.posts() + path), null).andExpect(status().isNotFound());
+        jdbc.update("update school.posts set published_at = now() - interval '25 hours', expires_at = now() where id = ?", id);
+        call(student, null, get(school.feed() + path), null).andExpect(status().isNotFound());
+        call(school.admin(), school, delete(school.posts() + "/" + id), null).andExpect(status().isNoContent());
+        assertThat(jdbc.queryForObject("select count(*) from school.story_videos where post_id = ?", Long.class, id))
+                .isZero();
+    }
 
     @Test
     void audienceDependsOnActiveRolesInThePathSchoolAndWithdrawalIsTenantScoped() throws Exception {
@@ -275,7 +310,7 @@ class SchoolCommunicationsFlowIntegrationTest {
         return iam.createMembership(user.id(), school.id(), role);
     }
 
-    private ResultActions call(User user, School school, MockHttpServletRequestBuilder request, Object body) throws Exception {
+    private ResultActions call(User user, School school, AbstractMockHttpServletRequestBuilder<?> request, Object body) throws Exception {
         if (user != null) {
             request.session(user.session());
         }

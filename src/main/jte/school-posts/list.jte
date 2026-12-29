@@ -31,9 +31,11 @@
         @click="load(retryPage, items.length > 0)">تلاش دوباره</button>
 <div x-show="hasLoaded && !loading && !blocked && (retryPage === null || items.length > 0)">
     <p class="notification is-light" x-show="items.length === 0" role="status" x-text="emptyMessage"></p>
-    <ul x-show="items.length > 0" aria-label="پیام‌های مدرسه">
+    @template.school-posts.stories()
+    <ul x-show="items.length > 0 && (kind !== 'STORY' || ${publisher})" aria-label="پیام‌های مدرسه">
         <template x-for="post in items" :key="post.id">
             <li class="box mb-3">
+                <button type="button" class="button is-light" x-show="post.hasVideo" @click="openStory(post)">پخش ویدیو</button>
                 <details>
                     <summary class="school-posts-summary">
                         <span class="school-posts-text has-text-weight-bold" dir="auto" x-text="post.title"></span>

@@ -524,3 +524,73 @@ for (const timing of ['during a request', 'after a response']) {
         }
     });
 }
+
+test('video-only drafts use multipart, reuse a retry ID and reset it for a different file', async () => {
+    const page = newPage(true);
+    const submissions = [];
+    SchoolApi.request = async (_, method, url, body) => {
+        if (method !== 'POST') return url.endsWith('/audiences') ? [] : list();
+        assert.ok(body instanceof FormData);
+        submissions.push(JSON.parse(await body.get('post').text()));
+        assert.equal(body.get('video').name, 'clip.mp4');
+        throw new Error('Response lost');
+    };
+    await page.changeSchool(1);
+    Object.assign(page.draft, { kind: 'STORY', audience: 'ALL' });
+    page.chooseVideo(new File(['first'], 'clip.mp4'));
+    await page.publishPost();
+    await page.publishPost();
+    page.chooseVideo(new File(['other'], 'clip.mp4'));
+    await page.publishPost();
+    assert.equal(submissions.length, 3);
+    assert.equal(submissions[0].requestId, submissions[1].requestId);
+    assert.notEqual(submissions[0].requestId, submissions[2].requestId);
+    page.chooseVideo(new File(['wrong'], 'clip.txt'));
+    assert.ok(page.validateDraft().video);
+    page.destroy();
+});
+
+test('moving to text discards a pending video and expiry closes the viewer', async () => {
+    const page = newPage();
+    page.$refs.storyDialog = {
+        showModal() { this.open = true; },
+        close() { this.open = false; }
+    };
+    const video = { id: 1, hasVideo: true, expiresAt: new Date(5000) };
+    const text = { id: 2, expiresAt: new Date(6000) };
+    page.items = [video, text];
+    let resolve;
+    SchoolApi.request = () => new Promise(done => { resolve = done; });
+    const first = page.openStory(video);
+    page.moveStory(1);
+    resolve(new Blob(['late']));
+    await first;
+    assert.equal(page.playbackUrl, '');
+    assert.equal(page.activeStory, text);
+    page.pruneAndScheduleStories(6000);
+    assert.equal(page.activeStory, null);
+    assert.equal(page.$refs.storyDialog.open, false);
+});
+
+test('school API leaves the multipart boundary to the browser and reads media with the school header', async t => {
+    global.window = {};
+    require('../../main/resources/static/js/school-api.js');
+    const api = window.SchoolApi;
+    document.cookie = 'XSRF-TOKEN=token';
+    const form = new FormData();
+    form.append('video', new File(['video'], 'clip.mp4'));
+    t.mock.method(global, 'fetch', async (_, request) => {
+        assert.equal(request.headers['X-School-ID'], 42);
+        if (request.method === 'POST') {
+            assert.equal(request.headers['X-XSRF-TOKEN'], 'token');
+            assert.equal(request.headers['Content-Type'], undefined);
+            assert.equal(request.body, form);
+            return Response.json({ hasVideo: true });
+        }
+        return new Response('video', { headers: { 'Content-Type': 'video/mp4' } });
+    });
+    assert.ok((await api.request(42, 'POST', '/posts', form, {})).hasVideo);
+    const media = await api.request(42, 'GET', '/posts/1/video', undefined, {}, { binary: true });
+    assert.equal(media.type, 'video/mp4');
+    assert.equal(await media.text(), 'video');
+});

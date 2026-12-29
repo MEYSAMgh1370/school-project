@@ -5,8 +5,8 @@
 @param DashboardModel model
 @param NavbarModel navbar
 
-@template.layout.main(title = "پیشخوان", scripts = java.util.List.of("/js/navbar.js", "/js/jalali.js", "/js/calendar.js", "/js/timetable-grid.js", "/js/date-input.js", "/js/school-api.js", "/js/upcoming-events-logic.js", "/js/dashboard.js", "/js/dashboard-timetable.js", "/js/dashboard-upcoming.js", "/js/copy-field.js", "/js/setup-checklist.js", "/js/grade-labels.js", "/js/dashboard-analytics.js"),
-        styles = java.util.List.of("/css/dashboard.css", "/css/timetable.css"), content = @`
+@template.layout.main(title = "پیشخوان", scripts = java.util.List.of("/js/navbar.js", "/js/jalali.js", "/js/calendar.js", "/js/timetable-grid.js", "/js/date-input.js", "/js/school-api.js", "/js/upcoming-events-logic.js", "/js/school-posts.js", "/js/dashboard.js", "/js/dashboard-timetable.js", "/js/dashboard-upcoming.js", "/js/copy-field.js", "/js/setup-checklist.js", "/js/grade-labels.js", "/js/dashboard-analytics.js"),
+        styles = java.util.List.of("/css/school-posts.css", "/css/dashboard.css", "/css/timetable.css"), content = @`
 @template.layout.navbar(navbar = navbar)
 
 <section class="section" id="main-content" role="main" tabindex="-1">
@@ -37,6 +37,19 @@
                 @endif
             @endfor
         </header>
+
+        <section x-data="schoolPosts(false, true)" x-cloak x-show="items.length || retryPage !== null"
+                 @school-changed.window="changeSchool($event.detail.id)" @visibilitychange.document="refreshStoriesOnResume()"
+                 @focus.window="refreshStoriesOnResume()" @pageshow.window="if ($event.persisted) refreshStoriesOnResume()"
+                 class="box mb-5" aria-label="استوری‌های مدرسه">
+            <div class="is-flex is-justify-content-space-between is-align-items-center">
+                <h2 class="title is-5 mb-0">استوری‌های مدرسه</h2>
+                <a class="is-size-7" href="/school-feed?stories">همهٔ استوری‌ها</a>
+            </div>
+            <button type="button" class="button is-light" x-show="retryPage !== null"
+                    @click="load(0)">تلاش دوباره برای دریافت استوری‌ها</button>
+            @template.school-posts.stories()
+        </section>
 
         <%-- «کلاس‌های من»: فقط برای معلمِ فعالِ یک مدرسه (چکِ literal TEACHER در کنترلر)؛ کلاس‌ها و وضعیتِ
              حضور و غیابِ امروز از TeacherClassesAssembler می‌آیند. مدرسه‌ی بدونِ کلاس پیامِ روشن می‌گیرد. --%>

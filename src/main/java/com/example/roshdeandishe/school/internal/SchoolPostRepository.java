@@ -25,14 +25,34 @@ interface SchoolPostRepository extends JpaRepository<SchoolPostEntity, Long> {
     @Query(CURRENT_POSTS)
     Slice<SchoolPostEntity> listForPublisher(Long schoolId, Kind kind, String query, Instant now, Pageable page);
 
-    @Query(CURRENT_POSTS + """
+    String MEMBER_FILTER = """
             and (post.audience = :allMembers or exists (
                 select candidate.id from SchoolPostEntity candidate join candidate.roleCodes roleCode
                 where candidate.id = post.id and roleCode in :roles
             ))
-            """)
+            """;
+
+    @Query(CURRENT_POSTS + MEMBER_FILTER)
     Slice<SchoolPostEntity> listForMember(Long schoolId, Kind kind, String query, Instant now,
                                           Audience allMembers, Set<String> roles, Pageable page);
+
+    String LIVE_VIDEO = """
+            select post.id from SchoolPostEntity post where post.schoolId = :schoolId
+                and post.id = :postId and post.hasVideo = true and post.expiresAt > :now
+            """;
+
+    @Query(LIVE_VIDEO + MEMBER_FILTER)
+    Optional<Long> memberVideo(Long schoolId, Long postId, Instant now, Audience allMembers, Set<String> roles);
+
+    @Query(LIVE_VIDEO)
+    Optional<Long> publisherVideo(Long schoolId, Long postId, Instant now);
+
+    @Modifying
+    @Query(value = "insert into school.story_videos(post_id, content) values (:postId, :content)", nativeQuery = true)
+    void saveVideo(Long postId, byte[] content);
+
+    @Query(value = "select content from school.story_videos where post_id = :postId", nativeQuery = true)
+    Optional<byte[]> video(Long postId);
 
     @Modifying
     @Query(value = """
