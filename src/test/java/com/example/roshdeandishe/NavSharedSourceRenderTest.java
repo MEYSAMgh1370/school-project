@@ -46,7 +46,7 @@ class NavSharedSourceRenderTest {
     private static DashboardModel dashboardModel() {
         return new DashboardModel("سارا احمدی", "sara@example.com", null,
                 List.of(new MembershipRow(1L, "مدرسه‌ی نمونه", "SCHOOL_ADMIN", true)),
-                List.of(new SchoolEntryRow("مدرسه‌ی نمونه", "rosh")), false, List.of());
+                List.of(new SchoolEntryRow(1L, "مدرسه‌ی نمونه", "rosh")), false, List.of());
     }
 
     private static Set<String> hrefsIn(String html) {
@@ -59,6 +59,17 @@ class NavSharedSourceRenderTest {
     }
 
     @Test
+    void bothDrawerTriggersShareFocusHandlingAndLoadTheHelperOnce() {
+        for (String html : List.of(render("people.jte", Map.of("navbar", NAVBAR)),
+                render("dashboard.jte", Map.of("model", dashboardModel(), "navbar", NAVBAR)))) {
+            assertThat(html).containsOnlyOnce("src=\"/js/modal-focus.js\"")
+                    .contains("if (menuOpen) window.ModalFocus.trap($event, $el)",
+                            "@approval-count.window=\"setPending($event.detail)\"");
+            assertThat(html.split("toggleMenu", -1)).hasSize(3);
+        }
+    }
+
+    @Test
     void accountMenuHasANameEvenWhenTheMobileLayoutHidesTheUserLabel() {
         String html = render("layout/navbar.jte", Map.of("navbar", NAVBAR));
         assertThat(html).containsPattern("<button[^>]*aria-controls=\"app-account-menu\"[^>]*aria-label=\"منوی حساب کاربری سارا احمدی\"");
@@ -68,8 +79,10 @@ class NavSharedSourceRenderTest {
     void peopleUsesDistinctUserCountAndSeparateFilterAndInvitationOptions() {
         String html = render("people.jte", Map.of("navbar", NAVBAR));
         assertThat(html).contains("memberCount.toLocaleString", "code in filterRoleCodes", "code in roleCodes",
-                "x-show=\"member.hasPassword\">حساب فعال است", "x-show=\"!member.active\">عضویت غیرفعال",
-                "x-show=\"!member.hasPassword\">در انتظار فعال‌سازی");
+                "member.hasPassword ?", "عضویت غیرفعال", "در انتظار فعال‌سازی",
+                "role=\"switch\"", ":aria-checked=\"member.active\"", "aria-labelledby=\"invite-title\"")
+                .containsSubsequence("نام و نام خانوادگی</th>", "نقش سازمانی</th>", "اطلاعات تماس</th>",
+                        "وضعیت حساب</th>", "فعال‌سازی عضویت</th>", "عملیات</th>");
     }
 
     @Test
@@ -197,7 +210,7 @@ class NavSharedSourceRenderTest {
     }
 
     @Test
-    void dashboardSectionsAreOrderedShortcutsMembershipsSchoolEntryPhone() {
+    void dashboardSectionsAreOrderedShortcutsSchoolEntryMembershipsPhone() {
         String html = render("dashboard.jte", Map.of("model", dashboardModel(), "navbar", NAVBAR));
 
         int shortcuts = html.indexOf("dashboard-shortcuts-title");
@@ -206,9 +219,9 @@ class NavSharedSourceRenderTest {
         int phone = html.indexOf("phoneNumberField()");
 
         assertThat(shortcuts).isPositive();
-        assertThat(shortcuts).isLessThan(memberships);
-        assertThat(memberships).isLessThan(schoolEntry);
-        assertThat(schoolEntry).isLessThan(phone);
+        assertThat(shortcuts).isLessThan(schoolEntry);
+        assertThat(schoolEntry).isLessThan(memberships);
+        assertThat(memberships).isLessThan(phone);
     }
 
     @Test
@@ -222,22 +235,11 @@ class NavSharedSourceRenderTest {
     }
 
     @Test
-    void dashboardShortcutsAreFeaturedThenCardsThenGroupedRows() {
-        assertThat(NavCatalog.dailyShortcuts()).extracting(NavCatalog.Link::href)
-                .containsExactly("/grades", "/timetable", "/exams");
-        assertThat(NavCatalog.dailyShortcuts().get(0).isFeatured()).isTrue();
-
+    void dashboardShortcutsShareOneOrderedGrid() {
         String html = render("dashboard.jte", Map.of("model", dashboardModel(), "navbar", NAVBAR));
-        int featured = html.indexOf("app-shortcut--featured");
-        int firstRow = html.indexOf("class=\"app-row\"");
-
-        assertThat(featured).isPositive();
-        assertThat(firstRow).isGreaterThan(featured);
-        // ردیف‌ها زیرِ عنوانِ گروهِ NavCatalog می‌آیند و هیچ کارتی دوباره به‌صورت ردیف نمی‌آید
-        assertThat(html).contains("<h3 class=\"title is-6 mb-2\">مدیریت و کاربران</h3>");
-        assertThat(html).doesNotContain("class=\"app-row\" href=\"/grades\"")
-                .doesNotContain("class=\"app-row\" href=\"/exams\"");
-        assertThat(html).contains("class=\"app-row\" href=\"/students\"");
+        String grid = html.substring(html.indexOf("class=\"shortcut-grid\"")).split("</section>")[0];
+        assertThat(grid).containsSubsequence("href=\"/grades\"", "href=\"/attendance\"", "href=\"/exams\"")
+                .doesNotContain("class=\"app-row\"");
     }
 
     @Test
@@ -245,15 +247,29 @@ class NavSharedSourceRenderTest {
         String html = render("dashboard.jte", Map.of("model", dashboardModel(), "navbar", NAVBAR));
 
         assertThat(html).contains("class=\"shortcut-grid\"").doesNotContain("is-6-mobile");
-        assertThat(html.split("class=\"shortcut-cell\"", -1).length - 1).isEqualTo(NavCatalog.dailyShortcuts().size());
+        assertThat(html.split("class=\"shortcut-cell\"", -1).length - 1).isEqualTo(NavCatalog.shortcuts().size());
     }
 
     @Test
     void schoolSpecificLinksCarryTheDisplayedSchoolAndTheQueueUsesItsCount() {
         String html = HtmlUtils.htmlUnescape(render("dashboard.jte", Map.of("model", dashboardModel(), "navbar", NAVBAR)));
         assertThat(html).contains("href=\"/school-feed?stories\" x-school-link", "href=\"/settings\" x-school-link",
-                "href=\"/approval-queue\" x-school-link", "homework-approvals/count", "data-shortcut x-school-link");
-        assertThat(html.split("/school-posts[?]stories\" x-school-link", -1).length - 1).isEqualTo(2);
+                "href=\"/approval-queue\" x-school-link", "$store.nav.pending", "approval-retry", "data-shortcut x-school-link");
+        assertThat(html).doesNotContain("dashboardMetric('homework-approvals/count'");
+        assertThat(html).contains("href=\"/school-posts?stories\" x-school-link", "id=\"composer-title\"",
+                "schoolPosts(true, false, true)", "id=\"inbox-panel\"", "id=\"profile-photo\"",
+                "id=\"profile-phone\"", "notificationsPage(true)");
+        assertThat(html.split("[$]dispatch[(]'compose-story'[)]", -1).length - 1).isEqualTo(2);
+    }
+
+    @Test
+    void dashboardGuardsPublicationAndResetsCanceledStoryGestures() {
+        String html = HtmlUtils.htmlUnescape(render("dashboard.jte", Map.of("model", dashboardModel(), "navbar", NAVBAR)));
+
+        assertThat(html).containsPattern("<template x-if=\"!busy\">\\s*<a href=\"/school-posts[?]stories\"")
+                .contains("@keydown.escape.window", ":closedby=",
+                        "@beforeunload.window=\"guardComposerExit($event)\"", "@cancel.prevent=\"requestComposerClose()\"",
+                        "@touchcancel.passive=\"touchStart = null\"", "زنده • ۲۴ ساعت");
     }
 
     @Test
@@ -277,6 +293,7 @@ class NavSharedSourceRenderTest {
                 .contains("Calendar.formatDate('2026-12-30')", "href=\"/s/sample\"")
                 .doesNotContain("new Date()")
                 .contains("سال تحصیلی جاری: <span dir=\"ltr\">۱۴۰۵-۱۴۰۶</span>")
-                .doesNotContain("$store.nav.selectedSchoolId === 2");
+                .contains("$store.nav.selectedSchoolId === 2 && $store.nav.selectedRole")
+                .containsOnlyOnce("سال تحصیلی جاری: <span");
     }
 }

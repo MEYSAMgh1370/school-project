@@ -255,6 +255,10 @@ class LoginDashboardFlowIntegrationTest {
         mockMvc.perform(get("/dashboard").session(session))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("data-phone-number=\"09121234567\"")));
+
+        mockMvc.perform(get("/people").session(session))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("data-profile-phone=\"09121234567\"")));
     }
 
     /**

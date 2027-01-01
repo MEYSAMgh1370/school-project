@@ -11,6 +11,8 @@ document.addEventListener('alpine:init', () => {
         // عوض می‌کند). filter.academicYear همان سالِ جاری است و برای API ها (که سال را می‌خواهند) فرستاده می‌شود؛
         // noYear = مدرسه هنوز سالِ جاری ندارد.
         noYear: false,
+        yearLoading: false,
+        yearError: false,
         roster: [],
         filterText: '',
         loading: false,
@@ -43,7 +45,9 @@ document.addEventListener('alpine:init', () => {
         // ارتفاعِ کیبوردِ صفحه‌نمایش؛ نوارِ پایین درست بالای آن می‌نشیند
         keyboardInset: 0,
 
+        initialClass: null,
         init() {
+            this.initialClass = new URLSearchParams(window.location.search).get('class');
             // نمره‌ی تایپ‌شده‌ی ثبت‌نشده با بستن/تازه‌کردنِ تب از بین می‌رود؛ هشدارِ خودِ
             // مرورگر (نه alert) جلوی از دست رفتنِ بی‌صدا را می‌گیرد. ذخیره‌ی پیش‌نویس
             // (DESIGN.md §13.5) هنوز تصمیم‌گرفته نشده است.
@@ -65,9 +69,9 @@ document.addEventListener('alpine:init', () => {
         },
 
         initFilters() {
-            const saved = parseInt(localStorage.getItem('selectedSchoolId') || '', 10);
-            this.schoolId = Number.isInteger(saved) ? saved : null;
+            this.schoolId = this.$store.nav.selectedSchoolId;
             window.addEventListener('school-changed', (e) => {
+                this.initialClass = null;
                 this.schoolId = e.detail.id;
                 this.error = '';
                 this.notice = '';
@@ -94,6 +98,11 @@ document.addEventListener('alpine:init', () => {
             this.$watch('filter.classId', () => {
                 if (this.revertUnsavedSelection('classId')) {
                     return;
+                }
+                const url = new URL(window.location.href);
+                if (this.filter.classId && url.searchParams.has('class')) {
+                    url.searchParams.set('class', this.filter.classId);
+                    window.history.replaceState(window.history.state, '', url);
                 }
                 this.loadSeq++;
                 this.loading = false;
@@ -258,23 +267,25 @@ document.addEventListener('alpine:init', () => {
         async loadCurrentYear() {
             const seq = ++this.yearSeq;
             const schoolId = this.schoolId;
+            const current = () => seq === this.yearSeq && schoolId === this.schoolId;
+            this.yearLoading = true;
+            this.yearError = false;
+            this.noYear = false;
             try {
                 const response = await fetch(`/api/me/schools/${schoolId}/academic-year`);
                 if (!response.ok) {
+                    if (current()) this.yearError = true;
                     return;
                 }
                 const settings = await response.json();
-                if (seq !== this.yearSeq || schoolId !== this.schoolId) {
-                    return;
-                }
-                const current = settings.current ? settings.current.code : '';
-                this.noYear = !current;
-                this.filter.academicYear = current;
-                if (current && this.filter.classId) {
-                    this.loadCourses();
-                }
+                if (!current()) return;
+                this.filter.academicYear = settings.current?.code || '';
+                this.noYear = !this.filter.academicYear;
+                if (!this.noYear && this.filter.classId) this.loadCourses();
             } catch (e) {
-                // سال برای ادامه لازم است، ولی شکستِ این درخواست پیامِ جدا ندارد: «بارگذاری» بدونِ سال کاری نمی‌کند
+                if (current()) this.yearError = true;
+            } finally {
+                if (current()) this.yearLoading = false;
             }
         },
 
@@ -318,6 +329,10 @@ document.addEventListener('alpine:init', () => {
                     return;
                 }
                 this.classes = classes;
+                if (this.initialClass && classes.some(c => String(c.id) === this.initialClass)) {
+                    this.filter.classId = this.initialClass;
+                }
+                this.initialClass = null;
                 this.students = students;
                 this.pupils = pupils;
             } catch (e) {
@@ -451,10 +466,8 @@ document.addEventListener('alpine:init', () => {
 
         // ---- اطلاعاتِ کمکیِ ردیف (فقط نمایش) -----------------------------------------------------
 
-        todayIso() {
-            const now = new Date();
-            const pad = (n) => String(n).padStart(2, '0');
-            return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        todayIso(now) {
+            return DateInput.schoolToday(this.$root, this.schoolId, now);
         },
 
         // غیبت/تأخیرِ امروزِ کلاس از ماژول حضور و غیاب (رایگان و برای همه‌ی مدرسه‌ها فعال). فقط

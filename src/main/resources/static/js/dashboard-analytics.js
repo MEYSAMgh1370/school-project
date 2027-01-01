@@ -86,6 +86,7 @@ document.addEventListener('alpine:init', () => {
             const multipleClasses = new Set(courses.map((course) => course.classId)).size > 1;
             return {
                 id,
+                ward: wardNames.has(id),
                 label: wardNames.get(id) || 'نمره‌های من',
                 multipleClasses,
                 courses: courses.sort((a, b) => a.classId - b.classId || a.label.localeCompare(b.label, 'fa'))
@@ -112,6 +113,29 @@ document.addEventListener('alpine:init', () => {
             attendanceMessages
         ),
 
+        distribution: false,
+        // The attendance API counts late arrivals as present. An unrecorded day has no denominator.
+        totals(rows) {
+            return rows.reduce((sum, row) => {
+                if (row.presentPercent == null || !row.expected) return sum;
+                sum.expected += row.expected;
+                sum.present += row.expected - row.absent;
+                sum.excused += row.excusedAbsent;
+                sum.absent += row.absent - row.excusedAbsent;
+                sum.days++;
+                return sum;
+            }, { expected: 0, present: 0, excused: 0, absent: 0, days: 0 });
+        },
+        get summary() {
+            return this.totals(this.distribution ? this.rows : this.days);
+        },
+        segments(total) {
+            if (!total.expected) return [];
+            return ['present', 'excused', 'absent'].map((key, index) => ({
+                key, label: ['حاضر', 'غیبت موجه', 'غیبت غیرموجه'][index],
+                count: total[key], width: 100 * total[key] / total.expected
+            }));
+        },
         get days() {
             const end = this.rows.length - this.page * 7;
             return this.rows.slice(Math.max(0, end - 7), end);
@@ -138,16 +162,21 @@ document.addEventListener('alpine:init', () => {
 
     // Keep overall marks separate from individual courses. Weight each term by recorded
     // scores so a small class cannot contribute as much as a large one by accident.
-    function averagePoints(rows, byTerm) {
+    function gradeSeries(rows) {
         const courses = rows.filter(row => row.courseId != null);
-        const series = courses.length ? courses : rows;
+        return courses.length ? courses : rows;
+    }
+
+    function averagePoints(rows, byTerm) {
+        const series = gradeSeries(rows);
         const groups = new Map();
         for (const row of series) {
             const key = byTerm ? row.term : row.courseId;
             if (!groups.has(key)) {
                 const term = row.term === 'FIRST' ? 'نوبت اول' : 'نوبت دوم';
-                const course = row.courseId == null ? 'نمرهٔ کل' : row.courseName + ' · ' + Calendar.digits(row.gradeLevel);
-                groups.set(key, { label: byTerm ? term : course, total: 0, count: 0 });
+                const course = row.courseId == null ? 'نمرهٔ کل' : row.courseName;
+                const grade = byTerm || row.gradeLevel == null ? '' : 'پایه ' + Calendar.digits(row.gradeLevel);
+                groups.set(key, { label: byTerm ? term : course, grade, total: 0, count: 0 });
             }
             const group = groups.get(key);
             group.total += row.average * row.observations;
@@ -156,7 +185,7 @@ document.addEventListener('alpine:init', () => {
         const keys = byTerm ? ['FIRST', 'SECOND'].filter(key => groups.has(key)) : [...groups.keys()];
         return keys.map(key => {
             const group = groups.get(key);
-            return { label: group.label, score: Number((group.total / group.count).toFixed(2)) };
+            return { label: group.label, grade: group.grade, score: Number((group.total / group.count).toFixed(2)) };
         });
     }
 
@@ -176,10 +205,23 @@ document.addEventListener('alpine:init', () => {
         get visiblePoints() {
             return this.points.slice(this.page * 6, this.page * 6 + 6);
         },
+        get summary() {
+            const series = gradeSeries(this.rows);
+            const count = series.reduce((sum, row) => sum + row.observations, 0);
+            const total = series.reduce((sum, row) => sum + row.average * row.observations, 0);
+            return { count, average: count ? Number((total / count).toFixed(2)) : null };
+        },
         get line() {
             const points = this.visiblePoints;
-            return points.map((point, index) =>
-                (index ? 'L' : 'M') + (index + 0.5) * 600 / points.length + ' ' + (160 - point.score * 8)).join(' ');
+            const step = 600 / points.length;
+            // Horizontal tangents at each point keep the curve between the recorded scores.
+            return points.map((point, index) => {
+                const x = (index + 0.5) * step;
+                const y = 160 - point.score * 8;
+                if (!index) return 'M' + x + ' ' + y;
+                const middle = index * step;
+                return 'C' + middle + ' ' + (160 - points[index - 1].score * 8) + ' ' + middle + ' ' + y + ' ' + x + ' ' + y;
+            }).join(' ');
         },
         setView(byTerm) {
             this.byTerm = byTerm;
@@ -187,9 +229,16 @@ document.addEventListener('alpine:init', () => {
         }
     }));
 
-    Alpine.data('dashboardGradeTrend', () => analyticsCard(
-        (root, schoolId) => gradeYear(root, schoolId) ? `/api/me/schools/${schoolId}/grades` : null,
-        (_, __, nav) => ['STUDENT', 'PARENT'].includes(nav.selectedRole),
-        gradeRows
-    ));
+    Alpine.data('dashboardGradeTrend', () => ({
+        get visibleStudents() {
+            const nav = this.$store.nav;
+            return this.rows.filter(student => nav.selectedRole === 'PARENT'
+                ? student.ward && student.id === nav.wardId : !student.ward);
+        },
+        ...analyticsCard(
+            (root, schoolId) => gradeYear(root, schoolId) ? `/api/me/schools/${schoolId}/grades` : null,
+            (_, __, nav) => ['STUDENT', 'PARENT'].includes(nav.selectedRole),
+            gradeRows
+        )
+    }));
 });

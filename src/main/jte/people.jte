@@ -10,12 +10,15 @@
         <header class="app-page-heading people-heading">
             <div>
                 <h1 class="title is-4">اعضا و کادر مدرسه <span class="tag is-primary is-light" x-cloak x-show="members.length" x-text="memberCount.toLocaleString(document.documentElement.lang) + ' عضو'"></span></h1>
-                <p class="subtitle is-6">مدیریت اعضای مدرسه، معلمان، اولیا و دانش‌آموزان</p>
+                <p class="subtitle is-6">مدیریت همکاران، معلمان، اولیا و دانش‌آموزان در
+                @for(var school : navbar.schools())
+                    <span x-cloak x-show="schoolId === ${school.id()}">${school.name()}</span>
+                @endfor</p>
             </div>
             <button type="button" class="button is-primary" x-cloak x-show="schoolId" aria-controls="invite-form"
-                    :aria-expanded="adding" @click="adding = !adding">
+                    x-ref="addTrigger" aria-haspopup="dialog" @click="openAdd()">
                 @template.layout.icon(name = "people", size = 16)
-                <span x-text="adding ? 'بستن فرم' : 'افزودن عضو جدید'"></span>
+                <span>افزودن عضو جدید</span>
             </button>
         </header>
 
@@ -38,39 +41,44 @@
                     </div>
                 </div>
 
-                <div class="box" id="invite-form" x-show="adding">
-                    <h2 class="title is-6">افزودن عضو جدید</h2>
-                    <form @submit.prevent="addMember">
-                        <div class="field is-grouped is-grouped-multiline">
-                            <div class="control is-expanded">
-                                <label class="label" for="memberEmail">ایمیل</label>
-                                <input class="input" id="memberEmail" type="email" dir="ltr" x-model="form.email" required>
-                            </div>
-                            <div class="control is-expanded">
-                                <label class="label" for="memberFullName">نام و نام خانوادگی</label>
-                                <input class="input" id="memberFullName" type="text" x-model="form.fullName" required>
-                            </div>
-                            <div class="control">
-                                <label class="label" for="memberRole">نقش</label>
-                                <div class="select">
-                                    <select id="memberRole" x-model="form.roleCode">
-                                        <template x-for="code in roleCodes" :key="code">
-                                            <option :value="code" x-text="labelFor(code)"></option>
-                                        </template>
-                                    </select>
+                <div class="modal" id="invite-form" role="dialog" aria-modal="true" aria-labelledby="invite-title"
+                     x-cloak :class="{ 'is-active': adding }" @keydown.escape.stop="closeAdd()"
+                     @keydown.tab="window.ModalFocus.trap($event, $el)">
+                    <div class="modal-background" @click="closeAdd()"></div>
+                    <div class="modal-content box">
+                        <h2 class="title is-6" id="invite-title">افزودن عضو جدید</h2>
+                        <p class="notification is-danger" role="alert" x-show="addError" x-text="addError"></p>
+                        <form @submit.prevent="addMember">
+                            <div class="invite-fields">
+                                <div class="control is-expanded">
+                                    <label class="label" for="memberEmail">ایمیل</label>
+                                    <input class="input" id="memberEmail" :disabled="submitting" x-ref="inviteEmail" type="email" dir="ltr" x-model="form.email" required>
+                                </div>
+                                <div class="control is-expanded">
+                                    <label class="label" for="memberFullName">نام و نام خانوادگی</label>
+                                    <input class="input" id="memberFullName" :disabled="submitting" type="text" x-model="form.fullName" required>
+                                </div>
+                                <div class="control">
+                                    <label class="label" for="memberRole">نقش</label>
+                                    <div class="select">
+                                        <select id="memberRole" :disabled="submitting" x-model="form.roleCode">
+                                            <template x-for="code in roleCodes" :key="code">
+                                                <option :value="code" x-text="labelFor(code)"></option>
+                                            </template>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="buttons">
+                                    <button class="button" type="button" :disabled="submitting" @click="closeAdd()">انصراف</button>
+                                    <button class="button is-link" type="submit" :disabled="submitting" :class="{ 'is-loading': submitting }">
+                                        افزودن
+                                    </button>
                                 </div>
                             </div>
-                            <div class="control app-control-align-end">
-                                <button class="button is-link" type="submit" :disabled="submitting" :class="{ 'is-loading': submitting }">
-                                    افزودن
-                                </button>
-                            </div>
-                        </div>
-                    </form>
+                        </form>
+                    </div>
                 </div>
 
-                <%-- فهرست ردیفی (DESIGN.md §5a): جست‌وجوی نام/ایمیل/نقش، هر عضو یک ردیف با آواتار، نقش و وضعیت به
-                     کلمه (نه فقط رنگ)، و دو اقدام کم‌حجم. --%>
                 <p role="status" x-show="loading && !members.length">در حال دریافت فهرست اعضا…</p>
                 <button class="button is-light" type="button" x-show="!loading && error && !members.length"
                         @click="load()">دریافت دوبارهٔ فهرست</button>
@@ -90,35 +98,38 @@
                             </div>
                         </div>
 
-                        <div class="app-list people-list" role="list">
-                            <div class="people-columns" aria-hidden="true">
-                                <span>نام و نام خانوادگی</span><span>نقش سازمانی</span><span>اطلاعات تماس</span><span>عضویت و حساب</span><span>عملیات</span>
-                            </div>
-                            <template x-for="member in visibleMembers()" :key="member.membershipId">
-                                <div class="app-member-row" role="listitem">
-                                    <span class="app-avatar" aria-hidden="true" x-text="member.fullName.charAt(0)"></span>
-                                    <div class="app-member-row__main">
-                                        <span class="app-member-row__name" x-text="member.fullName"></span>
-                                        <span class="member-email is-size-7 has-text-grey" dir="ltr" x-text="member.email"></span>
-                                        <span class="tag is-light member-role" x-text="labelFor(member.roleCode)"></span>
-                                    </div>
-                                    <div class="app-member-row__status">
-                                        <span class="tag is-success is-light" x-show="member.active && member.hasPassword">عضویت فعال</span>
-                                        <span class="tag is-danger is-light" x-show="!member.active">عضویت غیرفعال</span>
-                                        <span class="tag is-light" x-show="member.hasPassword">حساب فعال است</span>
-                                        <span class="tag is-warning" x-show="!member.hasPassword">در انتظار فعال‌سازی</span>
-                                    </div>
-                                    <div class="app-member-row__actions">
-                                        <button class="button is-light" :class="{ 'is-danger': member.active }" type="button" @click="member.active ? askDeactivate(member) : toggleActive(member)">
-                                            <span x-show="member.active">غیرفعال کردن</span>
-                                            <span x-show="!member.active">فعال کردن</span>
-                                        </button>
-                                        <button class="button is-light" type="button" @click="sendInvite(member)">
-                                            ارسال دعوت‌نامه
-                                        </button>
-                                    </div>
-                                </div>
-                            </template>
+                        <div class="box people-list table-container" tabindex="0" role="region" aria-label="فهرست اعضا">
+                            <table class="table is-fullwidth is-vcentered" aria-label="اعضا و کادر مدرسه">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">نام و نام خانوادگی</th>
+                                        <th scope="col">نقش سازمانی</th>
+                                        <th scope="col">اطلاعات تماس</th>
+                                        <th scope="col">وضعیت حساب</th>
+                                        <th scope="col">فعال‌سازی عضویت</th>
+                                        <th scope="col">عملیات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template x-for="member in visibleMembers()" :key="member.membershipId">
+                                        <tr>
+                                            <th scope="row"><span class="app-avatar" aria-hidden="true" x-text="member.fullName.charAt(0)"></span>
+                                                <span x-text="member.fullName"></span></th>
+                                            <td><span class="tag is-light" x-text="labelFor(member.roleCode)"></span></td>
+                                            <td><bdi dir="ltr" x-text="member.email"></bdi></td>
+                                            <td><span class="tag" :class="member.hasPassword ? 'is-success is-light' : 'is-warning'"
+                                                      x-text="member.hasPassword ? 'حساب فعال است' : 'در انتظار فعال‌سازی'"></span></td>
+                                            <td>
+                                                <button class="button is-light" type="button" role="switch" :aria-checked="member.active"
+                                                        :aria-label="'عضویت ' + member.fullName + '، ' + labelFor(member.roleCode)"
+                                                        :disabled="toggling" @click="member.active ? askDeactivate(member, $el) : toggleActive(member)"
+                                                        x-text="member.active ? 'عضویت فعال' : 'عضویت غیرفعال'"></button>
+                                            </td>
+                                            <td><button class="button is-light" type="button" @click="sendInvite(member)">ارسال دعوت‌نامه</button></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
                         </div>
                         <div class="mt-3" x-show="remainingCount() > 0">
                             <button class="button is-light" type="button" @click="showMore">

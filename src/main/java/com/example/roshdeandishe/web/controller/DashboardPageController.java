@@ -148,7 +148,7 @@ public class DashboardPageController {
                 continue;
             }
             Optional<SchoolInfo> school = schools.getOrDefault(membership.schoolId(), Optional.empty());
-            entries.add(new SchoolEntryRow(schoolName(school, membership.schoolId()),
+            entries.add(new SchoolEntryRow(membership.schoolId(), schoolName(school, membership.schoolId()),
                     school.map(SchoolInfo::slug).orElse(null)));
         }
         return entries;

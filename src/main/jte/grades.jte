@@ -2,11 +2,16 @@
 
 @param NavbarModel navbar
 
-@template.layout.main(title = "نمرات", scripts = java.util.List.of("/js/navbar.js", "/js/digits.js", "/js/jalali.js", "/js/calendar.js", "/js/member-names.js", "/js/list-search.js", "/js/grade-labels.js", "/js/grades.js"),
+@template.layout.main(title = "نمرات", scripts = java.util.List.of("/js/navbar.js", "/js/digits.js", "/js/jalali.js", "/js/calendar.js", "/js/date-input.js", "/js/member-names.js", "/js/list-search.js", "/js/grade-labels.js", "/js/grades.js"),
         styles = java.util.List.of("/css/grades.css"), content = @`
-@template.layout.navbar(navbar = navbar)
+@template.layout.navbar(navbar = navbar, guardEdits = true)
 
-<section class="section" id="main-content" role="main" tabindex="-1" x-data="gradesPage()">
+<section class="section" id="main-content" role="main" tabindex="-1" x-data="gradesPage()"
+         :data-swipe-dirty="String(dirtyRows().length > 0 || savingAll || roster.some(row => row.saving))">
+    @for(var school : navbar.schools())
+        <span hidden data-attendance-school="${school.id()}" data-today="${school.today().toString()}"
+              data-zone="${school.timezone() == null ? "" : school.timezone()}"></span>
+    @endfor
     <div class="container">
         @template.layout.page-header(
             title = "نمرات")
@@ -20,12 +25,17 @@
                         <div class="box">
                             <h2 class="title is-6">انتخاب کلاس و نوبت</h2>
                             <%-- دفتر نمرات با سالِ جاریِ مدرسه کار می‌کند؛ سال را مدیر در «تنظیمات مدرسه» تعیین می‌کند --%>
+                            <p role="status" x-show="yearLoading">در حال دریافت سال تحصیلی…</p>
+                            <div class="notification is-danger" role="alert" x-cloak x-show="yearError">
+                                دریافت سال تحصیلی ممکن نشد.
+                                <button type="button" class="button is-light" @click="loadCurrentYear()">تلاش دوباره</button>
+                            </div>
                             <p class="help mb-3" id="gradesCurrentYear" x-cloak x-show="filter.academicYear">
                                 سال تحصیلی جاری: <span dir="ltr" x-text="Calendar.digits(filter.academicYear)"></span>
                             </p>
                             <div class="notification is-warning is-light" id="gradesNoYear" x-cloak x-show="noYear">
                                 برای این مدرسه هنوز سال تحصیلی جاری انتخاب نشده است. مدیر مدرسه می‌تواند آن را در
-                                <a href="/settings">تنظیمات مدرسه</a> تعیین کند.
+                                <a href="/settings" x-school-link>تنظیمات مدرسه</a> تعیین کند.
                             </div>
                             <form @submit.prevent="load">
                                 <div class="field is-grouped is-grouped-multiline">
@@ -67,13 +77,13 @@
                                     <div class="control app-control-align-end">
                                         <%-- یک دکمه‌ی پُر در هر نما (DESIGN.md §4.2): «بارگذاری» تا وقتی جدول نیامده اقدامِ
                                              اصلی است؛ بعد از آن «ثبت همه» اصلی می‌شود و این دکمه فرعی --%>
-                                        <button class="button" type="submit"
-                                                :class="[loading ? 'is-loading' : '', loaded ? 'is-light' : 'is-primary']">
+                                        <button class="button" type="submit" x-show="!noYear && !yearError" :disabled="yearLoading"
+                                                :class="[loading || yearLoading ? 'is-loading' : '', loaded ? 'is-light' : 'is-primary']">
                                             بارگذاری
                                         </button>
                                     </div>
                                 </div>
-                                <p class="help" id="gradeCourseHelp" x-show="filter.classId && courses.length === 0">
+                                <p class="help" id="gradeCourseHelp" x-show="filter.academicYear && filter.classId && courses.length === 0">
                                     برای پایهٔ این کلاس هنوز درسی تعریف نشده است. در فهرست «درس» گزینهٔ «نمرهٔ کل» را انتخاب کنید.
                                 </p>
                             </form>
@@ -248,8 +258,8 @@
                             </div>
                         </template>
 
-                        <div class="notification" x-show="!loading && !loaded">
-                            یک کلاس، سال تحصیلی و نوبت را انتخاب کنید و «بارگذاری» را بزنید.
+                        <div class="notification" x-show="filter.academicYear && !loading && !loaded">
+                            کلاس و نوبت را انتخاب کنید و «بارگذاری» را بزنید.
                         </div>
                     </div>
                 </template>

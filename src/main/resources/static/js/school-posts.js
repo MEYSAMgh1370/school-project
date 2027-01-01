@@ -19,7 +19,7 @@ document.addEventListener('alpine:init', () => {
         roleCodes: '#school-post-form fieldset input'
     };
 
-    Alpine.data('schoolPosts', (publisher, dashboard = false) => ({
+    Alpine.data('schoolPosts', (publisher, dashboard = false, composer = false) => ({
         schoolId: null,
         schoolGeneration: 0,
         listGeneration: 0,
@@ -40,6 +40,7 @@ document.addEventListener('alpine:init', () => {
         fieldErrors: {},
         busy: null,
         pendingPublication: null,
+        confirmDiscard: false,
         pendingWithdrawal: null,
         expiryTimer: null,
         feedClock: null,
@@ -81,6 +82,7 @@ document.addEventListener('alpine:init', () => {
         },
 
         closeStory() {
+            this.touchStart = null;
             this.stopMedia();
             this.activeStory = null;
             this.$refs.storyDialog?.close();
@@ -96,15 +98,28 @@ document.addEventListener('alpine:init', () => {
             if (step > 0) this.closeStory();
         },
 
+        startStorySwipe(event) {
+            const touch = event.touches[0];
+            this.touchStart = event.touches.length === 1 && event.target.tagName !== 'VIDEO'
+                ? { x: touch.clientX, y: touch.clientY, id: touch.identifier } : null;
+        },
+
         swipeStory(event) {
-            if (this.touchStart == null) return;
-            const distance = event.changedTouches[0].clientX - this.touchStart;
+            const start = this.touchStart;
             this.touchStart = null;
-            if (Math.abs(distance) > 60) this.moveStory(distance > 0 ? 1 : -1);
+            const end = event.changedTouches[0];
+            if (!start || end.identifier !== start.id) return;
+            const dx = end.clientX - start.x;
+            const dy = end.clientY - start.y;
+            if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+                this.moveStory(dx > 0 ? 1 : -1);
+            }
         },
 
         async openStory(post) {
+            this.touchStart = null;
             this.stopMedia();
+            if (this.activeStory?.id !== post.id && this.$refs.storyStage) this.$refs.storyStage.scrollTop = 0;
             this.activeStory = post;
             if (!this.$refs.storyDialog.open) this.$refs.storyDialog.showModal();
             if (!post.hasVideo) return;
@@ -125,7 +140,61 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
+        async openComposer() {
+            const nav = this.$store.nav;
+            if (!nav.selectedSchoolId || !nav.permissions.includes('SCHOOL_POST_MANAGE')) return;
+            const generation = ++this.schoolGeneration;
+            this.schoolId = nav.selectedSchoolId;
+            this.draft.kind = 'STORY';
+            this.error = '';
+            this.blocked = false;
+            this.loading = true;
+            if (!this.$refs.composer.open) this.$refs.composer.showModal();
+            try {
+                const roles = await SchoolApi.request(this.schoolId, 'GET', this.endpoint() + '/audiences', undefined, accessMessages);
+                if (generation === this.schoolGeneration) this.availableRoles = roles;
+            } catch (error) {
+                if (generation === this.schoolGeneration) this.error = SchoolApi.messageOf(error);
+            } finally {
+                if (generation === this.schoolGeneration) this.loading = false;
+            }
+        },
+
+        guardComposerExit(event) {
+            if (this.$refs.composer.open && (this.busy || this.pendingPublication)) {
+                event.preventDefault();
+                event.returnValue = '';
+            }
+        },
+
+        requestComposerClose() {
+            if (this.busy) return;
+            if (!this.pendingPublication) {
+                this.$refs.composer.close();
+                return;
+            }
+            // Escape from the discard prompt returns to the same retryable draft.
+            this.confirmDiscard = !this.confirmDiscard;
+            this.$nextTick(() => {
+                const target = this.confirmDiscard ? this.$refs.keepStory : this.$refs.publishStory;
+                target.focus();
+            });
+        },
+
+        resetComposer() {
+            this.schoolGeneration++;
+            this.confirmDiscard = false;
+            this.availableRoles = null;
+            this.pendingPublication = null;
+            this.fieldErrors = {};
+            this.draft = emptyDraft();
+            this.chooseVideo(null);
+            this.error = '';
+            this.busy = null;
+        },
+
         init() {
+            if (composer) return;
             return this.changeSchool(this.$store.nav.selectedSchoolId);
         },
 
@@ -374,8 +443,18 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
+        focusPublishError() {
+            this.$nextTick(() => {
+                if (!this.$refs.composer.open || !this.error) return;
+                this.$refs.composer.scrollTop = 0;
+                this.$refs.publishError.focus({ preventScroll: true });
+            });
+        },
+
         async publishPost() {
-            if (!this.canCompose || this.busy !== null) {
+            if (composer && (this.schoolId !== this.$store.nav.selectedSchoolId ||
+                    !this.$store.nav.permissions.includes('SCHOOL_POST_MANAGE'))) return;
+            if (!this.canCompose || this.busy !== null || this.confirmDiscard) {
                 return;
             }
             this.notice = '';
@@ -419,6 +498,11 @@ document.addEventListener('alpine:init', () => {
                     this.kind = payload.kind;
                     this.searchInput = '';
                     this.query = '';
+                    if (composer) {
+                        this.$refs.composer.close();
+                        this.$dispatch('story-published', { id: this.schoolId });
+                        return;
+                    }
                     this.notice = payload.kind === 'STORY' ? 'استوری منتشر شد.' : 'اطلاعیه منتشر شد.';
                     await this.load(0);
                 }
@@ -427,16 +511,23 @@ document.addEventListener('alpine:init', () => {
                     if (postNotFound(error)) {
                         this.pendingPublication = null;
                         this.error = 'انتشار قبلی برداشته شده یا به پایان رسیده است. برای انتشار دوباره، دکمهٔ انتشار را بزنید.';
+                        if (composer) this.focusPublishError();
                         return;
                     }
                     if (accessLost(error)) {
                         this.blockAccess(error);
+                        if (composer) this.focusPublishError();
                         return;
                     }
                     this.error = SchoolApi.messageOf(error);
-                    if (Object.hasOwn(fieldTargets, error.field)) {
+                    if (Object.hasOwn(fieldTargets, error.field) && (!composer || error.field !== 'kind')) {
                         this.fieldErrors = { [error.field]: this.error };
                         this.focusField(error.field);
+                    } else if (composer) {
+                        if (error.status == null || error.status >= 500) {
+                            this.error = 'انتشار استوری تأیید نشد. بدون بستن این پنجره دوباره «انتشار استوری» را بزنید.';
+                        }
+                        this.focusPublishError();
                     }
                 }
             } finally {

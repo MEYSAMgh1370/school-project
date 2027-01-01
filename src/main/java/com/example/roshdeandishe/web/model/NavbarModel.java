@@ -18,7 +18,12 @@ import java.util.Map;
  *                      (فقط نمایش - اجرای دسترسی با API پلتفرم است)
  */
 public record NavbarModel(String fullName, List<SchoolOption> schools, Map<Long, Map<String, String>> roleNames,
-                          boolean platformAdmin) {
+                          boolean platformAdmin, String phoneNumber) {
+
+    public NavbarModel(String fullName, List<SchoolOption> schools, Map<Long, Map<String, String>> roleNames,
+                       boolean platformAdmin) {
+        this(fullName, schools, roleNames, platformAdmin, null);
+    }
 
     /** مدیر پلتفرم نیست (صفحه‌هایی که فقط نقش‌های مدرسه‌ای دارند و در تست‌ها). */
     public NavbarModel(String fullName, List<SchoolOption> schools, Map<Long, Map<String, String>> roleNames) {
@@ -65,7 +70,12 @@ public record NavbarModel(String fullName, List<SchoolOption> schools, Map<Long,
      *                        (academic-year.md فاز ۱)؛ ناوبار و پیشخوان آن را نشان می‌دهند.
      */
     public record SchoolOption(Long id, String name, List<String> roles, Map<String, List<String>> rolePermissions,
-                               WeekStart weekStart, String currentYear, LocalDate today, String slug) {
+                               WeekStart weekStart, String currentYear, LocalDate today, String slug, String timezone) {
+
+        public SchoolOption(Long id, String name, List<String> roles, Map<String, List<String>> rolePermissions,
+                            WeekStart weekStart, String currentYear, LocalDate today, String slug) {
+            this(id, name, roles, rolePermissions, weekStart, currentYear, today, slug, null);
+        }
 
         public SchoolOption(Long id, String name, List<String> roles, Map<String, List<String>> rolePermissions,
                             WeekStart weekStart, String currentYear) {

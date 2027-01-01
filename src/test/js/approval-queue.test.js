@@ -9,6 +9,7 @@ require('../../main/resources/static/js/approval-queue.js');
 
 function pageFor(schoolId = 1) {
     const page = createPage();
+    page.$dispatch = () => {};
     page.schoolId = schoolId;
     page.focus = () => {};
     page.$nextTick = () => {};
@@ -152,4 +153,24 @@ test('a reviewer can reject a pending assignment after approval is blocked by au
     await page.decide('REJECTED');
     assert.deepEqual(page.items, []);
     assert.equal(page.selected, null);
+});
+
+test('only the live unfiltered queue publishes school counts after successful decisions', async () => {
+    const page = pageFor(7);
+    const events = [];
+    page.$dispatch = (name, detail) => events.push([name, detail]);
+    page.request = async () => [{ id: 1 }, { id: 2 }];
+    await page.load();
+    page.query = 'no matches';
+    page.selected = page.items[0];
+    page.request = async () => { throw new Error('offline'); };
+    await page.decide('APPROVED');
+    assert.equal(events.length, 1);
+    page.request = async (_, path, body) => ({ id: page.selected.id, status: body.decision });
+    await page.decide('APPROVED');
+    page.selected = page.items[0];
+    await page.decide('REJECTED');
+    page.request = async () => ({ items: [{ id: 1 }], page: 0, totalPages: 1 });
+    await page.switchList(true);
+    assert.deepEqual(events, [2, 1, 0].map(count => ['approval-count', { schoolId: 7, count }]));
 });

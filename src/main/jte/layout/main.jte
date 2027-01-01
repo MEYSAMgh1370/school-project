@@ -24,9 +24,17 @@
     @for(var style : styles)
         <link rel="stylesheet" href="${style}">
     @endfor
+    @if(scripts.contains("/js/navbar.js") && !scripts.contains("/js/modal-focus.js"))
+        <script defer src="/js/modal-focus.js"></script>
+    @endif
     @for(var script : scripts)
         <script defer src="${script}"></script>
     @endfor
+    @if(scripts.contains("/js/navbar.js"))
+        @if(!scripts.contains("/js/notifications.js"))
+            <script defer src="/js/notifications.js"></script>
+        @endif
+    @endif
     <script defer src="/webjars/alpinejs/3.15.12/dist/cdn.min.js"></script>
 </head>
 <body>

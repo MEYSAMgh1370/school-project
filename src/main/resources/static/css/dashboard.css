@@ -290,7 +290,6 @@
     opacity: 0; pointer-events: none; object-fit: cover;
   }
   .dashboard-stories .story-ring video.is-ready { opacity: 1; }
-  .dashboard-stories .story-add .story-ring { outline: 2px dashed #14b8a6; background: transparent; color: var(--workspace-ink); font-size: 1.625rem; }
   .dashboard-stories .story-add { color: var(--workspace-ink); }
   .app-dashboard-welcome { padding: 1.5rem; min-block-size: 8.375rem; }
   .app-dashboard-year { padding: .1rem .65rem; background: #ffffff19; }
@@ -314,7 +313,6 @@
   .app-dashboard-stat-heading .app-tile, .dashboard-shortcuts .app-tile {
     border-radius: .75rem; background: var(--workspace-tint); color: var(--workspace-ink);
   }
-  [aria-labelledby^="dashboard-attendance-title"] { order: -1; }
   [aria-labelledby^="dashboard-attendance-title"] .app-tile { background: #3b82f621; color: light-dark(#2563eb,#93c5fd); }
   .dashboard-shortcuts .title.is-5 { font-size: 1rem; }
   .dashboard-shortcuts .shortcut-grid, .dashboard-shortcuts .app-list {
@@ -334,7 +332,7 @@
   .dashboard-shortcuts .app-row > .app-icon:first-child { color: var(--workspace-ink); }
   .dashboard-shortcuts .app-shortcut__text .title { font-size: .875rem; }
   .dashboard-shortcuts :is(.app-row,.app-shortcut) > .app-icon:last-child { display: none; }
-  .student-stat { order: -2; }
+  [aria-labelledby^="dashboard-tuition-title"] .app-tile { background: #10b9811a; color: light-dark(#047857,#6ee7b7); }
   .exam-stat .app-tile { background: #a855f71a; color: light-dark(#7e22ce, #d8b4fe); }
   .dashboard-charts {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
@@ -364,9 +362,12 @@
   .dashboard-analytics-days li, .grade-plot li {
     min-inline-size: 0; text-align: center; font-size: .75rem; overflow-wrap: anywhere;
   }
-  .dashboard-analytics-days time, .grade-plot li > span {
+  .dashboard-analytics-days time {
     display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
   }
+  .grade-plot li { display: flex; flex-direction: column; }
+  .grade-plot li > span { margin-block-end: auto; white-space: normal; }
+  .grade-plot li > small { color: var(--bulma-text-weak); font-size: .6875rem; }
   .attendance-bar, .grade-axis { block-size: 10rem; margin-block-end: .6rem; position: relative; }
   .attendance-bar {
     display: flex; align-items: end; justify-content: center;
@@ -397,10 +398,16 @@
   .dashboard-shortcuts.box, .dashboard-chart > .box { padding: .75rem; }
   .dashboard-analytics-days li { font-size: .6875rem; }
   .dashboard-analytics-days time { white-space: normal; font-size: .625rem; }
-  .grade-plot li > span { white-space: normal; }
   .chart-controls { justify-content: center; }
   .dashboard-chart .story-mode button { padding-inline: .6rem; }
-  #main-content .dashboard-chart .button, .story-mode button { min-block-size: 2.75rem; }
+}
+@media screen and (max-width: 1023px), screen and (any-pointer: coarse) {
+  #main-content .dashboard-chart .button, #main-content .story-toolbar .button,
+  .story-mode button, .story-toolbar a, .dashboard-chart summary {
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+  }
+  .story-toolbar a { display: inline-flex; align-items: center; }
 }
 
 .story-mode { display: flex; padding: 3px; border-radius: .75rem; background: var(--bulma-scheme-main-ter); }
@@ -411,8 +418,139 @@
 }
 .story-mode [aria-pressed=true] { background: var(--bulma-scheme-main); color: var(--workspace-ink); box-shadow: var(--shadow-sm); }
 .story-cards .story-entry {
-  flex-basis: 9rem; padding: .75rem; background: var(--bulma-scheme-main-bis);
+  padding: .75rem; background: var(--bulma-scheme-main-bis);
   border: 1px solid var(--bulma-border-weak); border-radius: 1rem;
 }
 .story-cards .story-label { white-space: normal; overflow-wrap: anywhere; }
 .story-cards .story-ring { border-radius: .75rem; width: 100%; aspect-ratio: 2; }
+@media screen {
+  .app-dashboard-overview { grid-template-columns: repeat(var(--metric-columns,1), minmax(0,1fr)); gap: 16px; }
+  .app-dashboard-overview-item { padding: 0; }
+  .app-dashboard-overview:has(> section:not([style*="display: none"])) { margin-block-end: 24px; }
+  .dashboard-charts { grid-template-columns: repeat(var(--chart-columns,1),minmax(0,1fr)); column-gap: 20px; }
+  .dashboard-shortcuts .shortcut-grid { grid-template-columns: repeat(var(--shortcut-columns,2),minmax(0,1fr)); grid-auto-rows: 1fr; margin: 0; }
+  body:has(> .app-shell-nav) .dashboard-shortcuts .app-shortcut { display: flex; font-size: .75rem; font-weight: 700; border-radius: 12px; overflow-wrap: anywhere; }
+  .dashboard-links { display: grid; gap: 24px; margin-block-end: 24px; }
+  .dashboard-links > * { min-width: 0; }
+  .dashboard-links #dashboardUpcoming { margin: 0 !important; }
+  .dashboard-links #dashboardUpcoming .box { height: 100%; }
+  .app-dashboard-welcome .title { font-weight: 700; }
+  .app-shell-nav ~ .section .dashboard-stories.box { border-radius: 24px; }
+  .app-dashboard-year { display: inline-block; padding: 2px 10px; background: #ffffff19; border-radius: 2rem; }
+}
+@media screen and (min-width: 640px) {
+  :root { --metric-columns: 2; --shortcut-columns: 3; }
+}
+@media screen and (width < 768px) {
+  .app-dashboard-welcome { flex-direction: column; align-items: start; }
+}
+@media screen and (min-width: 768px) {
+  :root { --shortcut-columns: 4; }
+}
+@media screen and (min-width: 1024px) {
+  :root { --metric-columns: 4; --shortcut-columns: 6; --chart-columns: 2; }
+  .dashboard-links:has(#dashboardUpcoming:not([style*="display: none"])):has(.portal-card:not([style*="display: none"])) {
+    grid-template-columns: minmax(0,2fr) minmax(0,1fr);
+  }
+}
+
+.dashboard-stories.story-cards .story-entry {
+  flex-basis: min(16rem, calc(100% - 5.5rem));
+  justify-items: stretch;
+  align-content: start;
+  text-align: start;
+  gap: .6rem;
+}
+.dashboard-stories.story-cards .story-ring {
+  inline-size: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: .8rem;
+  outline: none;
+}
+.dashboard-stories.story-cards .story-label { font-weight: 700; font-size: .9rem !important; }
+.story-byline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem; }
+.story-byline time { color: var(--bulma-text-weak); }
+.story-caption {
+  font-size: .8125rem;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+dialog.story-composer { inline-size: min(48rem, calc(100vw - 1.5rem)); }
+.composer-body { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.story-composer #school-post-form { padding: 0; border: none; box-shadow: none; margin: 0; }
+.composer-preview {
+  align-self: start;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  color: white;
+  background: linear-gradient(150deg,#0f766e,#14324b);
+  white-space: pre-wrap;
+}
+.composer-preview strong { display: block; color: inherit; margin-block: 1.5rem .5rem; }
+.composer-preview p:first-child { font-size: .75rem; }
+.chart-title, .metric-foot, .compare-key { display: flex; align-items: center; gap: .5rem; }
+.chart-title svg { color: var(--workspace-ink); flex-shrink: 0; }
+.grade-plot { margin-inline-start: 1.75rem; }
+.grade-scale {
+  position: absolute;
+  inset-inline-start: -1.75rem;
+  inset-block-start: -.6rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 11.2rem;
+  font-size: .6875rem;
+  color: var(--bulma-text-weak);
+}
+.compare-key::before { content: ""; inline-size: 1.5rem; border-block-start: 2px dashed currentColor; }
+.metric-foot {
+  margin-block: 1rem .5rem;
+  border-block-start: 1px solid var(--bulma-border-weak);
+  padding-block-start: .75rem;
+  font-size: .75rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.dashboard-chart .attendance-bar { flex-direction: column-reverse; align-items: stretch; justify-content: flex-start; }
+.dashboard-chart .attendance-bar:not(.has-roll) { background: var(--bulma-scheme-main-ter); }
+.dashboard-chart .attendance-bar.has-roll { background: transparent; }
+.dashboard-chart .attendance-stack { display: flex; block-size: 2.5rem; margin-block: 2rem; border-radius: .6rem; overflow: hidden; }
+.dashboard-chart .present { background: #0d9488; }
+.dashboard-chart .excused, .dashboard-chart .chart-legend span:nth-child(2)::before { background: #e99b29; }
+.dashboard-chart .absent, .dashboard-chart .chart-legend span:nth-child(3)::before { background: #e34b66; }
+.dashboard-chart details { margin-block: .75rem; font-size: .8rem; line-height: 2; }
+.dashboard-chart summary { cursor: pointer; font-weight: bold; }
+@media (max-width: 639px) {
+  .composer-body { grid-template-columns: minmax(0,1fr); }
+  .dashboard-stories .story-toolbar { gap: .5rem; }
+  .story-toolbar .story-compose-button { display: none; }
+  .dashboard-stories .story-toolbar .title { flex-basis: 100%; overflow-wrap: anywhere; }
+  .dashboard-stories .story-strip { gap: .75rem; }
+  .story-toolbar .story-mode { margin-inline-start: auto; }
+  .dashboard-stories .story-entry { flex-basis: 4rem; }
+  .dashboard-stories .story-ring { inline-size: 3.5rem; }
+  .chart-heading { flex-wrap: wrap; }
+}
+.dashboard-stories.story-cards .story-add {
+  flex-basis: 4.5rem;
+  align-self: center;
+  justify-items: center;
+  text-align: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+}
+.dashboard-stories .story-entry.story-add .story-ring {
+  inline-size: 3.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: white;
+  background: #0f766e;
+  outline: 2px dashed #0d9488;
+}
+.dashboard-stories.story-cards .story-add .story-label { font-size: .7rem !important; }

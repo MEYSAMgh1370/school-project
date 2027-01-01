@@ -8,6 +8,7 @@
 @template.layout.navbar(navbar = navbar)
 
 <main id="main-content" class="section" tabindex="-1" x-data="notificationsPage"
+      @inbox-updated.window="refreshInbox($event.detail)"
       @school-changed.window="changeSchool($event.detail.id)">
     <div class="container">
         @template.layout.page-header(title = "اعلان‌ها")

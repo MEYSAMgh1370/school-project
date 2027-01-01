@@ -145,29 +145,90 @@ Current invariants:
 
 - `layout/main.jte` owns shared head assets.
 - `layout/navbar.jte` is reused by authenticated management pages. A full-width
-  sticky toolbar contains the desktop school and role controls, academic year,
-  and account menu. The grouped sidebar sits below it on desktop and defaults to
-  open groups when the user has no saved preference. Below 1024px it becomes a
+  sticky toolbar contains the school and role controls, a separate logout, academic year,
+  and account dialog. The grouped sidebar sits below it on desktop and defaults to
+  open groups when the user has no saved preference. Below 768px it becomes a
   drawer with school and role controls and groups collapsed by default, with the
-  current page's group open. Page links come from `web.model.NavCatalog`, which also
+  current page's group open. The drawer traps Tab and Shift+Tab and returns focus
+  to its top or bottom trigger on dismissal. A floating bar uses up to three permitted shortcuts
+  between home and menu. Swipe navigation is suppressed after form input and inside
+  horizontal scrollers. Attendance uses a comparison against the loaded roster instead,
+  blocking swipes during edits and saves and allowing them after a revert or successful save.
+  Tapping the active mobile destination and reselecting the current school keep the form intact.
+  Changing school with unsaved grades or attendance requires confirmation. Attendance also
+  confirms discarding changes before a class or day change. Those two selectors are locked
+  while a save is in flight. A roll can be submitted only for the school, class and day
+  it was loaded for. When the requested class is missing, attendance requires a manual
+  selection before loading a roster. Its date defaults and future-day checks use the school's
+  zone with the server's school date as fallback. A failed class or roster lookup offers retry
+  without retaining stale rows.
+  The roster binds directly to current rows. Changes made during a save remain unsaved
+  against the returned roll and require another explicit save. At the tablet breakpoint,
+  focus moves from disappearing drawer controls to the current or first visible sidebar link.
+  Five sidebar groups share the toolbar theme. Page links come from `web.model.NavCatalog`, which also
   drives the dashboard shortcut cards (system roles by built-in role; a custom role also sees the sidebar link and the shortcut card of every page whose permissions it holds, and its title, not its code, appears in the role switcher); see
   [`changes/navigation-sidebar-and-dashboard-shortcuts.md`](../changes/navigation-sidebar-and-dashboard-shortcuts.md).
   The toolbar remembers light or dark mode and links to the selected school's
   public page when it has a slug. School actions include the displayed school in
   the URL, checked against active memberships on arrival. Story links preserve
   the `stories` flag alongside `school`. Dashboard video previews load on focus or
-  pointer entry, using the existing member-only video route. The greeting uses
+  pointer entry, using the existing member-only video route. The dashboard story composer
+  uses the publisher audience and text/MP4 endpoints. While publishing, the composer
+  hides the management link and blocks dismissal. A failed attempt keeps the draft for
+  retry and asks before discarding it. Publication refreshes the member feed
+  with its existing visibility rules. Card and viewer attribution uses the story author's
+  display name. The public portal receives no member feed data.
+  The bell opens a paged inbox with category filters for the current page. The full inbox
+  and event deep links remain available. Read receipts refresh the same school's open views
+  and badge even if the panel closes while saving. Paging starts at the top of the panel.
+  Failed receipts can be retried on their own row. A page error focuses the list retry.
+  The story viewer starts each new story at the top of the text. Only a predominantly
+  horizontal single-finger swipe outside the video turns a story. Phone headers show
+  the school and the 24-hour badge for active stories. The story view switch, feed link,
+  chart switches and paging buttons have 44px minimum touch targets.
+  The account dialog shows the current user's saved phone on every page with the shared
+  navbar and allows changing it and previewing a local image. No photo is uploaded.
+  The dialog and dashboard share one phone save at a time and preserve an independent draft.
+  Edits in the temporary profile and story dialogs leave the page's swipe guard unchanged.
+  General publication errors receive focus in the composer. The appearance controls in
+  settings, the toolbar and the sidebar share the same browser preference. The greeting uses
   the attendance service's school-local day at render time.
   Reviewers get a pending count from `homework-approvals/count` with the queue's
-  access checks. A failed request offers retry. The student and exam cards
+  access checks. The dashboard and the menu share one count request and retry state.
+  Loading the pending queue and deciding an item update the same school's
+  badge from the full pending list. Search and history do not affect it. A failed dashboard request offers retry. The student and exam cards
   use `students/counts` (active and pending students and distinct assigned classes)
   and `exams/active-count` (collective exams within their time window).
   Attendance opens on the latest seven days with paging through all available days.
+  Distribution covers the entire returned window. Each recorded student-day contributes
+  once to present (including late), excused absent or other absent. Zero attendance is
+  distinct from an unrecorded day. The grade comparison line uses the school-year mean
+  weighted by observation count, independent of the selected chart page.
   For school administrators with grade-book access, `grades/averages` groups numeric
   marks by course and term. The chart weights by recorded mark count and uses overall
-  marks only when no course marks exist. Upcoming events follow quick access.
+  marks only when no course marks exist. The greeting identifies the selected role and school.
+  Teacher classes are visible only for the selected teacher role and school. Class links
+  preselect a class only if returned by the destination's school-scoped class list.
+  Student summaries follow school selection. The parent selector filters both summary and
+  personal grades to one child in that school. The dashboard's report links, including
+  shortcuts and the mobile dock, preserve that selection. Choosing a student on
+  `/my-grades` updates `school` and `student` in the current URL for reloads and new tabs.
+  On school change, personal
+  grades and invoices clear the student selection and ignore late results. Showing all
+  invoices keeps the current tab's school.
+  Grade entry keeps an accepted class change in the deep link and uses the attendance
+  form's school-local date for absence hints. Failure to read the current academic year
+  offers a retry. Chart labels show the course name and grade level on separate lines.
+  School link feedback is cleared on school change and ignores late results. The metrics read right to
+  left in student, attendance, tuition and exam order when available. A single shortcut grid uses
+  2/3/4/6 columns at 0/640/768/1024px. Administrators get students in place of
+  homework. Upcoming events and the selected school's public link share a row at 1024px.
   On `/people`, role and text filters precede pagination. The headcount uses
-  distinct user IDs. Role filters still work when role labels are unavailable.
+  distinct user IDs. The six-column table separates account status, membership switch and
+  invitation action. The deactivation dialog returns focus to the membership switch or
+  falls back to the add button. The add dialog locks its fields during submission,
+  returns focus on close and keeps invitation errors
+  separate from list loading errors so a failed load remains retryable. Role filters still work when role labels are unavailable.
   Switching schools discards drafts and old responses. An add already submitted
   finishes in its original school. See
   [`changes/edu-workspace-alignment.md`](../changes/edu-workspace-alignment.md).

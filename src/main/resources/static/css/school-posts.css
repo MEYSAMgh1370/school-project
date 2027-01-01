@@ -123,6 +123,11 @@ dialog.school-posts-confirm:not([open]) {
     grid-template-rows: auto auto minmax(0, 1fr) auto;
 }
 
+.story-viewer .delete {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+}
+
 .story-viewer::backdrop {
     background: hsl(216 30% 10% / 0.9);
 }

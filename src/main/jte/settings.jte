@@ -11,6 +11,15 @@
             title = "تنظیمات مدرسه",
             subtitle = "بخش‌هایی که می‌توانید تغییر دهید اینجا نمایش داده می‌شوند. تنظیمات هر بخش را جداگانه ذخیره کنید.")
 
+        <section class="box" aria-labelledby="appearance-title">
+            <h2 class="title is-5 mb-2" id="appearance-title">ظاهر سامانه</h2>
+            <p class="is-size-7 mb-3">انتخاب شما برای همهٔ صفحه‌ها در همین مرورگر ذخیره می‌شود.</p>
+            <div class="buttons appearance-options" role="group" aria-label="حالت نمایش">
+                <button type="button" class="button" :aria-pressed="!$store.nav.dark" @click="$dispatch('workspace-theme', false)">روشن</button>
+                <button type="button" class="button" :aria-pressed="$store.nav.dark" @click="$dispatch('workspace-theme', true)">تاریک</button>
+            </div>
+        </section>
+
         @template.layout.school-scope(
             noSchoolMessage = "برای دیدن تنظیمات، یک مدرسه را از فهرست بالای صفحه انتخاب کنید.",
             successNotice = false,

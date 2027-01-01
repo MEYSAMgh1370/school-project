@@ -2,6 +2,7 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('myGradesPage', () => ({
         schoolId: null,
         grades: [],
+        requestId: 0,
         // نام فرزندان از سمت سرور (DOM) می‌آید؛ API نمره‌ها نام نمی‌دهد.
         wardRefs: [],
         // دانش‌آموزی که از لینک پیشخوان (?student=<id>) خواسته شده؛ null یعنی هیچ.
@@ -25,11 +26,12 @@ document.addEventListener('alpine:init', () => {
                 name: node.dataset.name,
                 own: node.dataset.own === 'true'
             }));
-            const saved = parseInt(localStorage.getItem('selectedSchoolId') || '', 10);
-            this.schoolId = Number.isInteger(saved) ? saved : null;
+            this.schoolId = this.$store.nav.selectedSchoolId;
             window.addEventListener('school-changed', (e) => {
                 this.schoolId = e.detail.id;
-                this.error = '';
+                this.requestedStudentId = null;
+                this.selectedStudentId = null;
+                this.pickerOpen = false;
                 this.load();
             });
             if (this.schoolId) {
@@ -41,25 +43,29 @@ document.addEventListener('alpine:init', () => {
         // TenantResolverFilter مستثناست - schoolId از path می‌آید
         // (academic.MyGradesController، همان الگوی my-invoices.js)
         async load() {
-            this.loading = true;
+            const requestId = ++this.requestId;
+            const schoolId = this.schoolId;
+            const current = () => requestId === this.requestId && schoolId === this.schoolId;
+            this.grades = [];
+            this.loading = Boolean(schoolId);
             this.error = '';
+            if (!schoolId) return;
             try {
-                const response = await fetch(`/api/me/schools/${this.schoolId}/grades`);
+                const response = await fetch(`/api/me/schools/${schoolId}/grades`);
+                if (!current()) return;
                 if (!response.ok) {
-                    try {
-                        const body = await response.json();
-                        this.error = body.detail || body.title || 'خطایی رخ داد.';
-                    } catch (e) {
-                        this.error = 'خطایی رخ داد. (' + response.status + ')';
-                    }
+                    const body = await response.json().catch(() => null);
+                    if (current()) this.error = body?.detail || body?.title || 'خطایی رخ داد. (' + response.status + ')';
                     return;
                 }
-                this.grades = await response.json();
+                const grades = await response.json();
+                if (!current()) return;
+                this.grades = grades;
                 this.resolveSelection();
             } catch (e) {
-                this.error = 'ارتباط با سرور برقرار نشد.';
+                if (current()) this.error = 'ارتباط با سرور برقرار نشد.';
             } finally {
-                this.loading = false;
+                if (current()) this.loading = false;
             }
         },
 
@@ -111,7 +117,13 @@ document.addEventListener('alpine:init', () => {
         },
 
         select(studentId) {
+            if (!this.groups().some(group => group.studentId === studentId)) return;
             this.selectedStudentId = studentId;
+            this.requestedStudentId = studentId;
+            const url = new URL(window.location.href);
+            url.searchParams.set('school', this.schoolId);
+            url.searchParams.set('student', studentId);
+            window.history.replaceState(window.history.state, '', url);
             this.closePicker(true);
         },
 

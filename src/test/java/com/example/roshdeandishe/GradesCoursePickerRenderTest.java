@@ -40,6 +40,8 @@ class GradesCoursePickerRenderTest {
         // گزینه‌ی پیش‌فرض خالی = «نمرهٔ کل» (رفتار پیش از نمره‌ی هر درس)
         assertThat(html).contains("<option value=\"\">نمرهٔ کل</option>");
         assertThat(html).contains("x-for=\"course in courses\"");
+        assertThat(html).contains("data-attendance-school=", "data-zone=", "/js/date-input.js",
+                "x-show=\"yearError\"", "@click=\"loadCurrentYear()\"", ":disabled=\"yearLoading\"");
     }
 
     @Test
@@ -107,7 +109,7 @@ class GradesCoursePickerRenderTest {
         assertThat(html).contains("inputmode=\"decimal\"").doesNotContain("type=\"number\"");
         // یک دکمه‌ی پُر در هر نما: نوار فهرست و نوار تمرکز (هر کدام «ثبت همه»/«اصلاح»/«بعدی»).
         // دکمه‌ی «بارگذاری» پیش از بارگذاری پُر است و بعد فرعی می‌شود، پس با کلاس پویا نوشته شده و اینجا نمی‌آید.
-        assertThat(html.split("class=\"button is-primary\"", -1).length - 1).isEqualTo(2);
+        assertThat(html.substring(html.indexOf("id=\"main-content\"")).split("class=\"button is-primary\"", -1).length - 1).isEqualTo(2);
         // «ثبت» هر ردیف فرعی است
         assertThat(html).doesNotContain("button is-small is-link").doesNotContain("button is-link");
         // برچسب سطح ارزشیابی از منبع مشترک می‌آید، نه کپی در هر صفحه

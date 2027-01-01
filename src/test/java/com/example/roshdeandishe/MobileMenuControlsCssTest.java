@@ -18,6 +18,14 @@ class MobileMenuControlsCssTest {
 
     private static final Path CSS = Path.of("src/main/resources/static/css/app.css");
 
+    @Test
+    void tabletNavigationAndDrawerUseTheSameBoundary() throws Exception {
+        assertThat(Files.readString(CSS)).contains("@media screen and (min-width: 768px)",
+                ".app-topbar-brand .navbar-burger { display: none; }", "env(safe-area-inset-bottom)");
+        assertThat(Files.readString(Path.of("src/main/resources/static/js/navbar.js")))
+                .contains("matchMedia('(min-width: 768px)')");
+    }
+
     private String block(String selector) throws Exception {
         String css = Files.readString(CSS);
         Matcher m = Pattern.compile(Pattern.quote(selector) + "\\s*\\{([^}]*)\\}").matcher(css);

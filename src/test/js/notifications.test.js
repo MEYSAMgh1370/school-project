@@ -30,6 +30,7 @@ test('a response from the previous school cannot restore its announcements or ba
 
 test('marking one announcement read refreshes the count for the same school', async () => {
     const page = createPage();
+    page.$dispatch = () => {};
     const item = { key: 'exam:7', read: false };
     const requests = [];
     const badgeCounts = [];
@@ -55,6 +56,7 @@ test('marking one announcement read refreshes the count for the same school', as
 
 test('a reminder that disappears before mark-read refreshes the current inbox and badge', async () => {
     const page = createPage();
+    page.$dispatch = () => {};
     const item = { key: 'EVENT-9', read: false };
     const badges = [];
     const requests = [];
@@ -153,4 +155,165 @@ test('a revoked event shows unavailable while temporary failures can be retried'
     assert.equal(page.event, null);
     assert.equal(page.error, '');
     assert.equal(page.eventUnavailable, true);
+});
+
+test('toolbar panel stays idle until opened, filters locally and invalidates a late page after close', async () => {
+    const page = createPage(true);
+    const oldWindow = global.window;
+    global.window = { SchoolApi };
+    try {
+        let resolve;
+        let calls = 0;
+        SchoolApi.request = () => { calls++; return new Promise(done => { resolve = done; }); };
+        page.init();
+        assert.equal(calls, 0);
+        page.items = [{ type: 'EXAM' }, { type: 'EVENT' }];
+        page.category = 'EVENT';
+        assert.deepEqual(page.filtered, [page.items[1]]);
+        const pending = page.selectSchool(7);
+        page.closePanel();
+        resolve({ items: [{ type: 'EXAM' }], total: 1, unreadCount: 1 });
+        await pending;
+        assert.deepEqual(page.items, []);
+        assert.equal(calls, 1);
+    } finally {
+        global.window = oldWindow;
+    }
+});
+
+function inboxPair() {
+    const page = createPage();
+    const panel = createPage(true);
+    panel.$refs = { inbox: { open: true } };
+    global.window = { SchoolApi };
+    const receipts = [];
+    const pending = [];
+    const button = { closest: () => ({ querySelector: () => ({}) }) };
+    let release;
+    const delayed = new Promise(resolve => { release = resolve; });
+    SchoolApi.request = async (school, method, url) => {
+        if (method === 'GET') {
+            const items = ['A', 'B', 'C'].map(key => ({ key, read: receipts.includes(key) }));
+            return { items, total: items.length, unreadCount: items.filter(i => !i.read).length };
+        }
+        const key = url.split('/').at(-2);
+        if (key === 'A') await delayed;
+        receipts.push(key);
+    };
+    for (const view of [page, panel]) {
+        view.updateBadge = count => { view.count = count; };
+        view.$dispatch = (name, detail) => {
+            assert.equal(name, 'inbox-updated');
+            pending.push(page.refreshInbox(detail), panel.refreshInbox(detail));
+        };
+    }
+    return { page, panel, pending, receipts, button, release };
+}
+
+test('a panel update during a full-page PUT cannot strand the read lock', async () => {
+    const { page, panel, pending, receipts, button, release } = inboxPair();
+    await Promise.all([page.selectSchool(5), panel.selectSchool(5)]);
+    const first = page.markRead(page.items[0], button);
+    await panel.markRead(panel.items[1], button);
+    assert.equal(page.busyKey, 'A');
+    release();
+    await first;
+    await Promise.all(pending);
+    assert.equal(page.busyKey, null);
+    assert.deepEqual([page.count, panel.count], [1, 1]);
+    assert.equal(page.items[1].read, true);
+    await page.markRead(page.items[2], button);
+    await Promise.all(pending);
+    assert.deepEqual(receipts, ['B', 'A', 'C']);
+    assert.equal(panel.count, 0);
+});
+
+test('a successful PUT after panel dismissal refreshes the open page without reviving the panel', async () => {
+    const { page, panel, pending, button, release } = inboxPair();
+    await Promise.all([page.selectSchool(5), panel.selectSchool(5)]);
+    const read = panel.markRead(panel.items[0], button);
+    panel.$refs.inbox.open = false;
+    panel.closePanel();
+    release();
+    await read;
+    await Promise.all(pending);
+    assert.equal(page.count, 2);
+    assert.equal(page.items[0].read, true);
+    assert.equal(panel.items[0].read, false);
+    assert.equal(panel.opener, null);
+});
+
+test('an old-school read cannot refresh another school or take its focus', async () => {
+    const { page, panel, pending, button, release } = inboxPair();
+    await Promise.all([page.selectSchool(5), panel.selectSchool(5)]);
+    const read = panel.markRead(panel.items[0], button);
+    await Promise.all([page.selectSchool(6), panel.selectSchool(6)]);
+    release();
+    await read;
+    await Promise.all(pending);
+    assert.deepEqual([page.count, panel.count], [3, 3]);
+    assert.equal(panel.busyKey, null);
+});
+
+test('paging resets only the panel scroll and reading moves focus to the item link', async () => {
+    const { panel } = inboxPair();
+    let focus;
+    panel.$nextTick = callback => callback();
+    panel.$refs.inboxList = { focus: () => { focus = 'list'; } };
+    await panel.selectSchool(5);
+    panel.$refs.inbox.scrollTop = 800;
+    await panel.load(1);
+    assert.equal(panel.$refs.inbox.scrollTop, 0);
+    assert.equal(focus, 'list');
+    panel.$refs.inbox.scrollTop = 120;
+    const button = { closest: () => ({ querySelector: () => ({ focus: () => { focus = 'link'; } }) }) };
+    document.activeElement = button;
+    await panel.markRead(panel.items[1], button);
+    assert.equal(focus, 'link');
+    assert.equal(panel.$refs.inbox.scrollTop, 120);
+    document.activeElement = null;
+});
+
+test('a failed read keeps a row retry and retries the same receipt before any refresh', async () => {
+    const { panel, button, receipts } = inboxPair();
+    panel.$nextTick = callback => callback();
+    await panel.selectSchool(5);
+    const send = SchoolApi.request;
+    const calls = [];
+    SchoolApi.request = async (...args) => {
+        calls.push(args.slice(0, 3));
+        if (calls.length === 1) throw Object.assign(new Error('unavailable'), { status: 503 });
+        return send(...args);
+    };
+    await panel.markRead(panel.items[1], button);
+    assert.deepEqual(panel.readFailure, { key: 'B', message: 'unavailable' });
+    assert.equal(panel.error, '');
+    assert.equal(panel.retryPage, null);
+    await panel.markRead(panel.items[1], button);
+    assert.deepEqual(calls[0], [5, 'PUT', '/api/me/schools/5/notifications/B/read']);
+    assert.deepEqual(calls[0], calls[1]);
+    assert.deepEqual(receipts, ['B']);
+    assert.equal(panel.readFailure, null);
+});
+
+test('a failed page change focuses its retry and success focuses the requested page', async () => {
+    const { panel } = inboxPair();
+    let focus;
+    panel.$nextTick = callback => callback();
+    panel.$refs.retryInbox = { focus: () => { focus = 'retry'; } };
+    panel.$refs.inboxList = { focus: () => { focus = 'list'; } };
+    await panel.selectSchool(5);
+    panel.$refs.inbox.scrollTop = 900;
+    const send = SchoolApi.request;
+    SchoolApi.request = async () => { throw new Error('offline'); };
+    await panel.load(1);
+    assert.equal(panel.retryPage, 1);
+    assert.equal(panel.page, 0);
+    assert.equal(focus, 'retry');
+    assert.equal(panel.$refs.inbox.scrollTop, 0);
+    SchoolApi.request = send;
+    await panel.load(panel.retryPage);
+    assert.equal(panel.page, 1);
+    assert.equal(panel.error, '');
+    assert.equal(focus, 'list');
 });

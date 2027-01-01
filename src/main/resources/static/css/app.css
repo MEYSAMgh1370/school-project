@@ -608,9 +608,9 @@
    صفحه‌های مدیریتی: لینک‌ها در سایدبارِ inline-start (راست در RTL) و نوار بالا
    فقط سوییچر مدرسه/نقش + منوی کاربر. wrapper `.app-shell-nav` با
    `display: contents` فقط برای اشتراکِ x-data است و در لایوت نقشی ندارد.
-   ≥1024px: نوار بالا تمام‌عرض است. سایدبار fixed زیر آن می‌ماند و هر `section`ِ
+   ≥768px: نوار بالا تمام‌عرض است. سایدبار fixed زیر آن می‌ماند و هر `section`ِ
    فرزندِ مستقیمِ body به‌اندازه‌ی عرض سایدبار margin-inline-start می‌گیرد (modalها fixed
-   هستند و کل viewport را می‌پوشانند). <1024px: نوار بالا
+   هستند و کل viewport را می‌پوشانند). <768px: نوار بالا
    چسبان است (دکمه‌ی همبرگر همیشه در دسترس) و سایدبار کشویی است که از
    inline-start (راست) روی backdrop باز می‌شود؛ سوییچر مدرسه/نقش و خروج
    داخل کشو می‌آیند (.app-sidebar-account) چون navbar-menu در موبایل
@@ -934,19 +934,8 @@ html[dir="rtl"] .app-topbar-chevron {
   gap: var(--space-1);
 }
 
-@media screen and (max-width: 1023px) {
-  .app-topbar-inner {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    padding-inline: var(--space-4);
-  }
-
-  .app-topbar-account { grid-column: 2; }
-  .app-topbar-account .app-topbar-label { max-inline-size: min(30vw, 13rem); }
-  .app-topbar-context { display: none; }
-  .app-topbar-brand .navbar-burger { margin-inline-start: 0; }
-}
-
-@media screen and (min-width: 1024px) {
+@media screen and (min-width: 768px) {
+  .app-topbar-brand .navbar-burger { display: none; }
   .app-sidebar,
   html[dir="rtl"] .app-sidebar {
     inset-block-start: var(--app-topbar-height);
@@ -1338,7 +1327,7 @@ html[dir="ltr"] .app-dir-glyph {
     width: 44px; height: 44px; border: 0; background: transparent;
     color: var(--bulma-text-weak); cursor: pointer;
   }
-  [data-theme="dark"] .app-theme-switch { color: #ffb900; }
+  [data-theme="dark"] .app-theme-switch:not(.app-signout) { color: #ffb900; }
   .app-navbar-notifications .tag {
     position: absolute; inset-block-start: 1px; inset-inline-start: 0;
     background: #e80041; color: white; font-size: .625rem; border-radius: 2rem;
@@ -1377,55 +1366,175 @@ html[dir="ltr"] .app-dir-glyph {
   .people-filters .control { flex: 0 1 18rem; }
   .people-filters .button { margin: 0; background: var(--bulma-scheme-main-ter); color: var(--bulma-text); border: none; }
   .people-filters [aria-pressed=true] { background: var(--app-workspace-accent); color: white; }
-  .people-columns { display: none; }
-  .people-list .app-avatar { background: var(--workspace-tint); color: var(--workspace-ink); }
-  .people-list .app-member-row__actions .button { font-size: .75rem; }
-  .people-list .member-role { align-self: start; }
-  .people-filters > *, #invite-form :is(.control, .select, select),
-  .people-list :is(.app-member-row__main, .app-member-row__status, .app-member-row__actions) {
-    min-inline-size: 0; max-inline-size: 100%;
-  }
-  .people-list :is(.member-email, .app-member-row__name) { overflow-wrap: anywhere; }
-  .people-list .tag, .people-filters .button {
-    min-inline-size: 0; max-inline-size: 100%; block-size: auto;
-    white-space: normal; overflow-wrap: anywhere; line-height: 1.65;
-    padding-block: .3rem;
-  }
+  .people-list .app-avatar { background: var(--workspace-tint); color: var(--workspace-ink); display: inline-grid; vertical-align: middle; }
+  .people-list.box { padding: 0; overflow-x: auto; max-inline-size: 100%; }
+  .people-list table { min-inline-size: 58rem; }
+  .people-list th { min-inline-size: 7rem; }
+  .people-list th[scope=row] { font-size: .8125rem; }
+  .people-list .tag { height: auto; white-space: normal; overflow-wrap: anywhere; padding-block: .4rem; }
+  .people-list :is(th,bdi) { overflow-wrap: anywhere; }
+  .people-list [role=switch][aria-checked=false] { color: var(--bulma-text-weak); background: var(--bulma-scheme-main-ter); }
+  .people-filters > * { min-inline-size: 0; max-inline-size: 100%; }
+  .people-filters .buttons { flex-wrap: nowrap; overflow-x: auto; padding: 4px; }
+  .people-filters .button { flex: none; }
+  .invite-fields { display: grid; gap: 1rem; }
+  .invite-fields :is(.select,select) { width: 100%; }
+  body:has(#invite-form.is-active) { overflow: hidden; }
 }
 @media screen and (min-width: 1024px) {
   .app-sidebar .menu-list a { min-block-size: 36px; margin-block-end: 4px; padding: 8px 12px; }
-  .app-topbar-inner { display: flex; justify-content: space-between; padding-inline: 2rem; }
+
   .app-topbar-account { border-inline-start: 1px solid var(--bulma-border-weak); padding-inline-start: .75rem; }
-  .app-shell-nav ~ .section { padding: 2rem; }
+  body:has(> .app-shell-nav) > .section { padding: 2rem; }
   .app-shell-nav ~ .section :is(.button,.input,.select select) { min-block-size: 36px; }
   #main-content :is(.people-filters,.people-list,.story-toolbar,.welcome-links) .button {
     font-size: .75rem; min-block-size: 28px; height: auto; padding: .35rem .7rem;
     line-height: 1.4; border-radius: .55rem;
   }
 }
-@media screen and (min-width: 1180px) {
-  .people-list .app-member-row, .people-columns {
-    display: grid;
-    grid-template-columns: 2rem minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.5fr) minmax(7rem,1fr) 14rem;
-    gap: .75rem; align-items: center; padding: 1rem;
-  }
-  .people-columns { background: var(--bulma-scheme-main-bis); font-weight: 700; color: var(--bulma-text-weak); padding-block: .75rem; }
-  .people-columns span:first-child { grid-column: span 2; }
-  .people-list .app-member-row__main { display: contents; }
-  .people-list .member-role { grid-area: 1 / 3; align-self: center; justify-self: start; }
-  .people-list .member-email { text-align: end; }
-  .people-list .app-member-row__status { flex-direction: column; align-items: start; }
+@media screen {
+  .app-topbar-inner { display: flex; justify-content: space-between; padding-inline: 24px; }
+  .app-topbar-context { min-width: 0; margin-inline-end: auto; }
+  .app-topbar-control { max-width: 100%; }
+  .app-topbar-person small { display: block; color: var(--workspace-ink); }
+  .app-topbar-dropdown { max-height: calc(100dvh - 80px); overflow-y: auto; }
+  .app-sidebar .menu-list a .tag { flex-shrink: 0; }
+  .app-sidebar .app-sidebar-account-item:last-child { color: var(--workspace-ink); }
+  .app-signout:hover { color: light-dark(#be123c,#fda4af); }
+  .app-sidebar { padding-inline: 12px; }
+  .app-sidebar .menu-list a { gap: .6rem; font-size: .875rem; border-radius: 12px; }
+  .app-sidebar .tag { margin-inline-start: auto; }
+  .app-sidebar-account-item { overflow-wrap: anywhere; }
+  .app-page-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 1rem; justify-content: space-between;
+    padding-block-end: 24px; margin-block-end: 24px; }
+  .app-page-heading > * { min-width: 0; overflow-wrap: anywhere; }
+  .app-page-heading .tag { border-radius: 2rem; vertical-align: middle; }
+  .app-page-heading .buttons { gap: .5rem; margin: 0; }
+  .app-shell-nav ~ .section .box { border-radius: 1rem; border: 1px solid var(--bulma-border-weak); box-shadow: 0 1px 3px #0f172a0d; }
+}
+.mobile-position, .mobile-dock { display: none; }
+@media screen and (max-width: 1140px) {
+  .app-portal-link, .app-topbar-account .app-topbar-label { display: none; }
+  .app-topbar-label { max-inline-size: 8rem; }
 }
 @media screen and (max-width: 1023px) {
-  .app-portal-link { display: none; }
-  .app-topbar-inner { grid-template-columns: auto minmax(0,1fr); padding-inline: .75rem; }
-  .app-shell-nav ~ .section { padding: 1.5rem; }
-}
-@media screen and (max-width: 639px) {
-  .app-shell-nav ~ .section { padding: .75rem; }
-  .app-topbar-account .app-topbar-label { display: none; }
-  .app-page-heading .title { font-size: 1.25rem; }
+  .app-year-tag { display: none; }
+  body:has(> .app-shell-nav) > .section { padding: 24px; }
   .people-filters .control { flex: 1 1 100%; }
-  #invite-form :is(.control,.select,select) { inline-size: 100%; }
-  .people-list .app-member-row__actions .button, .people-filters .button { min-block-size: 2.75rem; }
 }
+@media screen and (width < 768px) {
+  :root { --dock-space: calc(96px + env(safe-area-inset-bottom)); }
+  .app-sidebar { inline-size: min(256px, 90vw); }
+  .app-topbar-inner, .app-topbar-context, .app-topbar-brand { gap: 0; }
+  .app-topbar-brand .navbar-burger { margin: 0; }
+  .app-topbar-control { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: 0; }
+  .app-topbar-label, .app-topbar-chevron { display: none; }
+  .app-topbar-context { margin-inline-end: 0; }
+  .app-topbar-dropdown { position: fixed; inset: 64px 12px auto; inline-size: auto; max-inline-size: none; }
+  .app-page-heading { flex-direction: column; align-items: stretch; }
+  body:has(> .app-shell-nav) > .section { padding-block-end: var(--dock-space); }
+  .app-shell-nav ~ .section :is(.app-att-bar,.app-action-bar:not(.app-action-bar--keyboard)) { inset-block-end: var(--dock-space); }
+  .mobile-position { display: flex; align-items: center; gap: 2px; margin: 12px 12px 0; padding-inline: 8px;
+    background: var(--bulma-scheme-main-ter); border: 1px solid var(--bulma-border-weak); border-radius: 12px;
+    font-size: .6875rem; color: var(--bulma-text-weak); }
+  .mobile-position strong { max-width: 35%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+  .mobile-hint { margin-inline-start: auto; }
+  .mobile-position a { display: grid; place-items: center; width: 24px; height: 32px; }
+  .mobile-position a::before { content: ''; width: 7px; height: 7px; border-radius: 8px; background: var(--bulma-border); }
+  .mobile-position a[aria-current]::before { width: 18px; background: var(--app-workspace-accent); }
+  .mobile-dock { position: fixed; z-index: 25; inset-inline: 12px; margin-inline: auto; max-width: 512px;
+    inset-block-end: calc(16px + env(safe-area-inset-bottom)); display: flex; padding: 5px;
+    border-radius: 16px; background: var(--bulma-scheme-main); box-shadow: 0 4px 24px #0f172a26; border: 1px solid var(--bulma-border); }
+  .mobile-dock :is(a,button) { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center;
+    align-items: center; font: inherit; font-size: .6875rem; gap: 3px; min-height: 48px; color: var(--bulma-text);
+    border-radius: 12px; background: transparent; border: 0; padding: 0; }
+  .mobile-dock span { display: block; max-width: 100%; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+  .mobile-dock a { position: relative; }
+  .mobile-dock .dock-count { position: absolute; inset-block-start: 0; inset-inline-start: 10%; background: #fbbf24;
+    border-radius: 1rem; color: #422006; padding-inline: 4px; font-size: .625rem; }
+  .mobile-dock svg { display: block; width: 20px; height: 20px; }
+  .mobile-dock [aria-current] { background: var(--workspace-tint); color: var(--workspace-ink); font-weight: 800; }
+  body:has(input:focus,textarea:focus,select:focus,.app-focus,.modal.is-active) .mobile-dock { display: none; }
+  body:has(input:focus,textarea:focus,select:focus,.app-focus) { --dock-space: 0px; }
+  .people-list .button, .people-filters .button { min-block-size: 44px; }
+  .people-heading .button { align-self: flex-start; }
+  .people-filters { gap: .5rem; }
+  .app-shell-nav ~ .section .people-list .table :is(td,th) { font-size: .75rem; padding: .875rem .5rem; }
+}
+@media screen and (width < 640px) {
+  .app-sidebar { inline-size: min(288px, 90vw); }
+  .app-topbar-inner { padding-inline: 12px; }
+  .app-topbar-home { width: 36px; height: 36px; }
+  .app-topbar-home svg { width: 20px; }
+  .mobile-dock { inset-block-end: calc(12px + env(safe-area-inset-bottom)); }
+  body:has(> .app-shell-nav) > .section { padding: 12px 12px var(--dock-space); }
+  .app-page-heading { margin-block-end: 16px; padding-block-end: 16px; }
+  .app-page-heading .title { font-size: 1.125rem; }
+}
+@media screen and (width < 332px) {
+  .app-topbar-home { display: none; }
+}
+
+/* Shared toolbar dialogs also work for accounts without a school. */
+dialog.edu-dialog {
+  margin: auto;
+  inline-size: min(28rem, calc(100vw - 1.5rem));
+  max-block-size: calc(100dvh - 2rem);
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--bulma-border-weak);
+  border-radius: 1.25rem;
+  color: var(--bulma-text);
+  background: var(--bulma-scheme-main);
+  box-shadow: 0 16px 56px #0f172a30;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+dialog.edu-dialog::backdrop { background: #0f172a59; }
+html:has(.edu-dialog[open]) { overflow: hidden; }
+.edu-dialog input { max-inline-size: 100%; }
+.edu-dialog-head, .profile-preview {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-block-end: 1rem;
+}
+.edu-dialog-head .delete {
+  color: var(--bulma-text);
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  background: transparent;
+}
+.edu-dialog-head .delete::before, .edu-dialog-head .delete::after { background: currentColor; }
+.edu-dialog-head .delete:hover, .edu-dialog-head .delete:focus-visible { background: var(--bulma-scheme-main-ter); }
+.edu-dialog-head .delete, .inbox-body footer .buttons { margin-inline-start: auto; }
+.profile-preview img, .profile-preview .app-topbar-avatar {
+  inline-size: 4rem;
+  block-size: 4rem;
+  border-radius: 50%;
+  object-fit: cover;
+}
+dialog.inbox-panel {
+  position: fixed;
+  inset: auto;
+  inline-size: min(26rem, calc(100vw - 20px));
+  max-block-size: calc(100dvh - 5rem);
+  padding: 0;
+  margin: 0;
+}
+.inbox-body { padding: 1rem; }
+.inbox-body .edu-dialog-head { margin-block-end: .375rem; }
+.inbox-body .button, .appearance-options .button { min-block-size: 2.75rem; }
+.inbox-types { display: flex; gap: .25rem; overflow-x: auto; padding-block: .5rem; }
+.inbox-types .button { flex-shrink: 0; border-radius: .75rem; }
+:is(.inbox-types,.appearance-options,.ward-options) [aria-pressed="true"] {
+  background: var(--workspace-tint);
+  color: var(--workspace-ink);
+  border-color: var(--workspace-ink);
+}
+.inbox-list { margin-block: .5rem 1rem; }
+.inbox-list li { border-block-end: 1px solid var(--bulma-border-weak); padding: .75rem; }
+.inbox-list li.unread { background: var(--workspace-tint); border-inline-start: 3px solid var(--workspace-ink); }
+.inbox-list li > div { font-size: .75rem; }
+.inbox-list li > a { display: block; padding-block: .5rem; font-weight: 700; }

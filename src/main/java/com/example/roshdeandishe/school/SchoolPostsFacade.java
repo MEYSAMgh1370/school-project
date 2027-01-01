@@ -31,5 +31,6 @@ public interface SchoolPostsFacade {
     record Post(Long id, Kind kind, String title, String body, Audience audience, List<String> roleCodes,
                 Instant publishedAt, Instant expiresAt, boolean hasVideo) {}
 
-    record MemberPost(Long id, Kind kind, String title, String body, Instant publishedAt, Instant expiresAt, boolean hasVideo) {}
+    record MemberPost(Long id, Kind kind, String title, String body, Instant publishedAt, Instant expiresAt,
+                      boolean hasVideo, String authorName) {}
 }

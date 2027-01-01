@@ -54,7 +54,7 @@ class PlatformHolidaysPageRenderTest {
         // سرصفحه + «افزودن» داخل modal؛ اقدامِ اصلیِ صفحه فقط یکی است
         assertThat(count(html, "button is-link")).isEqualTo(2);
         // کنترل بر اساس Permission پنهان یا غیرفعال نمی‌شود
-        assertThat(html).doesNotContain(":disabled=");
+        assertThat(html.substring(html.indexOf("id=\"main-content\""))).doesNotContain(":disabled=");
         int page = html.indexOf("x-data=\"platformHolidaysPage()\"");
         assertThat(html.indexOf("id=\"platformHolidaysAdd\"", page)).isLessThan(html.indexOf("id=\"platformHolidaysYearLine\""));
         assertThat(html.indexOf("id=\"platformHolidaysYearLine\"")).isLessThan(html.indexOf("id=\"platformHolidaysYear\""));
@@ -86,7 +86,8 @@ class PlatformHolidaysPageRenderTest {
 
         assertThat(html).contains("x-ref=\"addModal\"", "x-ref=\"confirmModal\"");
         assertThat(html).contains("aria-labelledby=\"platformHolidaysAddTitle\"", "aria-labelledby=\"platformHolidaysConfirmTitle\"");
-        assertThat(count(html, "window.ModalFocus.trap($event, $el)")).isEqualTo(2);
+        String page = html.substring(html.indexOf("id=\"main-content\""));
+        assertThat(count(page, "window.ModalFocus.trap($event, $el)")).isEqualTo(2);
         assertThat(html).contains("id=\"platformHolidaysDate\"", "x-model=\"add.date\"", "dir=\"ltr\"", "x-text=\"rangeHelp()\"");
         assertThat(html).contains("id=\"platformHolidaysTitleInput\"", "maxlength=\"128\"", "x-model=\"add.title\"");
         assertThat(html).contains("x-show=\"add.dateError\"", "x-show=\"add.titleError\"", "x-show=\"add.error\"");

@@ -2,6 +2,7 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('myInvoicesPage', () => ({
         schoolId: null,
         invoices: [],
+        requestId: 0,
         // فیلتر یک فرزند از لینک پیشخوان (?student=<id>)؛ null یعنی همه. فقط
         // نمایش است: API همه‌ی فرزندانِ لینک‌شده را می‌دهد و دسترسی سمت سرور
         // می‌ماند. شناسه‌ی نامعتبر یا ناآشنا فقط فهرستِ خالی می‌دهد.
@@ -11,14 +12,15 @@ document.addEventListener('alpine:init', () => {
 
         init() {
             // کل مقدار باید عدد باشد؛ پیشوندِ عددی («100junk») نادیده می‌ماند.
-            const raw = new URLSearchParams(window.location.search).get('student') || '';
+            this.schoolId = this.$store.nav.selectedSchoolId;
+            const query = new URLSearchParams(window.location.search);
+            const raw = query.get('student') || '';
             const requested = /^\d+$/.test(raw) ? parseInt(raw, 10) : NaN;
-            this.studentFilter = Number.isInteger(requested) ? requested : null;
-            const saved = parseInt(localStorage.getItem('selectedSchoolId') || '', 10);
-            this.schoolId = Number.isInteger(saved) ? saved : null;
+            const sameSchool = !query.has('school') || Number(query.get('school')) === this.schoolId;
+            this.studentFilter = sameSchool && Number.isInteger(requested) ? requested : null;
             window.addEventListener('school-changed', (e) => {
                 this.schoolId = e.detail.id;
-                this.error = '';
+                this.studentFilter = null;
                 this.load();
             });
             if (this.schoolId) {
@@ -30,24 +32,28 @@ document.addEventListener('alpine:init', () => {
         // TenantResolverFilter مستثناست - schoolId از path می‌آید
         // (finance.MyInvoicesController)
         async load() {
-            this.loading = true;
+            const requestId = ++this.requestId;
+            const schoolId = this.schoolId;
+            const current = () => requestId === this.requestId && schoolId === this.schoolId;
+            this.invoices = [];
+            this.expanded = {};
+            this.loading = Boolean(schoolId);
             this.error = '';
+            if (!schoolId) return;
             try {
-                const response = await fetch(`/api/me/schools/${this.schoolId}/invoices`);
+                const response = await fetch(`/api/me/schools/${schoolId}/invoices`);
+                if (!current()) return;
                 if (!response.ok) {
-                    try {
-                        const body = await response.json();
-                        this.error = body.detail || body.title || 'خطایی رخ داد.';
-                    } catch (e) {
-                        this.error = 'خطایی رخ داد. (' + response.status + ')';
-                    }
+                    const body = await response.json().catch(() => null);
+                    if (current()) this.error = body?.detail || body?.title || 'خطایی رخ داد. (' + response.status + ')';
                     return;
                 }
-                this.invoices = await response.json();
+                const invoices = await response.json();
+                if (current()) this.invoices = invoices;
             } catch (e) {
-                this.error = 'ارتباط با سرور برقرار نشد.';
+                if (current()) this.error = 'ارتباط با سرور برقرار نشد.';
             } finally {
-                this.loading = false;
+                if (current()) this.loading = false;
             }
         },
 

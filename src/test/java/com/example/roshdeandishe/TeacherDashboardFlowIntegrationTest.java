@@ -46,7 +46,7 @@ class TeacherDashboardFlowIntegrationTest {
         mockMvc.perform(get("/dashboard").session(teacher))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("سلام، معلم داشبورد")))
-                .andExpect(content().string(containsString("معلم در ")))
+                .andExpect(content().string(containsString("معلم • مدرسه‌ی نمونه")))
                 .andExpect(content().string(containsString("کلاس‌های من")))
                 .andExpect(content().string(containsString("هنوز کلاسی برای تدریس ندارید")));
 

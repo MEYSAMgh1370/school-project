@@ -49,12 +49,13 @@ class PlatformQuestionReportsPageRenderTest {
         assertThat(html).contains("x-data=\"platformQuestionReportsPage()\"").contains("<title>گزارش‌های سؤال پلتفرم - ");
         assertThat(count(html, "button is-link")).isEqualTo(1);
         assertThat(html).contains("id=\"platformReportsEditSubmit\"").contains(">ثبت</button>");
-        assertThat(html).doesNotContain(":disabled=");
+        assertThat(html.substring(html.indexOf("id=\"main-content\""))).doesNotContain(":disabled=");
         assertThat(html).contains("id=\"platformReportsSearch\"", "id=\"platformReportsStatus\"", "x-model=\"filterStatus\"");
         assertThat(html).contains("openEdit(item, 'REVIEWED')", "openEdit(item, 'FIXED')", "openEdit(item, 'CLOSED')");
         assertThat(html).contains("table-container").contains("x-math=\"item.questionText\"");
         assertThat(html).contains("maxlength=\"1000\"").contains("ابتدا سؤال را جداگانه اصلاح کنید");
-        assertThat(count(html, "window.ModalFocus.trap($event, $el)")).isEqualTo(1);
+        String page = html.substring(html.indexOf("id=\"main-content\""));
+        assertThat(count(page, "window.ModalFocus.trap($event, $el)")).isEqualTo(1);
     }
 
     @Test

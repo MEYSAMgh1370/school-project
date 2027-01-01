@@ -109,3 +109,55 @@ test('student label prefers the name and falls back to the numbered label', () =
     p.studentFilter = 9;
     assert.equal(p.studentFilterLabel(), 'دانش‌آموز #9');
 });
+
+test('changing schools drops the child filter, invoices and expanded rows before the next response', async () => {
+    let change;
+    global.window = {
+        location: { search: '?school=1&student=8' },
+        addEventListener(name, handler) { if (name === 'school-changed') change = handler; }
+    };
+    const view = page();
+    view.$store = { nav: { selectedSchoolId: 1 } };
+    const urls = [];
+    global.fetch = async url => {
+        urls.push(url);
+        return { ok: true, json: async () => [{ id: urls.length, studentId: urls.length + 7 }] };
+    };
+    view.init();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(view.studentFilter, 8);
+    view.expanded = { 1: true };
+    change({ detail: { id: 2 } });
+    assert.equal(view.studentFilter, null);
+    assert.deepEqual(view.invoices, []);
+    assert.deepEqual(view.expanded, {});
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(urls, ['/api/me/schools/1/invoices', '/api/me/schools/2/invoices']);
+    assert.deepEqual(view.visibleInvoices(), [{ id: 2, studentId: 9 }]);
+});
+
+test('late invoice JSON cannot replace another school or override a newer request for the same school', async () => {
+    const view = page();
+    const pending = [];
+    global.fetch = async () => ({ ok: true, json: () => new Promise(resolve => pending.push(resolve)) });
+    view.schoolId = 1;
+    const first = view.load();
+    await Promise.resolve();
+    view.schoolId = 2;
+    const second = view.load();
+    await Promise.resolve();
+    pending[1]([{ studentId: 9 }]);
+    await second;
+    pending[0]([{ studentId: 8 }]);
+    await first;
+    assert.deepEqual(view.invoices, [{ studentId: 9 }]);
+    let reject;
+    global.fetch = () => new Promise((_, fail) => { reject = fail; });
+    const old = view.load();
+    global.fetch = async () => ({ ok: true, json: async () => [{ studentId: 11 }] });
+    await view.load();
+    reject(new Error('offline'));
+    await old;
+    assert.equal(view.error, '');
+    assert.deepEqual(view.invoices, [{ studentId: 11 }]);
+});

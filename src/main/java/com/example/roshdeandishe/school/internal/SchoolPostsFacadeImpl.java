@@ -20,6 +20,7 @@ import java.time.Instant;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Service
@@ -52,10 +53,16 @@ class SchoolPostsFacadeImpl implements SchoolPostsFacade {
     public Page<MemberPost> listForMember(Long schoolId, Kind kind, int page, String query) {
         Set<String> roles = memberRoles(schoolId);
         Instant now = Instant.now();
-        Slice<MemberPost> results = posts.listForMember(schoolId, kind, searchText(query), now,
-                Audience.ALL, roles, pageRequest(page)).map(post -> new MemberPost(post.getId(), post.getKind(),
-                post.getTitle(), post.getBody(), post.getPublishedAt(), post.getExpiresAt(), post.isHasVideo()));
-        return new Page<>(results.getContent(), results.getNumber(), results.hasNext(), now);
+        Slice<SchoolPostEntity> visible = posts.listForMember(schoolId, kind, searchText(query), now,
+                Audience.ALL, roles, pageRequest(page));
+        // Resolve only names on this member's authorized story page, in one batch.
+        Map<Long, String> authors = kind == Kind.STORY
+                ? iam.findUserNames(visible.stream().map(SchoolPostEntity::getAuthorUserId).distinct().toList())
+                : Map.of();
+        List<MemberPost> items = visible.stream().map(post -> new MemberPost(post.getId(), post.getKind(),
+                post.getTitle(), post.getBody(), post.getPublishedAt(), post.getExpiresAt(), post.isHasVideo(),
+                authors.get(post.getAuthorUserId()))).toList();
+        return new Page<>(items, visible.getNumber(), visible.hasNext(), now);
     }
 
     private Set<String> memberRoles(Long schoolId) {

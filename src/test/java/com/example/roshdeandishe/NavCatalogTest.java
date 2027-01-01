@@ -17,6 +17,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  * نمی‌بیند، همین‌جا می‌شکند - نه در مرورگر.
  */
 class NavCatalogTest {
+    @Test
+    void fiveGroupsRetainAllSchoolRoutes() {
+        assertThat(NavCatalog.groups()).extracting(Group::id)
+                .containsExactly("management", "education", "assessment", "finance", "school");
+        assertThat(allLinks()).extracting(NavCatalog.Link::href).hasSize(46).doesNotHaveDuplicates();
+    }
+
 
     private static List<Link> allLinks() {
         return NavCatalog.groups().stream().flatMap(group -> group.links().stream()).toList();

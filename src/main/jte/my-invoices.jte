@@ -21,7 +21,7 @@
                 <%-- فیلتر یک فرزند (از لینک پیشخوان): همیشه دیده می‌شود و راه برگشت دارد. --%>
                 <div class="notification is-light" x-cloak x-show="studentFilter !== null">
                     فقط فاکتورهای <span x-text="studentFilterLabel()"></span> نمایش داده می‌شود.
-                    <a href="/my-invoices">نمایش همه</a>
+                    <a href="/my-invoices" x-school-link>نمایش همه</a>
                 </div>
 
                 <%-- یک کارت برای هر فاکتور: بدون اسکرولِ افقی در هر عرضی (موبایلِ والدین) --%>
@@ -118,8 +118,11 @@
                     </template>
                 </div>
 
+                <p class="notification is-light" x-show="!loading && !error && studentFilter !== null && visibleInvoices().length === 0">
+                    برای دانش‌آموز انتخاب‌شده در این مدرسه فاکتوری ثبت نشده است.
+                </p>
                 @template.layout.empty-state(
-                    show = "!loading && !error && visibleInvoices().length === 0",
+                    show = "!loading && !error && studentFilter === null && invoices.length === 0",
                     art = "money",
                     message = @`فاکتوری برای شما یا فرزندانتان در این مدرسه ثبت نشده است.`)
             `)

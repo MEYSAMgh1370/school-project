@@ -92,6 +92,10 @@ document.addEventListener('alpine:init', () => {
             return '/history?' + params;
         },
 
+        publishPendingCount() {
+            this.$dispatch('approval-count', { schoolId: this.schoolId, count: this.items.length });
+        },
+
         async load() {
             const generation = ++this.generation;
             this.items = [];
@@ -120,6 +124,7 @@ document.addEventListener('alpine:init', () => {
                     this.historyAsOf = result.asOf;
                 } else {
                     this.items = result;
+                    this.publishPendingCount();
                 }
                 this.loaded = true;
             } catch (error) {
@@ -241,6 +246,7 @@ document.addEventListener('alpine:init', () => {
                     { decision, note: this.note.trim() || null });
                 if (generation !== this.generation) return;
                 this.items = this.items.filter((item) => item.id !== result.id);
+                this.publishPendingCount();
                 this.page = Math.min(this.page, Math.max(1, this.pageCount));
                 this.selected = null;
                 this.note = '';

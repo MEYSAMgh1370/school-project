@@ -611,3 +611,142 @@ test('story mode applies to both the publisher draft and the feed with a school 
         global.location = previous;
     }
 });
+
+test('dashboard composer retrieves audiences on demand and never publishes after role or school changes', async () => {
+    const page = createPage(true, false, true);
+    page.$refs = { composer: { showModal() {} } };
+    const nav = { selectedSchoolId: 7, permissions: [] };
+    page.$store = { nav };
+    const calls = [];
+    let reply;
+    SchoolApi.request = (school, method, path) => {
+        calls.push([school, method, path]);
+        return new Promise(resolve => { reply = resolve; });
+    };
+    page.init();
+    await page.openComposer();
+    assert.deepEqual(calls, []);
+    nav.permissions = ['SCHOOL_POST_MANAGE'];
+    const first = page.openComposer();
+    page.resetComposer();
+    reply([{ code: 'TEACHER' }]);
+    await first;
+    assert.equal(page.availableRoles, null);
+    const second = page.openComposer();
+    reply([]);
+    await second;
+    assert.equal(page.draft.kind, 'STORY');
+    Object.assign(page.draft, { title: 'Title', body: 'Body', audience: 'ALL' });
+    nav.selectedSchoolId = 9;
+    await page.publishPost();
+    nav.selectedSchoolId = 7;
+    nav.permissions = [];
+    await page.publishPost();
+    assert.deepEqual(calls, Array(2).fill([7, 'GET', '/api/admin/schools/7/school-posts/audiences']));
+});
+
+test('a failed story publication focuses the dialog error without losing its draft', async () => {
+    const page = createPage(true, false, true);
+    page.$store = { nav: { selectedSchoolId: 7, permissions: ['SCHOOL_POST_MANAGE'] } };
+    let focused = false;
+    page.$nextTick = callback => callback();
+    page.$refs = { composer: { open: true }, publishError: { focus: () => { focused = true; } } };
+    SchoolApi.request = async () => [];
+    await page.openComposer();
+    Object.assign(page.draft, { title: 'عنوان', body: 'الف'.repeat(300), audience: 'ALL' });
+    SchoolApi.request = async () => { throw Object.assign(new Error('offline'), { status: 503 }); };
+    await page.publishPost();
+    assert.match(page.error, /انتشار استوری تأیید نشد/);
+    assert.equal(focused, true);
+    assert.equal(page.draft.body.length, 900);
+    assert.equal(page.busy, null);
+});
+
+test('moving between long text stories starts at the top in both directions', async () => {
+    const page = newPage();
+    page.$refs.storyDialog = { open: true };
+    page.$refs.storyStage = { scrollTop: 420 };
+    page.items = [{ id: 10 }, { id: 12 }];
+    page.activeStory = page.items[0];
+    await page.moveStory(1);
+    assert.equal(page.$refs.storyStage.scrollTop, 0);
+    page.$refs.storyStage.scrollTop = 640;
+    await page.moveStory(-1);
+    assert.equal(page.$refs.storyStage.scrollTop, 0);
+});
+
+test('scrolling, multi-touch and video interaction do not turn a story', () => {
+    const page = newPage();
+    const moves = [];
+    page.moveStory = step => moves.push(step);
+    const point = (clientX, clientY) => ({ clientX, clientY, identifier: 1 });
+    const start = (touches = [point(100, 300)], tagName = 'P') =>
+        page.startStorySwipe({ touches, target: { tagName } });
+    const end = (x, y) => page.swipeStory({ changedTouches: [point(x, y)] });
+    start();
+    end(178, 85);
+    start();
+    end(160, 300);
+    start();
+    start([point(100, 300), point(120, 300)]);
+    end(200, 300);
+    start([point(100, 300)], 'VIDEO');
+    end(210, 280);
+    assert.deepEqual(moves, []);
+    start();
+    end(210, 280);
+    end(210, 280);
+    start();
+    end(20, 320);
+    assert.deepEqual(moves, [1, -1]);
+});
+
+test('a pending dashboard publication blocks exit and keeps the same draft after a failed attempt', async () => {
+    const page = createPage(true, false, true);
+    page.$store = { nav: { selectedSchoolId: 7, permissions: ['SCHOOL_POST_MANAGE'] } };
+    page.$nextTick = fn => fn();
+    let closed = 0;
+    let focused;
+    page.$refs = {
+        composer: { open: true, close() { closed++; } },
+        publishError: { focus() {} },
+        keepStory: { focus() { focused = 'keep'; } },
+        publishStory: { focus() { focused = 'publish'; } }
+    };
+    page.$dispatch = () => {};
+    SchoolApi.request = async () => [];
+    await page.openComposer();
+    Object.assign(page.draft, { title: 'کلاس', body: 'برنامهٔ امروز مدرسه', audience: 'ALL' });
+    const requests = [];
+    let failRequest;
+    SchoolApi.request = (_, method, url, body) => {
+        requests.push(body);
+        return new Promise((_, reject) => { failRequest = reject; });
+    };
+    const publishing = page.publishPost();
+    let prevented = 0;
+    const event = { preventDefault() { prevented++; } };
+    page.requestComposerClose();
+    page.guardComposerExit(event);
+    assert.equal(closed, 0);
+    assert.equal(prevented, 1);
+    assert.equal(page.confirmDiscard, false);
+    failRequest(Object.assign(new Error('offline'), { status: 503 }));
+    await publishing;
+    page.guardComposerExit(event);
+    assert.equal(prevented, 2);
+    page.requestComposerClose();
+    assert.equal(page.confirmDiscard, true);
+    assert.equal(focused, 'keep');
+    assert.equal(closed, 0);
+    page.requestComposerClose();
+    assert.equal(page.confirmDiscard, false);
+    assert.equal(focused, 'publish');
+    SchoolApi.request = async (_, method, url, body) => requests.push(body);
+    await page.publishPost();
+    assert.equal(closed, 1);
+    assert.ok(requests[0].requestId);
+    assert.deepEqual(requests[1], requests[0]);
+    page.guardComposerExit(event);
+    assert.equal(prevented, 2);
+});

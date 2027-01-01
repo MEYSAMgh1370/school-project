@@ -77,7 +77,7 @@ class FinanceAuditPageRenderTest {
         assertThat(html).contains("x-show=\"!loading && !error && items.length === 0\"").contains("x-if=\"!blocked\"");
         // هیچ فرمِ نوشتنی در صفحه نیست: تنها فرمِ محتوا فیلتر است (فقط‌خواندنی بودنِ اسکریپت در finance-audit-logic.test.js)
         assertThat(html.split("id=\"financeAuditFilters\"", -1).length - 1).isEqualTo(1);
-        assertThat(html).doesNotContain("@submit.prevent=\"save").doesNotContain("@submit.prevent=\"create");
+        assertThat(html.substring(html.indexOf("id=\"main-content\""))).doesNotContain("@submit.prevent=\"save").doesNotContain("@submit.prevent=\"create");
     }
 
     @Test

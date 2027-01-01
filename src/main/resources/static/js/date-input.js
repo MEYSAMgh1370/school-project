@@ -31,6 +31,22 @@ window.DateInput = (function () {
         return match ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])) : null;
     }
 
+    function schoolToday(root, schoolId, now = new Date()) {
+        const school = root.querySelector(`[data-attendance-school="${schoolId}"]`)?.dataset;
+        if (school?.zone) {
+            try {
+                const parts = new Intl.DateTimeFormat('en', {
+                    timeZone: school.zone, year: 'numeric', month: '2-digit', day: '2-digit'
+                }).formatToParts(now);
+                const { year, month, day } = Object.fromEntries(parts.map(p => [p.type, p.value]));
+                return `${year}-${month}-${day}`;
+            } catch {
+                // Use the server's school-local date for zones the browser cannot resolve.
+            }
+        }
+        return school?.today || isoOf(now);
+    }
+
     function today() {
         return isoOf(new Date());
     }
@@ -115,7 +131,7 @@ window.DateInput = (function () {
     }
 
     return {
-        toAscii, today, parse, format, formatLong, weekdayName, addDays, daysBetweenInclusive,
+        toAscii, today, schoolToday, parse, format, formatLong, weekdayName, addDays, daysBetweenInclusive,
         civil, monthRange, isoOf
     };
 })();

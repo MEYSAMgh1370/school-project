@@ -119,7 +119,7 @@ class MyPagesPerStudentRenderTest {
         assertThat(html).contains("x-for=\"invoice in visibleInvoices()\"");
         // متنِ ثابتِ template بدون escape نوشته می‌شود (برخلاف پارامترها)
         assertThat(html).contains("visibleInvoices().length > 0").doesNotContain("!loading && invoices.length > 0");
-        assertThat(html).contains("href=\"/my-invoices\"").contains("نمایش همه");
+        assertThat(html).contains("href=\"/my-invoices\" x-school-link").contains("نمایش همه");
         assertThat(html).contains("visibleInvoices().length === 0");
     }
 }

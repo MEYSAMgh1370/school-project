@@ -52,10 +52,14 @@ class AttendancePagesRenderTest {
 
         assertThat(html).contains("x-data=\"attendancePage()\"");
         assertThat(html).contains("id=\"attClass\"", "id=\"attDay\"", "id=\"attToday\"", "id=\"attRoster\"");
+        assertThat(html).contains("data-attendance-school=\"1\"", "data-today=\"", "data-zone=\"",
+                "کلاس انتخاب‌شده در دسترس نیست", ":selected=\"!classId\"");
         // حاضر (پیش‌فرض) / غایب / تأخیر، «موجه» فقط برای غایب، و یادداشتِ اختیاری
-        assertThat(html).contains("x-for=\"status in statuses\"", "@click=\"setStatus(row, status.code)\"");
-        assertThat(html).contains("x-model=\"row.excused\"", "موجه").contains("یادداشت (اختیاری)");
-        assertThat(html).contains("x-show=\"row.status === 'ABSENT'\"", "x-show=\"row.status !== 'PRESENT'\"");
+        assertThat(html).contains("x-for=\"status in statuses\"", "@click=\"setStatus(item.row, status.code)\"");
+        assertThat(html).contains("x-model=\"item.row.excused\"", "موجه").contains("یادداشت (اختیاری)");
+        assertThat(html).contains("x-show=\"item.row.status === 'ABSENT'\"", "x-show=\"item.row.status !== 'PRESENT'\"");
+        assertThat(html).contains("x-model=\"item.row.note\"", "item.row.studentId", "!saving && hasRollChanges()")
+                .doesNotContain("x-data=\"{ row: item.row");
         // روز جلالیِ تایپ‌شده؛ ISO فقط در state/سیم (date-input.js) است، نه در فرم
         assertThat(html).contains("x-model=\"dayText\"", "dir=\"ltr\"");
     }

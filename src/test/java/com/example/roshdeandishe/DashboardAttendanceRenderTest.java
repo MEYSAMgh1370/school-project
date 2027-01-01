@@ -90,10 +90,10 @@ class DashboardAttendanceRenderTest {
     }
 
     @Test
-    void sitsNextToTheTuitionBoxAfterIt() {
+    void metricsFollowTheEduReadingOrder() {
         String html = render(List.of(new TuitionRow(7L, "دبستان مهر", 3, 72)), List.of(row(true, 4, 92, 6, 8)));
 
-        assertThat(html.indexOf("وضعیت شهریه")).isPositive().isLessThan(html.indexOf("حضور و غیاب امروز"));
+        assertThat(html).containsSubsequence("student-stat-title", "حضور و غیاب امروز", "وضعیت شهریه", "exam-stat-title");
     }
 
     @Test

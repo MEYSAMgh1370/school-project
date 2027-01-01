@@ -1,10 +1,10 @@
 @param boolean dashboard = false
 <div class="story-strip" x-show="kind === 'STORY' && (items.length @if(dashboard)|| $store.nav.permissions.includes('SCHOOL_POST_MANAGE')@endif)" aria-label="استوری‌های مدرسه">
     @if(dashboard)
-        <a class="story-entry story-add" href="/school-posts?stories" x-school-link x-show="$store.nav.permissions.includes('SCHOOL_POST_MANAGE')">
+        <button type="button" class="story-entry story-add" @click="$dispatch('compose-story')" x-show="$store.nav.permissions.includes('SCHOOL_POST_MANAGE')">
             <span class="story-ring" aria-hidden="true">＋</span>
             <span class="story-label">ثبت استوری</span>
-        </a>
+        </button>
     @endif
     <template x-for="post in items" :key="post.id">
         <button type="button" class="story-entry" @click="openStory(post)" :title="post.title"
@@ -22,7 +22,16 @@
             @else
                 <span class="story-ring" aria-hidden="true" x-text="post.hasVideo ? '▶' : post.title.slice(0, 1)"></span>
             @endif
-            <span class="story-label is-size-7" dir="auto" x-text="post.title"></span>
+            @if(dashboard)
+                <span class="story-byline" x-show="storyCards">
+                    <span x-text="post.authorName || $store.nav.schoolName"></span>
+                    <time :datetime="post.publishedAt" x-text="dateLabel(post.publishedAt)"></time>
+                </span>
+            @endif
+            <span class="story-label is-size-7" dir="auto" x-text="post.title || 'استوری ویدیویی'"></span>
+            @if(dashboard)
+                <span class="story-caption" dir="auto" x-show="storyCards" x-text="post.body"></span>
+            @endif
         </button>
     </template>
 </div>
@@ -41,12 +50,13 @@
     <div class="is-flex is-align-items-center is-justify-content-space-between is-gap-3">
         <div>
             <h2 class="has-text-weight-bold school-posts-text" id="story-title" dir="auto" x-text="activeStory?.title"></h2>
-            <p class="is-size-7" x-text="dateLabel(activeStory?.publishedAt)"></p>
+            <p class="is-size-7"><span x-show="activeStory?.authorName" x-text="activeStory?.authorName"></span>
+                <span x-text="dateLabel(activeStory?.publishedAt)"></span></p>
         </div>
         <button class="delete is-large" type="button" aria-label="بستن استوری" autofocus @click="closeStory()"></button>
     </div>
-    <div class="story-stage" @touchstart.passive="touchStart = $event.touches[0].clientX"
-         @touchend.passive="swipeStory($event)">
+    <div class="story-stage" x-ref="storyStage" @touchstart.passive="startStorySwipe($event)"
+         @touchcancel.passive="touchStart = null" @touchend.passive="swipeStory($event)">
         <p role="status" x-show="activeStory?.hasVideo && !playbackUrl && !mediaError">در حال دریافت ویدیو…</p>
         <template x-if="playbackUrl && !mediaError">
             <video x-ref="player" :src="playbackUrl" playsinline controls autoplay muted x-init="$el.muted = true"

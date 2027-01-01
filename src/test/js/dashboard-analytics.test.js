@@ -103,11 +103,60 @@ test('admin chart averages by observation, excludes double counting overall mark
     page.selectSchool();
     await Promise.resolve();
     assert.deepEqual(page.points.map(p => p.score), [15, 16]);
+    assert.deepEqual(page.points.map(p => [p.label, p.grade]), [['علوم', 'پایه 4'], ['ریاضی', 'پایه 4']]);
     page.setView(true);
     assert.deepEqual(page.points.map(p => p.score), [8, 20]);
-    assert.match(page.line, /^M150 96 L450 0$/);
+    assert.deepEqual(page.points.map(p => p.grade), ['', '']);
+    assert.match(page.line, /^M150 96 C300 96 300 0 450 0$/);
     page.$store.nav.selectedRole = 'STUDENT';
     page.selectSchool();
     assert.deepEqual(page.points, []);
     assert.deepEqual(calls, ['/api/admin/schools/4/grades/averages?academicYear=1405-1406']);
+});
+
+test('attendance uses recorded person-days and distinguishes zero presence from no denominator', () => {
+    const page = components.dashboardAttendanceTrend();
+    page.rows = [
+        { expected: 5, absent: 5, excusedAbsent: 2, presentPercent: 0 },
+        { expected: 0, absent: 0, excusedAbsent: 0, presentPercent: null },
+        { expected: 15, absent: 1, excusedAbsent: 1, presentPercent: 93 }
+    ];
+    assert.deepEqual(page.summary, { expected: 20, present: 14, excused: 3, absent: 3, days: 2 });
+    assert.deepEqual(page.segments(page.summary).map(part => part.width), [70, 15, 15]);
+    assert.deepEqual(page.segments(page.totals([page.rows[1]])), []);
+    page.rows.push(...Array(7).fill(page.rows[1]));
+    assert.equal(page.summary.expected, 0);
+    page.distribution = true;
+    assert.equal(page.summary.expected, 20);
+});
+
+test('year comparison is weighted, includes all course pages and does not count overall marks twice', () => {
+    const page = components.dashboardGradeAverages();
+    page.rows = Array.from({ length: 7 }, (_, i) => ({
+        courseId: i + 1, term: 'FIRST', courseName: 'درس', gradeLevel: 1,
+        observations: i === 6 ? 6 : 1, average: i === 6 ? 20 : 0
+    }));
+    page.rows.push({ courseId: null, observations: 30, average: 19, term: 'FIRST' });
+    assert.deepEqual(page.summary, { average: 10, count: 12 });
+    assert.equal(page.visiblePoints.length, 6);
+    page.page = 1;
+    assert.equal(page.visiblePoints.length, 1);
+    assert.equal(page.summary.average, 10);
+    page.setView(true);
+    assert.equal(page.page, 0);
+    assert.equal(page.points[0].score, 10);
+});
+
+test('personal grades follow the child selection and exclude wards from the student role', () => {
+    const page = components.dashboardGradeTrend();
+    const nav = { selectedRole: 'PARENT', wardId: 7 };
+    page.$store = { nav };
+    page.rows = [{ id: 7, ward: true }, { id: 8, ward: true }, { id: 9, ward: false }];
+    assert.deepEqual(page.visibleStudents, [page.rows[0]]);
+    nav.wardId = 8;
+    assert.deepEqual(page.visibleStudents, [page.rows[1]]);
+    nav.wardId = null;
+    assert.deepEqual(page.visibleStudents, []);
+    nav.selectedRole = 'STUDENT';
+    assert.deepEqual(page.visibleStudents, [page.rows[2]]);
 });

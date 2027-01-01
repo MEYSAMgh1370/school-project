@@ -4,7 +4,7 @@
 
      پارامترها:
        name — یکی از: chevron | calendar | clock | people | class | exam |
-              finance | check | grades | share | alert | school | dashboard | person | bell. هر آیکنِ تازه یک خط در
+              finance | check | grades | share | alert | school | dashboard | person | bell | menu | logout. هر آیکنِ تازه یک خط در
               DESIGN.md §۵b می‌خواهد؛ چیزی «محض احتیاط» اضافه نمی‌شود.
        size — ۱۶، ۲۰ یا ۲۴ (px)
 
@@ -19,6 +19,10 @@
 <svg class="app-icon@if("chevron".equals(name)) app-dir-glyph@endif" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
     @if("chevron".equals(name))
         <path d="m15 18-6-6 6-6"/>
+    @elseif("menu".equals(name))
+        <path d="M3 5h18M3 12h18M3 19h18"/>
+    @elseif("logout".equals(name))
+        <path d="M10 3H4v18h6m-1-9h12m-5-5 5 5-5 5"/>
     @elseif("bell".equals(name))
         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>
     @elseif("calendar".equals(name))

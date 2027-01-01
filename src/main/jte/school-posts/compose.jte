@@ -1,6 +1,8 @@
+@param boolean storyOnly = false
 <form class="box" id="school-post-form" @submit.prevent="publishPost()" aria-labelledby="post-form-title"
       :aria-busy="busy === 'publish'" novalidate>
-    <h2 class="title is-5" id="post-form-title">پیام تازه</h2>
+    <h2 class="title is-5" id="post-form-title">@if(storyOnly)محتوای استوری@else پیام تازه@endif</h2>
+    @if(!storyOnly)
     <div class="field">
         <label class="label" for="school-post-kind">نوع پیام</label>
         <div class="control">
@@ -15,6 +17,7 @@
         <p class="help is-danger" id="school-post-kind-error" x-show="fieldErrors.kind" x-text="fieldErrors.kind"></p>
         <p class="help" x-show="draft.kind === 'STORY'">استوری ۲۴ ساعت پس از انتشار از فهرست برداشته می‌شود.</p>
     </div>
+    @endif
     <div class="field">
         <div x-show="draft.kind === 'STORY'" class="mb-4">
             <label class="label" for="school-post-video">ویدیو (اختیاری)</label>
@@ -23,9 +26,11 @@
                    :aria-invalid="Boolean(fieldErrors.video)" aria-describedby="video-help video-error">
             <p id="video-help" class="help">فایل MP4 تا ۶ مگابایت. برای استوری متنی، فایل انتخاب نکنید.</p>
             <p id="video-error" class="help is-danger" x-text="fieldErrors.video"></p>
+            @if(!storyOnly)
             <template x-if="previewUrl">
                 <video class="story-preview mt-3" :src="previewUrl" controls playsinline preload="metadata"></video>
             </template>
+            @endif
             <button class="button is-light mt-2" type="button" x-show="videoFile" :disabled="busy === 'publish'"
                     @click="chooseVideo(null)">حذف ویدیو</button>
         </div>
@@ -76,8 +81,10 @@
         </div>
         <p class="help is-danger" id="school-post-roles-error" x-show="fieldErrors.roleCodes" x-text="fieldErrors.roleCodes"></p>
     </fieldset>
+    @if(!storyOnly)
     <button class="button is-primary is-fullwidth is-hidden-tablet" type="submit"
             :class="{ 'is-loading': busy === 'publish' }" :disabled="busy !== null">
         انتشار
     </button>
+    @endif
 </form>

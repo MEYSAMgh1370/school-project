@@ -31,6 +31,7 @@ document.addEventListener('alpine:init', () => {
 
         // فهرستِ دانش‌آموزانِ کلاسِ انتخاب‌شده در آن روز
         roll: null,
+        loadedFor: null,
         rollLoading: false,
         rows: [],
         query: '',
@@ -46,11 +47,23 @@ document.addEventListener('alpine:init', () => {
         rollSeq: 0,
         mutateSeq: 0,
 
+        initialClass: null,
         init() {
-            const saved = parseInt(localStorage.getItem('selectedSchoolId') || '', 10);
-            this.schoolId = Number.isInteger(saved) ? saved : null;
-            this.setDay(DateInput.today());
+            const query = new URLSearchParams(window.location.search);
+            this.schoolId = this.$store.nav.selectedSchoolId;
+            this.initialClass = query.get('class');
+            if (this.initialClass !== null && query.has('school') && Number(query.get('school')) !== this.schoolId) {
+                this.initialClass = '';
+            }
+            this.setDay(this.schoolToday());
+            window.addEventListener('beforeunload', (event) => {
+                if (this.saving || this.hasRollChanges()) {
+                    event.preventDefault();
+                    event.returnValue = '';
+                }
+            });
             window.addEventListener('school-changed', (e) => {
+                this.initialClass = null;
                 this.schoolId = e.detail.id;
                 this.reset();
                 this.loadClasses(false);
@@ -73,11 +86,12 @@ document.addEventListener('alpine:init', () => {
             this.classes = [];
             this.classId = '';
             this.clearRoll();
-            this.setDay(DateInput.today());
+            this.setDay(this.schoolToday());
         },
 
         clearRoll() {
             this.roll = null;
+            this.loadedFor = null;
             this.rows = [];
             this.query = '';
             this.noteErrors = {};
@@ -86,6 +100,10 @@ document.addEventListener('alpine:init', () => {
 
         // ---------------------------------------------------------------- روز
 
+        schoolToday(now) {
+            return DateInput.schoolToday(this.$root, this.schoolId, now);
+        },
+
         setDay(iso) {
             this.day = iso;
             this.dayText = DateInput.format(iso);
@@ -93,43 +111,51 @@ document.addEventListener('alpine:init', () => {
         },
 
         exampleDate() {
-            return DateInput.format(DateInput.today());
+            return DateInput.format(this.schoolToday());
         },
 
         dayTitle() {
             return DateInput.weekdayName(this.day) + ' ' + DateInput.formatLong(this.day);
         },
 
-        // متنِ تایپ‌شده را به ISO می‌رساند؛ false اگر تاریخِ واقعی نباشد (خطا کنارِ همان فیلد می‌ماند)
-        syncDay() {
+        changeSelection(change) {
+            if (this.saving) return;
+            if (this.hasRollChanges()) {
+                this.$dispatch('discard-request', { proceed: change, opener: document.activeElement });
+                return;
+            }
+            change();
+        },
+
+        onDayInput() {
             const iso = DateInput.parse(this.dayText);
             if (iso === null) {
                 this.dayError = 'تاریخ را به شکل سال/ماه/روز بنویسید، مثل ' + this.exampleDate() + '.';
                 return false;
             }
-            this.setDay(iso);
-            return true;
+            // Keep the displayed day tied to the roster until a discard is confirmed.
+            this.setDay(this.day);
+            if (iso === this.day) return true;
+            this.changeDay(iso);
+            return false;
         },
 
-        onDayInput() {
-            const previous = this.day;
-            if (!this.syncDay()) {
-                return;
-            }
-            if (this.day !== previous) {
+        changeDay(iso) {
+            this.changeSelection(() => {
+                this.setDay(iso);
                 this.notice = '';
                 this.loadClasses(true);
-            }
+            });
         },
 
         goToday() {
-            this.setDay(DateInput.today());
-            this.notice = '';
-            this.loadClasses(true);
+            const today = this.schoolToday();
+            if (today === this.day) this.setDay(today);
+            else this.changeDay(today);
         },
 
         futureDay() {
-            return this.day > DateInput.today();
+            return this.day > this.schoolToday();
         },
 
         // ---------------------------------------------------------------- خواندن
@@ -138,6 +164,10 @@ document.addEventListener('alpine:init', () => {
             if (!this.schoolId) {
                 return;
             }
+            // Invalidate both the displayed roll and any late GET for the previous day.
+            ++this.rollSeq;
+            this.clearRoll();
+            this.loaded = false;
             const seq = ++this.classesSeq;
             const day = this.day;
             this.loading = true;
@@ -150,9 +180,15 @@ document.addEventListener('alpine:init', () => {
                 }
                 this.classes = classes;
                 this.loaded = true;
-                const keep = keepSelection && classes.some((c) => String(c.classId) === String(this.classId));
-                this.classId = keep ? this.classId : (classes.length > 0 ? String(classes[0].classId) : '');
-                this.loadRoll();
+                // An explicit or retained class must never silently resolve to another roster.
+                const preferred = this.initialClass ?? (keepSelection ? this.classId : null);
+                this.initialClass = null;
+                if (preferred === null) {
+                    this.classId = classes.length ? String(classes[0].classId) : '';
+                } else {
+                    this.classId = classes.some(c => String(c.classId) === preferred) ? preferred : '';
+                }
+                if (this.classId) this.loadRoll();
             } catch (e) {
                 if (seq === this.classesSeq) {
                     this.loaded = false;
@@ -192,23 +228,48 @@ document.addEventListener('alpine:init', () => {
         },
 
         // پاسخِ سرور (خواندن یا ذخیره) → ردیف‌های قابل‌ویرایش؛ status تهی یعنی حاضر
-        applyRoll(roll) {
+        applyRoll(roll, edits = new Map()) {
             this.roll = roll;
+            this.loadedFor = { schoolId: this.schoolId, classId: this.classId, day: this.day };
             // جست‌وجو فقط برای فهرستِ همین کلاس-روز است؛ با فهرستِ تازه پاک می‌شود
-            this.query = '';
+            if (!edits.size) this.query = '';
             this.noteErrors = {};
             this.rows = roll.students.map((s) => ({
                 studentId: s.studentId,
                 studentName: s.studentName,
                 status: s.status || 'PRESENT',
                 excused: s.status === 'ABSENT' && s.excused === true,
-                note: s.note || ''
+                note: s.note || '',
+                ...edits.get(s.studentId)
             }));
         },
 
-        onClassChange() {
-            this.notice = '';
-            this.loadRoll();
+        editsSince(submitted) {
+            const edits = new Map();
+            for (const { studentId, status, excused, note } of this.rows) {
+                const before = submitted.get(studentId);
+                if (before && (status !== before.status || excused !== before.excused || note !== before.note)) {
+                    edits.set(studentId, { status, excused, note });
+                }
+            }
+            return edits;
+        },
+
+        onClassChange(select) {
+            const next = select.value;
+            select.value = this.classId;
+            if (next === this.classId || this.loading || !this.loaded) return;
+            this.changeSelection(() => {
+                this.classId = next;
+                const url = new URL(window.location.href);
+                if (url.searchParams.has('class')) {
+                    url.searchParams.set('class', next);
+                    window.history.replaceState(window.history.state, '', url);
+                }
+                this.notice = '';
+                this.error = '';
+                this.loadRoll();
+            });
         },
 
         classLabel(item) {
@@ -216,6 +277,17 @@ document.addEventListener('alpine:init', () => {
         },
 
         // ---------------------------------------------------------------- ردیف‌ها
+
+        hasRollChanges() {
+            // applyRoll preserves server order. Search only filters the displayed rows.
+            if (!this.roll) return false;
+            return this.rows.some((row, index) => {
+                const original = this.roll.students[index];
+                return row.status !== (original.status || 'PRESENT') ||
+                    row.excused !== (original.status === 'ABSENT' && original.excused === true) ||
+                    row.note !== (original.note || '');
+            });
+        },
 
         setStatus(row, code) {
             row.status = code;
@@ -253,7 +325,10 @@ document.addEventListener('alpine:init', () => {
         },
 
         canSave() {
-            return this.rollRecordable() && this.rows.length > 0;
+            const key = this.loadedFor;
+            return !this.saving && !this.loading && !this.rollLoading && !this.dayError &&
+                this.rollRecordable() && this.rows.length > 0 && key?.schoolId === this.schoolId &&
+                key.classId === this.classId && key.day === this.day;
         },
 
         // ---------------------------------------------------------------- ذخیره
@@ -275,10 +350,7 @@ document.addEventListener('alpine:init', () => {
             }
             this.notice = '';
             // روزِ تایپ‌شده‌ی هنوز اعمال‌نشده، مبنای ذخیره نیست: اول باید معتبر شود
-            if (!this.syncDay()) {
-                this.error = 'تاریخ را اصلاح کنید و دوباره «ثبت حضور و غیاب» را بزنید.';
-                return;
-            }
+            if (!this.onDayInput()) return;
             if (!this.canSave()) {
                 this.error = this.classId
                     ? 'برای این روز نمی‌توان حضور و غیاب ثبت کرد.'
@@ -291,6 +363,9 @@ document.addEventListener('alpine:init', () => {
             }
             const classId = this.classId;
             const day = this.day;
+            // Snapshot all rows, including PRESENT (omitted from the request).
+            const rollSeq = this.rollSeq;
+            const submitted = new Map(this.rows.map(row => [row.studentId, { ...row }]));
             const marks = this.rows
                 .filter((row) => row.status !== 'PRESENT')
                 .map((row) => ({
@@ -310,18 +385,22 @@ document.addEventListener('alpine:init', () => {
                 if (schoolId !== this.schoolId || seq !== this.mutateSeq) {
                     return;
                 }
-                if (classId === this.classId && day === this.day) {
-                    this.applyRoll(roll);
-                }
+                if (rollSeq !== this.rollSeq || classId !== this.classId || day !== this.day) return;
+                // Keep the response as the saved baseline, then reapply only newer local edits.
+                this.applyRoll(roll, this.editsSince(submitted));
                 const item = this.classes.find((c) => String(c.classId) === String(classId));
                 if (item) {
                     item.taken = true;
+                }
+                if (this.hasRollChanges()) {
+                    this.notice = 'ثبت قبلی انجام شد. برای ذخیرهٔ تغییرات جدید دوباره ثبت کنید.';
+                    return;
                 }
                 this.notice = 'حضور و غیاب ثبت شد: '
                     + Calendar.digits(marks.filter((m) => m.status === 'ABSENT').length) + ' غایب، '
                     + Calendar.digits(marks.filter((m) => m.status === 'LATE').length) + ' تأخیر.';
             } catch (e) {
-                if (seq === this.mutateSeq && schoolId === this.schoolId) {
+                if (seq === this.mutateSeq && schoolId === this.schoolId && rollSeq === this.rollSeq && day === this.day) {
                     // blocking (ماژول/مجوز) بدنه را می‌بندد؛ بقیه (مثلاً ویرایشِ روزِ گذشته) پیامِ خودِ سرور را
                     // در همین ناحیه می‌گذارند و صفحه باز می‌ماند
                     this.blocked = !!e.blocking;

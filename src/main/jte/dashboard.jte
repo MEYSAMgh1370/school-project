@@ -11,7 +11,8 @@
 
 <section class="section" id="main-content" role="main" tabindex="-1">
     <div class="container">
-        <section x-data="schoolPosts(false, true)" x-cloak x-show="items.length || retryPage !== null || $store.nav.permissions.includes('SCHOOL_POST_MANAGE')"
+        <section x-data="schoolPosts(false, true)" x-cloak x-show="items.length || notice || retryPage !== null || $store.nav.permissions.includes('SCHOOL_POST_MANAGE')"
+                 @story-published.window="if ($event.detail.id === schoolId) { notice = 'استوری منتشر شد.'; load(0); }"
                  @school-changed.window="changeSchool($event.detail.id)" @visibilitychange.document="refreshStoriesOnResume()"
                  @focus.window="refreshStoriesOnResume()" @pageshow.window="if ($event.persisted) refreshStoriesOnResume()"
                  class="box mb-5 dashboard-stories" :class="{ 'story-cards': storyCards }" aria-label="استوری‌های مدرسه">
@@ -27,12 +28,57 @@
                     <button type="button" :aria-pressed="!storyCards" @click="storyCards = false">حلقه‌ای</button>
                     <button type="button" :aria-pressed="storyCards" @click="storyCards = true">کارت‌ها</button>
                 </div>
-                <a class="button is-primary is-small" href="/school-posts?stories" x-school-link x-show="$store.nav.permissions.includes('SCHOOL_POST_MANAGE')">＋ ثبت استوری</a>
+                <button type="button" class="button is-primary is-small story-compose-button" @click="$dispatch('compose-story')"
+                        x-show="$store.nav.permissions.includes('SCHOOL_POST_MANAGE')">＋ ثبت استوری</button>
             </div>
             <button type="button" class="button is-light" x-show="retryPage !== null"
                     @click="load(0)">تلاش دوباره برای دریافت استوری‌ها</button>
+            <p role="status" class="help" x-show="notice" x-text="notice"></p>
             @template.school-posts.stories(dashboard = true)
         </section>
+        <div x-data="schoolPosts(true, false, true)" @compose-story.window="openComposer()"
+             @school-changed.window="if ($refs.composer.open) $refs.composer.close()">
+            <dialog class="edu-dialog story-composer" x-ref="composer" aria-labelledby="composer-title"
+                    :closedby="busy || pendingPublication ? 'none' : 'closerequest'"
+                    @keydown.escape.window="if ($el.open) { $event.preventDefault(); if (!$event.repeat) requestComposerClose(); }"
+                    @beforeunload.window="guardComposerExit($event)"
+                    @cancel.prevent="requestComposerClose()" @close="resetComposer()">
+                <header class="edu-dialog-head">
+                    <h2 class="title is-5 mb-0" id="composer-title">ثبت استوری</h2>
+                    <button type="button" class="delete" aria-label="انصراف" :disabled="!!busy" @click="requestComposerClose()"></button>
+                </header>
+                <p role="status" x-show="loading">در حال دریافت گیرندگان…</p>
+                <p role="alert" x-ref="publishError" tabindex="-1" class="notification is-danger" :hidden="!error || confirmDiscard" x-text="error"></p>
+                <button type="button" class="button is-light" x-show="error && !canCompose" @click="openComposer()">تلاش دوباره</button>
+                <div x-show="canCompose && !confirmDiscard" class="composer-body">
+                    @template.school-posts.compose(storyOnly = true)
+                    <aside class="composer-preview">
+                        <p>پیش‌نمایش • ۲۴ ساعت</p>
+                        <template x-if="previewUrl">
+                            <video class="story-preview" :src="previewUrl" controls playsinline preload="metadata"></video>
+                        </template>
+                        <strong dir="auto" x-text="draft.title || 'عنوان استوری'"></strong>
+                        <p dir="auto" x-text="draft.body || 'متن استوری'"></p>
+                    </aside>
+                </div>
+                <footer class="buttons mt-4" x-show="!confirmDiscard">
+                    <button type="submit" form="school-post-form" x-ref="publishStory" class="button is-primary" :class="{ 'is-loading': busy }"
+                            :disabled="busy !== null || !canCompose">انتشار استوری</button>
+                    <button type="button" class="button is-light" :disabled="!!busy" @click="requestComposerClose()">انصراف</button>
+                    <template x-if="!busy">
+                        <a href="/school-posts?stories" x-school-link>مدیریت استوری‌ها</a>
+                    </template>
+                </footer>
+                <div x-show="confirmDiscard">
+                    <p id="discard-story-message">با بستن این پنجره پیش‌نویس استوری از دست می‌رود.</p>
+                    <div class="buttons mt-4">
+                        <button type="button" class="button is-light" x-ref="keepStory" aria-describedby="discard-story-message"
+                                @click="requestComposerClose()">ادامهٔ ویرایش</button>
+                        <button type="button" class="button is-danger" @click="$refs.composer.close()">حذف پیش‌نویس</button>
+                    </div>
+                </div>
+            </dialog>
+        </div>
 
         <header class="app-dashboard-welcome">
             <div>
@@ -45,9 +91,14 @@
                     @endif
                 @endfor
                 <h1 class="title is-4">سلام، ${model.fullName()} عزیز 👋</h1>
-                @if(!model.rolesSummary().isEmpty())
-                    <p class="app-dashboard-identity is-size-7">${model.rolesSummary()}</p>
-                @endif
+                @for(var school : navbar.schools())
+                    @for(var role : school.roles())
+                        <p class="app-dashboard-identity is-size-7" x-data x-cloak
+                           x-show="$store.nav.selectedSchoolId === ${school.id()} && $store.nav.selectedRole === '${role}'">
+                            ${navbar.roleLabel(school.id(), role)} • ${school.name()}
+                        </p>
+                    @endfor
+                @endfor
                 <p class="is-sr-only"><bdi dir="ltr">${model.email()}</bdi></p>
             </div>
             <div class="welcome-links" x-data>
@@ -64,22 +115,38 @@
             </div>
         </header>
 
-        <section class="dashboard-review mb-5" x-data="dashboardMetric('homework-approvals/count', 'APPROVAL_QUEUE_MANAGE')"
-                 x-effect="refresh($store.nav)" x-cloak x-show="value > 0 || error">
+        <%-- «خلاصهٔ من» دانش‌آموز: آخرین نمره‌ها، آزمون‌های پیش‌رو و غیبتِ امسال (changes/student-summary.md) --%>
+        @if(!model.ownSummaries().isEmpty())
+            <section class="mb-5" aria-labelledby="dashboard-summary-title" x-data
+                     x-cloak x-show="$store.nav.selectedRole === 'STUDENT' && [@for(var own : model.ownSummaries())${own.schoolId()},@endfor].includes($store.nav.selectedSchoolId)" id="dashboardStudentSummary">
+                <h2 class="title is-5" id="dashboard-summary-title">خلاصه‌ی من</h2>
+                @for(var own : model.ownSummaries())
+                    <div class="box" x-show="$store.nav.selectedSchoolId === ${own.schoolId()}">
+                        @if(model.ownSummaries().size() > 1)
+                            <h3 class="title is-6 mb-2">${own.schoolName()}</h3>
+                        @endif
+                        @template.layout.student-summary(summary = own.summary(), gradesHref = "/my-grades?school=" + own.schoolId())
+                    </div>
+                @endfor
+            </section>
+        @endif
+
+        <section class="dashboard-review mb-5" x-data x-cloak x-show="$store.nav.pending > 0 || $store.nav.pendingError">
             <span class="app-tile">@template.layout.icon(name = "check", size = 24)</span>
-            <div x-show="value > 0">
-                <h2 class="title is-6 mb-1">صف تأیید و نظارت مدیر • <span x-text="Calendar.digits(value ?? 0)"></span> مورد در انتظار بررسی</h2>
+            <div x-show="$store.nav.pending > 0">
+                <h2 class="title is-6 mb-1">صف تأیید و نظارت مدیر • <span x-text="Calendar.digits($store.nav.pending)"></span> مورد در انتظار بررسی</h2>
                 <p>تکالیف کلاسی در انتظار بررسی و انتشار شما هستند.</p>
             </div>
-            <p x-show="error" role="alert">تعداد تکالیف در انتظار بررسی دریافت نشد.</p>
-            <button type="button" class="button" x-show="error" @click="refresh($store.nav)">تلاش دوباره</button>
+            <p x-show="$store.nav.pendingError" role="alert">تعداد تکالیف در انتظار بررسی دریافت نشد.</p>
+            <button type="button" class="button" x-show="$store.nav.pendingError" @click="$dispatch('approval-retry')">تلاش دوباره</button>
             <a href="/approval-queue" x-school-link class="button">بررسی و تأیید تکالیف</a>
         </section>
 
         <%-- «کلاس‌های من»: فقط برای معلمِ فعالِ یک مدرسه (چکِ literal TEACHER در کنترلر)؛ کلاس‌ها و وضعیتِ
              حضور و غیابِ امروز از TeacherClassesAssembler می‌آیند. مدرسه‌ی بدونِ کلاس پیامِ روشن می‌گیرد. --%>
         @for(var mine : model.teacherClasses())
-            <section class="mb-5" aria-labelledby="dashboard-my-classes-${mine.schoolId()}">
+            <section class="mb-5" aria-labelledby="dashboard-my-classes-${mine.schoolId()}" x-data x-cloak
+                     x-show="$store.nav.selectedSchoolId === ${mine.schoolId()} && $store.nav.selectedRole === 'TEACHER'">
                 <h2 class="title is-5 mb-3" id="dashboard-my-classes-${mine.schoolId()}">
                     کلاس‌های من
                     @if(model.teacherClasses().size() > 1)
@@ -102,10 +169,13 @@
                                         @endif
                                     </h3>
                                     <p class="is-size-7 has-text-grey mb-3">پایه‌ی ${klass.gradeLevel()} · ${klass.studentCount()} دانش‌آموز</p>
+                                    <p class="mb-2" x-show="$store.nav.permissions.includes('GRADES_EDIT')">
+                                        <a class="button is-light is-small" href="/grades?class=${klass.classId()}" x-school-link="${mine.schoolId()}">ثبت نمره</a>
+                                    </p>
                                     @if(klass.taken())
                                         <p><span class="tag is-success is-light">حضور و غیاب امروز ثبت شد</span></p>
                                     @elseif(klass.pending())
-                                        <p><a class="button is-link is-small" href="/attendance" x-data x-school-link="${mine.schoolId()}">ثبت حضور و غیاب امروز</a></p>
+                                        <p><a class="button is-link is-small" href="/attendance?class=${klass.classId()}" x-data x-school-link="${mine.schoolId()}">ثبت حضور و غیاب امروز</a></p>
                                     @endif
                                 </article>
                             </div>
@@ -131,9 +201,20 @@
                         هنوز فرزندی در حساب شما ثبت نشده است. از مدیر مدرسه بخواهید شما را به‌عنوان والد فرزندتان ثبت کند.
                     </div>
                 @else
+                    <div class="ward-options" x-data="familyPicker()" x-effect="selectSchool($store.nav.selectedSchoolId)">
+                        <div class="buttons" role="group" aria-label="انتخاب فرزند" x-show="count > 1">
+                            @for(var child : model.wards())
+                                <button type="button" class="button" data-school="${child.schoolId()}" data-child="${child.studentId()}"
+                                        x-show="$store.nav.selectedSchoolId === ${child.schoolId()}"
+                                        :aria-pressed="$store.nav.wardId === ${child.studentId()}"
+                                        @click="$store.nav.wardId = ${child.studentId()}">${child.name()}</button>
+                            @endfor
+                        </div>
+                        <p class="notification is-light" x-show="!count">فرزندی در این مدرسه به حساب شما متصل نیست.</p>
+                    </div>
                     <div class="columns is-multiline is-variable is-3">
                         @for(var ward : model.wards())
-                            <div class="column is-6-desktop is-12-tablet is-12-mobile">
+                            <div class="column is-12" x-show="$store.nav.selectedSchoolId === ${ward.schoolId()} && $store.nav.wardId === ${ward.studentId()}">
                                 <article class="box app-ward">
                                     <h3 class="title is-6 mb-2">${ward.name()}</h3>
                                     <p class="is-size-7 has-text-grey mb-2">${ward.schoolName()}</p>
@@ -202,7 +283,7 @@
              localStorageِ همین مرورگر می‌ماند (setup-checklist.js). --%>
         @for(var checklist : model.setupChecklists())
             <section class="box app-dashboard-setup mb-5" aria-labelledby="dashboard-setup-title-${checklist.schoolId()}"
-                     x-data="setupChecklist" data-school-id="${checklist.schoolId()}" x-show="!hidden">
+                     x-data="setupChecklist" data-school-id="${checklist.schoolId()}" x-cloak x-show="!hidden && $store.nav.selectedSchoolId === ${checklist.schoolId()} && $store.nav.permissions.includes('CLASS_MANAGE')">
                 <div class="is-flex is-justify-content-space-between is-align-items-center mb-2">
                     <h2 class="title is-5 mb-0" id="dashboard-setup-title-${checklist.schoolId()}">راه‌اندازی ${checklist.schoolName()}</h2>
                     <button class="button is-text is-small" type="button" @click="hide">پنهان کردن</button>
@@ -228,35 +309,22 @@
         @endfor
 
         <div class="app-dashboard-overview">
-            <%-- «وضعیت شهریه»: فقط برای دارنده‌ی FINANCE_VIEW_ALL در این مدرسه (کنترلر) و فقط وقتی
-                 نقشِ انتخاب‌شده همین Permission را دارد و مدرسه‌ی انتخاب‌شده همین مدرسه است (نمایشی، مثل
-                 بقیه‌ی بخش‌ها). فقط درصدِ پرداخت به صورت‌حساب است، نه مبلغ (واحد پولی
-                 تصمیم‌نگرفته). --%>
-            @for(var row : model.tuition())
-              @if(row.hasInvoices() || !model.setupIncomplete(row.schoolId()))
-                <section class="app-dashboard-overview-item" aria-labelledby="dashboard-tuition-title-${row.schoolId()}" x-data
-                         x-cloak x-show="$store.nav.permissions.includes('FINANCE_VIEW_ALL') && $store.nav.selectedSchoolId === ${row.schoolId()}">
-                    <div class="box app-dashboard-stat">
-                        <div class="app-dashboard-stat-heading">
-                            <h2 class="title is-6 mb-0" id="dashboard-tuition-title-${row.schoolId()}">وضعیت شهریه</h2>
-                            <span class="app-tile">@template.layout.icon(name = "finance", size = 20)</span>
-                        </div>
-                        <p class="is-size-7 has-text-grey mb-3">${row.schoolName()}</p>
-                        @if(row.hasInvoices())
-                            <p class="mb-2">
-                                <strong><span x-text="Calendar.digits('${row.percentPaid()}')">${row.percentPaid()}</span>٪</strong>
-                                از مبلغ فاکتورهای شهریه پرداخت شده است.
-                            </p>
-                            <progress class="progress is-primary" value="${row.percentPaid()}" max="100"
-                                      aria-label="درصد پرداخت شهریه">${row.percentPaid()}٪</progress>
-                        @else
-                            <p class="mb-0">هنوز فاکتور شهریه‌ای صادر نشده است.</p>
-                        @endif
-                        <p class="mt-3 mb-0"><a href="/finance" x-school-link>امور مالی</a></p>
+            <section class="app-dashboard-overview-item student-stat" aria-labelledby="student-stat-title"
+                     x-data="dashboardMetric('students/counts', 'STUDENT_VIEW')" x-effect="refresh($store.nav)"
+                     x-cloak x-show="loading || value !== null || error">
+                <div class="box app-dashboard-stat">
+                    <div class="app-dashboard-stat-heading">
+                        <h2 class="title is-6 mb-0" id="student-stat-title">کل دانش‌آموزان فعال</h2>
+                        <span class="app-tile">@template.layout.icon(name = "people", size = 20)</span>
                     </div>
-                </section>
-              @endif
-            @endfor
+                    <p role="status" x-show="loading">در حال دریافت آمار…</p>
+                    <p x-show="value !== null">
+                        <strong x-text="Calendar.digits(value?.students ?? 0)"></strong> نفر
+                        <span x-show="value?.classes">در <span x-text="Calendar.digits(value?.classes ?? 0)"></span> کلاس</span>
+                    </p>
+                    <button class="button is-light" type="button" x-show="error" @click="refresh($store.nav)">دریافت دوبارهٔ آمار</button>
+                </div>
+            </section>
 
             <%-- «حضور و غیاب امروز»: کنارِ «وضعیت شهریه»، با همان الگو: فقط برای دارنده‌ی ATTENDANCE_VIEW_ALL
                  (کنترلر) و فقط مدرسه‌ای که ماژول حضور و غیاب را دارد (AttendanceTodayAssembler)؛
@@ -296,22 +364,35 @@
               @endif
             @endfor
 
-            <section class="app-dashboard-overview-item student-stat" aria-labelledby="student-stat-title"
-                     x-data="dashboardMetric('students/counts', 'STUDENT_VIEW')" x-effect="refresh($store.nav)"
-                     x-cloak x-show="loading || value !== null || error">
-                <div class="box app-dashboard-stat">
-                    <div class="app-dashboard-stat-heading">
-                        <h2 class="title is-6 mb-0" id="student-stat-title">کل دانش‌آموزان فعال</h2>
-                        <span class="app-tile">@template.layout.icon(name = "people", size = 20)</span>
+            <%-- «وضعیت شهریه»: فقط برای دارنده‌ی FINANCE_VIEW_ALL در این مدرسه (کنترلر) و فقط وقتی
+                 نقشِ انتخاب‌شده همین Permission را دارد و مدرسه‌ی انتخاب‌شده همین مدرسه است (نمایشی، مثل
+                 بقیه‌ی بخش‌ها). فقط درصدِ پرداخت به صورت‌حساب است، نه مبلغ (واحد پولی
+                 تصمیم‌نگرفته). --%>
+            @for(var row : model.tuition())
+              @if(row.hasInvoices() || !model.setupIncomplete(row.schoolId()))
+                <section class="app-dashboard-overview-item" aria-labelledby="dashboard-tuition-title-${row.schoolId()}" x-data
+                         x-cloak x-show="$store.nav.permissions.includes('FINANCE_VIEW_ALL') && $store.nav.selectedSchoolId === ${row.schoolId()}">
+                    <div class="box app-dashboard-stat">
+                        <div class="app-dashboard-stat-heading">
+                            <h2 class="title is-6 mb-0" id="dashboard-tuition-title-${row.schoolId()}">وضعیت شهریه</h2>
+                            <span class="app-tile">@template.layout.icon(name = "finance", size = 20)</span>
+                        </div>
+                        <p class="is-size-7 has-text-grey mb-3">${row.schoolName()}</p>
+                        @if(row.hasInvoices())
+                            <p class="mb-2">
+                                <strong><span x-text="Calendar.digits('${row.percentPaid()}')">${row.percentPaid()}</span>٪</strong>
+                                از مبلغ فاکتورهای شهریه پرداخت شده است.
+                            </p>
+                            <progress class="progress is-primary" value="${row.percentPaid()}" max="100"
+                                      aria-label="درصد پرداخت شهریه">${row.percentPaid()}٪</progress>
+                        @else
+                            <p class="mb-0">هنوز فاکتور شهریه‌ای صادر نشده است.</p>
+                        @endif
+                        <p class="mt-3 mb-0"><a href="/finance" x-school-link>امور مالی</a></p>
                     </div>
-                    <p role="status" x-show="loading">در حال دریافت آمار…</p>
-                    <p x-show="value !== null">
-                        <strong x-text="Calendar.digits(value?.students ?? 0)"></strong> نفر
-                        <span x-show="value?.classes">در <span x-text="Calendar.digits(value?.classes ?? 0)"></span> کلاس</span>
-                    </p>
-                    <button class="button is-light" type="button" x-show="error" @click="refresh($store.nav)">دریافت دوبارهٔ آمار</button>
-                </div>
-            </section>
+                </section>
+              @endif
+            @endfor
             <section class="app-dashboard-overview-item exam-stat" aria-labelledby="exam-stat-title"
                      x-data="dashboardMetric('exams/active-count', 'EXAM_VIEW')" x-effect="refresh($store.nav)"
                      x-cloak x-show="loading || value !== null || error">
@@ -339,7 +420,7 @@
                     @endfor
                     <div class="box">
                         <header class="chart-heading">
-                            <h2 class="title is-6 mb-0" id="school-grade-trend-title">روند عملکرد و نمرات تحصیلی</h2>
+                            <h2 class="title is-6 mb-0 chart-title" id="school-grade-trend-title">@template.layout.icon(name = "grades", size = 20)روند عملکرد و نمرات تحصیلی</h2>
                             <div class="story-mode" role="group" aria-label="نمایش میانگین نمره‌ها" x-show="rows.length">
                                 <button type="button" :aria-pressed="!byTerm" @click="setView(false)">به تفکیک دروس</button>
                                 <button type="button" :aria-pressed="byTerm" @click="setView(true)">سیر زمانی نوبت‌ها</button>
@@ -353,24 +434,32 @@
                         </div>
                         <p x-show="!loading && !error && !rows.length">هنوز نمرهٔ عددی برای این سال ثبت نشده است.</p>
                         <div class="grade-plot" x-show="visiblePoints.length">
+                            <div class="grade-scale" aria-hidden="true"><span>۲۰</span><span>۱۵</span><span>۱۰</span><span>۵</span><span>۰</span></div>
                             <svg viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">
                                 <defs><linearGradient id="grade-fill" x2="0" y2="1">
                                     <stop stop-color="#0d9488" stop-opacity=".32"/>
                                     <stop offset="1" stop-color="#0d9488" stop-opacity=".02"/>
                                 </linearGradient></defs>
                                 <path fill="url(#grade-fill)" :d="visiblePoints.length > 1 ? line + ' L' + (600 - 300 / visiblePoints.length) + ' 160 L' + 300 / visiblePoints.length + ' 160 Z' : ''"/>
+                                <line x1="0" x2="600" :y1="160 - summary.average * 8" :y2="160 - summary.average * 8"
+                                      stroke="currentColor" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"/>
                                 <path :d="line" stroke="#0d9488" stroke-width="2.5" vector-effect="non-scaling-stroke" fill="none"/>
                             </svg>
                             <ol>
                                 <template x-for="(point, index) in visiblePoints" :key="index">
                                     <li>
                                         <div class="grade-axis"><span :style="{ bottom: point.score * 5 + '%' }"></span></div>
-                                        <span :title="point.label" x-text="point.label"></span>
+                                        <span x-text="point.label"></span>
+                                        <small x-show="point.grade" x-text="point.grade"></small>
                                         <strong x-text="Calendar.digits(point.score)"></strong>
                                     </li>
                                 </template>
                             </ol>
                         </div>
+                        <footer class="metric-foot" x-show="summary.count">
+                            <span class="compare-key">میانگین سال مدرسه <strong x-text="Calendar.digits(summary.average ?? 0)"></strong></span>
+                            <span x-text="Calendar.digits(summary.count) + ' نمرهٔ ثبت‌شده'"></span>
+                        </footer>
                         <div class="chart-controls" x-show="points.length > 6">
                             <button type="button" class="button is-light" :disabled="page === 0" @click="page--">قبلی</button>
                             <span x-text="Calendar.digits(page + 1) + ' از ' + Calendar.digits(Math.ceil(points.length / 6))"></span>
@@ -387,10 +476,13 @@
                         <span hidden data-attendance-trend-school="${attendance.schoolId()}"></span>
                     @endfor
                     <div class="box">
-                        <div class="is-flex is-flex-wrap-wrap is-align-items-center is-justify-content-space-between is-gap-2 mb-2">
-                            <h2 class="title is-6 mb-0" id="dashboard-attendance-trend-title">شاخص‌ها و آمار حضور و غیاب</h2>
-                            <a class="button is-light" :href="'/attendance/report?school=' + schoolId">گزارش حضور و غیاب</a>
-                        </div>
+                        <header class="chart-heading">
+                            <h2 class="title is-6 mb-0 chart-title" id="dashboard-attendance-trend-title">@template.layout.icon(name = "check", size = 20)شاخص‌ها و آمار حضور و غیاب</h2>
+                            <div class="story-mode" role="group" aria-label="بازهٔ حضور" x-show="rows.length">
+                                <button type="button" :aria-pressed="!distribution" @click="distribution = false">هفتگی</button>
+                                <button type="button" :aria-pressed="distribution" @click="distribution = true">توزیع کل</button>
+                            </div>
+                        </header>
                         <p class="is-size-7 has-text-grey mb-3">۳۰ روز اخیر در سال تحصیلی جاری</p>
                         <p role="status" x-show="loading">در حال بارگذاری…</p>
                         <div class="notification is-danger" role="alert" x-show="error">
@@ -399,30 +491,51 @@
                         </div>
                         <p x-show="!loading && !error && !rows.length">در این بازه از سال تحصیلی جاری داده‌ای برای نمایش نیست.</p>
                         <div x-show="days.length">
-                            <p class="chart-legend"><span>درصد حضور</span><span>غیبت</span><span>— بدون داده</span></p>
-                            <ul class="dashboard-analytics-days">
+                            <div class="chart-legend">
+                                <span>حاضر</span><span>غیبت موجه</span><span>غیبت غیرموجه</span><span>— بدون داده</span>
+                            </div>
+                            <div class="attendance-total" x-show="distribution">
+                                <div class="attendance-stack" aria-hidden="true" x-show="summary.expected">
+                                    <template x-for="part in segments(summary)" :key="part.key">
+                                        <span :class="part.key" :style="{width: part.width + '%'}"></span>
+                                    </template>
+                                </div>
+                                <p x-show="!summary.expected">برای محاسبهٔ توزیع، حضوری ثبت نشده است.</p>
+                            </div>
+                            <ul class="dashboard-analytics-days" x-show="!distribution">
                                 <template x-for="row in days" :key="row.day">
                                     <li :title="Calendar.formatDate(row.day) + ' • ' + coverage(row)">
                                         <div class="attendance-bar" aria-hidden="true" :class="{ 'has-roll': row.presentPercent !== null }">
-                                            <span :style="{ height: (row.presentPercent ?? 0) + '%' }"></span>
+                                            <template x-for="part in segments(totals([row]))" :key="part.key">
+                                                <span :class="part.key" :style="{ height: part.width + '%' }"></span>
+                                            </template>
                                         </div>
                                         <time :datetime="row.day" x-text="dayName(row.day)"></time>
                                         <strong x-text="row.presentPercent === null ? '—' : Calendar.digits(row.presentPercent) + '٪'"></strong>
                                     </li>
                                 </template>
                             </ul>
-                            <div class="chart-controls">
+                            <footer class="metric-foot" x-show="summary.expected">
+                                <template x-for="part in segments(summary)" :key="part.key">
+                                    <span x-text="part.label + ' ' + Calendar.digits(part.count) + ' (' + Calendar.digits(Math.floor(part.width)) + '٪)'"></span>
+                                </template>
+                                <span x-text="Calendar.digits(summary.expected) + ' نفرروز در ' + Calendar.digits(summary.days) + ' روز دارای ثبت'"></span>
+                            </footer>
+                            <div class="chart-controls" x-show="!distribution">
                                 <button type="button" class="button is-light" x-show="rows.length > 7" :disabled="(page + 1) * 7 >= rows.length" @click="page++">قبلی</button>
                                 <span dir="ltr" aria-live="polite" x-text="days.length ? Calendar.formatDate(days[0].day) + ' – ' + Calendar.formatDate(days[days.length - 1].day) : ''"></span>
                                 <button type="button" class="button is-light" x-show="rows.length > 7" :disabled="page === 0" @click="page--">بعدی</button>
                             </div>
                             <details>
                                 <summary>جزئیات ثبت حضور و غیاب</summary>
-                                <template x-for="row in days" :key="row.day">
-                                    <p><time dir="ltr" :datetime="row.day" x-text="Calendar.formatDate(row.day)"></time> · <span x-text="coverage(row)"></span></p>
+                                <p>تأخیر در تعداد حاضران است. فقط کلاس‌های دارای ثبت در درصدها محاسبه می‌شوند.</p>
+                                <template x-for="row in distribution ? rows : days" :key="row.day">
+                                    <p><time dir="ltr" :datetime="row.day" x-text="Calendar.formatDate(row.day)"></time> · <span x-text="coverage(row)"></span>
+                                        <span x-show="row.presentPercent !== null" x-text="segments(totals([row])).map(part => part.label + ' ' + Calendar.digits(part.count)).join(' · ')"></span></p>
                                 </template>
                             </details>
                         </div>
+                        <a class="button is-light mt-3" :href="'/attendance/report?school=' + schoolId">گزارش حضور و غیاب</a>
                     </div>
                 </section>
             @endif
@@ -448,8 +561,8 @@
                         <p x-text="error"></p>
                         <button type="button" class="button is-light mt-2" @click="load()">تلاش دوباره</button>
                     </div>
-                    <p x-show="!loading && !error && !rows.length">برای سال تحصیلی جاری نمره‌ای ثبت نشده است.</p>
-                    <template x-for="student in rows" :key="student.id">
+                    <p x-show="!loading && !error && !visibleStudents.length">برای سال تحصیلی جاری نمره‌ای ثبت نشده است.</p>
+                    <template x-for="student in visibleStudents" :key="student.id">
                         <section class="mb-4">
                             <h3 class="title is-6 mb-2" x-text="student.label"></h3>
                             <ul class="dashboard-analytics-courses">
@@ -490,55 +603,19 @@
         <section class="box mb-5 dashboard-shortcuts" aria-labelledby="dashboard-shortcuts-title" x-data
                  x-cloak x-show="${NavCatalog.anyShortcutVisibleWhen("$store.nav.selectedRole", "$store.nav.permissions")}">
             <h2 class="title is-5" id="dashboard-shortcuts-title">دسترسی سریع به امکانات سامانه</h2>
-            <%-- میان‌برهای روزانه و سپس ردیف‌های فهرست به تفکیک
-                 گروهِ NavCatalog. جایگاهِ هر لینک (Tier) ثابت است، چون نقشِ انتخاب‌شده client-side
-                 عوض می‌شود و هر زیرمجموعه‌ای از کارت‌ها باید درست چیده شود. همه‌ی لینک‌ها
-                 data-shortcut دارند (تست‌ها با همین نشانه می‌شمارند). --%>
             <div class="shortcut-grid">
-                @for(var link : NavCatalog.dailyShortcuts())
-                    <div class="shortcut-cell"
-                         x-cloak x-show="${link.shortcutVisibleWhen("$store.nav.selectedRole", "$store.nav.permissions")}">
-                        <a class="box app-shortcut${link.isFeatured() ? " app-shortcut--featured" : ""}" href="${link.href()}" data-shortcut x-school-link>
+                @for(var link : NavCatalog.orderedShortcuts())
+                    <div class="shortcut-cell" x-cloak x-show="${link.gridVisibleWhen("$store.nav.selectedRole", "$store.nav.permissions")}">
+                        <a class="app-shortcut" href="${link.href()}" data-shortcut x-school-link title="${link.description()}">
                             <span class="app-tile">@template.layout.icon(name = link.icon(), size = 24)</span>
-                            <span class="app-shortcut__text">
-                                <span class="title ${link.isFeatured() ? "is-5" : "is-6"} mb-1">${link.label()}</span>
-                                <span class="is-size-7 has-text-grey">${link.description()}</span>
-                            </span>
-                            @if(link.isFeatured())
-                                @template.layout.icon(name = "chevron", size = 20)
-                            @endif
+                            <span>${link.label()}</span>
                         </a>
                     </div>
                 @endfor
             </div>
-            @for(var group : NavCatalog.groups())
-                @if(!group.rowShortcuts().isEmpty())
-                    <div class="mb-4" x-cloak
-                         x-show="${group.rowsVisibleWhen("$store.nav.selectedRole", "$store.nav.permissions")}">
-                        <h3 class="title is-6 mb-2">${group.label()}</h3>
-                        <div class="app-list">
-                            @for(var link : group.rowShortcuts())
-                                <a class="app-row" href="${link.href()}" data-shortcut x-school-link
-                                   x-cloak x-show="${link.shortcutVisibleWhen("$store.nav.selectedRole", "$store.nav.permissions")}">
-                                    @template.layout.icon(name = link.icon(), size = 20)
-                                    <span class="app-row__label">${link.label()}</span>
-                                    @if("/settings".equals(link.href()))
-                                        @for(var school : navbar.schools())
-                                            @if(school.currentYear() != null)
-                                                <span class="is-size-7 has-text-grey" dir="ltr"
-                                                      x-show="$store.nav.selectedSchoolId === ${school.id()}">${school.currentYearDisplay()}</span>
-                                            @endif
-                                        @endfor
-                                    @endif
-                                    @template.layout.icon(name = "chevron", size = 16)
-                                </a>
-                            @endfor
-                        </div>
-                    </div>
-                @endif
-            @endfor
         </section>
 
+        <div class="dashboard-links">
         <%-- «رویدادهای نزدیک»: رویدادهای برنامه‌ی سالانه‌ی مدرسه‌ی انتخاب‌شده که پنجره‌ی یادآوری‌شان شروع شده
              (openspec/changes/event-reminders.md). کاملاً client-side از /api/me/schools/{id}/upcoming-events؛ برای
              غیرگیرنده لیست خالی می‌آید. بخش تا وقتی رویدادی نباشد (بارگذاری، لیست خالی، مدرسه‌ی انتخاب‌نشده، خطا)
@@ -561,6 +638,52 @@
                 <p class="mt-3 mb-0"><a x-school-link href="/yearly-plan">برنامه‌ی سالانه</a></p>
             </div>
         </section>
+        @if(!model.schoolEntries().isEmpty())
+            <div class="box portal-card" x-data="schoolEntryLinks()" @school-changed.window="resetFeedback()" x-cloak x-show="[@for(var entry : model.schoolEntries())${entry.schoolId()},@endfor].includes($store.nav.selectedSchoolId)">
+                <h2 class="title is-5">نشانی ورود مدرسه</h2>
+                <p class="is-size-7 has-text-grey mb-3">
+                    این نشانی را برای معلمان، دانش‌آموزان و والدین بفرستید تا
+                    از صفحهٔ ورود مدرسهٔ شما وارد شوند.
+                </p>
+                @for(var entry : model.schoolEntries())
+                    <div class="mb-4" x-show="$store.nav.selectedSchoolId === ${entry.schoolId()}">
+                        <h3 class="title is-6 mb-2">${entry.schoolName()}</h3>
+                        @if(entry.hasSlug())
+                            <%-- slug از طریق data-attribute به Alpine می‌رسد، نه
+                                 با درج مستقیم در عبارت JS - همان قاعده‌ای که
+                                 باکس شماره تلفن بالاتر رعایت می‌کند. اشتراک‌گذاری
+                                 اقدامِ اصلی است (برگه‌ی اشتراکِ گوشی)؛ «کپی نشانی»
+                                 دومی (DESIGN.md §5a). --%>
+                            <p class="app-url mb-3">
+                                <a href="/s/${entry.slug()}" dir="ltr" data-slug="${entry.slug()}"
+                                   x-text="entryUrl($el.dataset.slug)"></a>
+                            </p>
+                            <div class="buttons">
+                                <button class="button is-primary" type="button" data-slug="${entry.slug()}"
+                                        @click="share($el.dataset.slug)">
+                                    @template.layout.icon(name = "share", size = 20)
+                                    <span class="app-inline-gap-xs"></span>اشتراک‌گذاری
+                                </button>
+                                <button class="button is-light" type="button" data-slug="${entry.slug()}"
+                                        @click="copy($el.dataset.slug)">
+                                    کپی نشانی
+                                </button>
+                            </div>
+                        @else
+                            <p class="is-size-7 has-text-grey">
+                                این مدرسه نشانی اختصاصی ندارد. نشانی فقط هنگام
+                                ثبت مدرسه انتخاب می‌شود.
+                            </p>
+                        @endif
+                    </div>
+                @endfor
+                <div class="notification is-danger mt-3" role="alert"
+                     x-cloak x-show="errorMessage"><span class="app-notice">@template.layout.icon(name = "alert", size = 20)<span x-text="errorMessage"></span></span></div>
+                <div class="notification is-success mt-3" role="status" aria-live="polite"
+                     x-cloak x-show="successMessage" x-text="successMessage"></div>
+            </div>
+        @endif
+        </div>
 
         <%-- «برنامه‌ی امروز»: برای نقشِ انتخاب‌شده‌ی «دانش‌آموز» (کلاسِ خودش) و «معلم» (درس‌هایی که
              خودش می‌دهد، با نامِ کلاس)؛ والد برنامه را در /my-timetable می‌بیند. داده کاملاً
@@ -608,22 +731,6 @@
             </div>
         </section>
 
-
-        <%-- «خلاصهٔ من» دانش‌آموز: آخرین نمره‌ها، آزمون‌های پیش‌رو و غیبتِ امسال (changes/student-summary.md) --%>
-        @if(!model.ownSummaries().isEmpty())
-            <section class="mb-5" aria-labelledby="dashboard-summary-title" x-data
-                     x-cloak x-show="$store.nav.selectedRole === 'STUDENT'" id="dashboardStudentSummary">
-                <h2 class="title is-5" id="dashboard-summary-title">خلاصه‌ی من</h2>
-                @for(var own : model.ownSummaries())
-                    <div class="box">
-                        @if(model.ownSummaries().size() > 1)
-                            <h3 class="title is-6 mb-2">${own.schoolName()}</h3>
-                        @endif
-                        @template.layout.student-summary(summary = own.summary(), gradesHref = "/my-grades?school=" + own.schoolId())
-                    </div>
-                @endfor
-            </section>
-        @endif
 
         <%-- CTA ثبت مدرسه فقط در حالت بدون عضویت (جریان بنیان‌گذار):
              به دانش‌آموز/والدِ دعوت‌شده پیشنهاد «مدرسه بسازید» نمی‌دهیم
@@ -695,62 +802,13 @@
             </div>
         @endif
 
-        <%-- نشانی ورود مدرسه: فقط برای مدرسه‌هایی که کاربر در آن‌ها مدیرِ
-             فعال است. داده سمت سرور رندر می‌شود (بدون fetch، بدون
-             X-School-ID) و به سوییچرِ ناوبار واکنش نشان نمی‌دهد چون هر
-             مدرسه‌ی مدیریت‌شده هم‌زمان فهرست می‌شود، نه فقط مدرسه‌ی انتخابی. --%>
-        @if(!model.schoolEntries().isEmpty())
-            <div class="box" x-data="schoolEntryLinks()">
-                <h2 class="title is-5">نشانی ورود مدرسه</h2>
-                <p class="is-size-7 has-text-grey mb-3">
-                    این نشانی را برای معلمان، دانش‌آموزان و والدین بفرستید تا
-                    از صفحهٔ ورود مدرسهٔ شما وارد شوند.
-                </p>
-                @for(var entry : model.schoolEntries())
-                    <div class="mb-4">
-                        <h3 class="title is-6 mb-2">${entry.schoolName()}</h3>
-                        @if(entry.hasSlug())
-                            <%-- slug از طریق data-attribute به Alpine می‌رسد، نه
-                                 با درج مستقیم در عبارت JS - همان قاعده‌ای که
-                                 باکس شماره تلفن بالاتر رعایت می‌کند. اشتراک‌گذاری
-                                 اقدامِ اصلی است (برگه‌ی اشتراکِ گوشی)؛ «کپی نشانی»
-                                 دومی (DESIGN.md §5a). --%>
-                            <p class="app-url mb-3">
-                                <a href="/s/${entry.slug()}" dir="ltr" data-slug="${entry.slug()}"
-                                   x-text="entryUrl($el.dataset.slug)"></a>
-                            </p>
-                            <div class="buttons">
-                                <button class="button is-primary" type="button" data-slug="${entry.slug()}"
-                                        @click="share($el.dataset.slug)">
-                                    @template.layout.icon(name = "share", size = 20)
-                                    <span class="app-inline-gap-xs"></span>اشتراک‌گذاری
-                                </button>
-                                <button class="button is-light" type="button" data-slug="${entry.slug()}"
-                                        @click="copy($el.dataset.slug)">
-                                    کپی نشانی
-                                </button>
-                            </div>
-                        @else
-                            <p class="is-size-7 has-text-grey">
-                                این مدرسه نشانی اختصاصی ندارد. نشانی فقط هنگام
-                                ثبت مدرسه انتخاب می‌شود.
-                            </p>
-                        @endif
-                    </div>
-                @endfor
-                <div class="notification is-danger mt-3" role="alert"
-                     x-cloak x-show="errorMessage"><span class="app-notice">@template.layout.icon(name = "alert", size = 20)<span x-text="errorMessage"></span></span></div>
-                <div class="notification is-success mt-3" role="status" aria-live="polite"
-                     x-cloak x-show="successMessage" x-text="successMessage"></div>
-            </div>
-        @endif
 
         <%-- شماره تلفن روی data-attribute (نه داخل عبارت x-data) قرار می‌گیرد
              تا از escape شدنِ صحیحِ HTML مطمئن باشیم - setPhoneNumber فقط طول
              را اعتبارسنجی می‌کند، نه نویسه‌ها، پس درج مستقیم داخل یک عبارت JS
              می‌توانست با یک تکِ‌کوتیشن در مقدار بشکند. --%>
         <div class="box" id="account-contact" data-phone-number="${model.phoneNumber() == null ? "" : model.phoneNumber()}"
-             x-data="phoneNumberField()" x-init="phoneNumber = $el.dataset.phoneNumber">
+             x-data="phoneNumberField()" @phone-updated.window="syncSavedPhone($event.detail)" x-init="phoneNumber = $el.dataset.phoneNumber">
             <h2 class="title is-5">شماره تلفن</h2>
             <p class="is-size-7 has-text-grey mb-3">
                 با ثبت شماره تلفن می‌توانید ربات بله را به حساب خود متصل کنید.
@@ -760,12 +818,13 @@
                 <label class="label" for="dashboardPhone">شماره تلفن همراه</label>
                 <div class="field has-addons">
                     <div class="control is-expanded">
-                        <input class="input" id="dashboardPhone" type="tel" dir="ltr" x-model="phoneNumber"
+                        <input class="input" id="dashboardPhone" type="tel" dir="ltr" x-model="phoneNumber" :disabled="submitting"
+                               @input="successMessage = errorMessage = ''"
                                autocomplete="tel" inputmode="tel" placeholder="۰۹۱۲۳۴۵۶۷۸۹"
                                aria-describedby="dashboardPhoneHelp" required>
                     </div>
                     <div class="control">
-                        <button class="button is-link" type="submit" :class="{ 'is-loading': submitting }">
+                        <button class="button is-link" type="submit" :disabled="submitting" :class="{ 'is-loading': submitting }">
                             ذخیره
                         </button>
                     </div>

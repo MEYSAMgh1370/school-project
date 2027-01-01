@@ -19,6 +19,7 @@ document.addEventListener('alpine:init', () => {
         filterText: '',
         roleFilter: '',
         adding: false,
+        addError: '',
         // صفحه‌بندی «نمایش بیشتر» (DESIGN.md §6): ۲۵ ردیف در هر نوبت
         pageSize: 25,
         shown: 25,
@@ -72,6 +73,7 @@ document.addEventListener('alpine:init', () => {
             this.filterText = '';
             this.roleFilter = '';
             this.adding = false;
+            this.addError = '';
             this.submitting = false;
             this.toggling = false;
             this.loading = false;
@@ -123,8 +125,7 @@ document.addEventListener('alpine:init', () => {
 
         // confirmTarget: modal تأیید که درخواست از آن آمده (یا null). پیام بعد از خواندنِ بدنه
         // نوشته می‌شود؛ اگر modal در این فاصله بسته شده باشد، به خطای صفحه می‌رود.
-        async showError(response, confirmTarget = null, listRequest = null) {
-            const generation = this.schoolGeneration;
+        async errorMessage(response) {
             let message;
             try {
                 const body = await response.json();
@@ -132,6 +133,12 @@ document.addEventListener('alpine:init', () => {
             } catch (e) {
                 message = 'خطایی رخ داد. (' + response.status + ')';
             }
+            return message;
+        },
+
+        async showError(response, confirmTarget = null, listRequest = null) {
+            const generation = this.schoolGeneration;
+            const message = await this.errorMessage(response);
             if (generation !== this.schoolGeneration || (listRequest !== null && listRequest !== this.listRequest)) return;
             if (confirmTarget && this.confirm === confirmTarget) {
                 confirmTarget.error = message;
@@ -175,11 +182,23 @@ document.addEventListener('alpine:init', () => {
             }
         },
 
+        openAdd() {
+            this.addError = '';
+            this.adding = true;
+            this.$nextTick(() => this.$refs.inviteEmail.focus());
+        },
+
+        closeAdd() {
+            if (this.submitting) return;
+            this.adding = false;
+            this.$refs.addTrigger.focus();
+        },
+
         async addMember() {
             if (this.submitting || !this.schoolId) return;
             const generation = this.schoolGeneration;
             this.submitting = true;
-            this.error = '';
+            this.addError = '';
             this.notice = '';
             try {
                 const response = await fetch(this.base() + '/with-invite', {
@@ -193,12 +212,14 @@ document.addEventListener('alpine:init', () => {
                 });
                 if (generation !== this.schoolGeneration) return;
                 if (!response.ok) {
-                    await this.showError(response);
+                    const message = await this.errorMessage(response);
+                    if (generation === this.schoolGeneration) this.addError = message;
                     return;
                 }
                 const { member: created, invitation } = await response.json();
                 if (generation !== this.schoolGeneration) return;
                 this.adding = false;
+                this.$refs?.addTrigger?.focus();
                 // نقشِ انتخاب‌شده می‌ماند، تا افزودنِ چند معلمِ پشت‌سرهم هر بار نقش را دوباره انتخاب نخواهد.
                 this.form = emptyForm(this.form.roleCode);
                 if (created.hasPassword) {
@@ -213,25 +234,28 @@ document.addEventListener('alpine:init', () => {
                 await this.load();
             } catch (e) {
                 if (generation !== this.schoolGeneration) return;
-                this.error = 'ارتباط با سرور برقرار نشد.';
+                this.addError = 'ارتباط با سرور برقرار نشد.';
             } finally {
                 if (generation === this.schoolGeneration) this.submitting = false;
             }
         },
 
         // غیرفعال کردن دسترسیِ یک عضو اول تأیید (modal) می‌گیرد؛ فعال کردن دوباره بی‌خطر است و مستقیم انجام می‌شود
-        askDeactivate(member) {
+        askDeactivate(member, opener) {
             if (this.toggling) {
                 return;
             }
             this.error = '';
             this.notice = '';
-            this.confirm = { member, error: '' };
+            this.confirm = { member, opener, error: '' };
             this.$nextTick(() => window.ModalFocus.focusFirst(this.$refs.confirmModal));
         },
 
         closeConfirm() {
+            if (this.toggling || !this.confirm) return;
+            const opener = this.confirm.opener;
             this.confirm = null;
+            window.ModalFocus.restore(opener, this.$refs.addTrigger);
         },
 
         deactivate() {
@@ -249,6 +273,7 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
             this.toggling = true;
+            if (confirmTarget) confirmTarget.error = '';
             this.error = '';
             this.notice = '';
             try {
@@ -266,7 +291,6 @@ document.addEventListener('alpine:init', () => {
                     await this.showError(response, confirmTarget);
                     return;
                 }
-                this.confirm = null;
                 // member.active هنوز مقدار قبل از تغییر است
                 this.notice = member.active ? 'عضویت غیرفعال شد.' : 'عضویت فعال شد.';
                 await this.load();
@@ -279,7 +303,10 @@ document.addEventListener('alpine:init', () => {
                     this.error = 'ارتباط با سرور برقرار نشد.';
                 }
             } finally {
-                if (generation === this.schoolGeneration) this.toggling = false;
+                if (generation === this.schoolGeneration) {
+                    this.toggling = false;
+                    if (confirmTarget && !confirmTarget.error) this.closeConfirm();
+                }
             }
         },
 

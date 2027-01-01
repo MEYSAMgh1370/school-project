@@ -79,6 +79,12 @@ class SchoolCommunicationsFlowIntegrationTest {
                 .file("video", bytes), null).andExpect(status().isCreated())
                 .andExpect(jsonPath("$.hasVideo").value(true)).andExpect(jsonPath("$.body").value("")));
         long id = story.get("id").asLong();
+        call(student, null, get(school.feed() + "?kind=STORY"), null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.items[0].authorName").value("عضو آزمایشی"))
+                .andExpect(jsonPath("$.items[0].authorUserId").doesNotExist())
+                .andExpect(jsonPath("$.items[0].email").doesNotExist());
+        call(school.admin(), null, get(school.feed() + "?kind=STORY"), null).andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isEmpty());
         String path = "/" + id + "/video";
         call(student, null, get(school.feed() + path), null).andExpect(status().isOk())
                 .andExpect(content().contentType("video/mp4")).andExpect(content().bytes(bytes))

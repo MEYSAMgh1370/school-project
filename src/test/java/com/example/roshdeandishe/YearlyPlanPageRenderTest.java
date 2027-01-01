@@ -91,7 +91,7 @@ class YearlyPlanPageRenderTest {
         assertThat(html).contains("id=\"yearlyPlanRange\"").contains("تنظیم بازهٔ سال تحصیلی</button>");
         assertThat(html).contains("class=\"button is-light\" type=\"button\" id=\"yearlyPlanRange\"");
         // نه پنهان و نه غیرفعال بر اساس نقش
-        assertThat(html).doesNotContain(":disabled=");
+        assertThat(html.substring(html.indexOf("id=\"main-content\""))).doesNotContain(":disabled=");
         int yearLine = html.indexOf("id=\"yearlyPlanYearLine\"");
         assertThat(html.indexOf("id=\"yearlyPlanRange\"")).isGreaterThan(yearLine)
                 .isLessThan(html.indexOf("id=\"yearlyPlanList\""));

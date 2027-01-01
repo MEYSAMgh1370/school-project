@@ -68,7 +68,8 @@ public class NavbarModelAssembler {
                     school.map(SchoolFacade.SchoolInfo::weekStart).orElse(SchoolFacade.WeekStart.SATURDAY),
                     schoolFacade.findCurrentAcademicYear(new SchoolId(schoolId))
                             .map(SchoolFacade.AcademicYearInfo::code).orElse(null),
-                    AttendanceTodayAssembler.today(school), school.map(SchoolFacade.SchoolInfo::slug).orElse(null)));
+                    AttendanceTodayAssembler.today(school), school.map(SchoolFacade.SchoolInfo::slug).orElse(null),
+                    school.map(SchoolFacade.SchoolInfo::timezone).orElse(null)));
         });
         Map<Long, Map<String, String>> roleNames = new LinkedHashMap<>();
         allRolesBySchool.forEach((schoolId, roles) -> {
@@ -79,7 +80,7 @@ public class NavbarModelAssembler {
         });
         // فقط برای نمایشِ لینکِ پلتفرم؛ مدیر پلتفرم معمولاً هیچ عضویتی ندارد و options خالی است
         return new NavbarModel(profile.fullName(), List.copyOf(options), roleNames,
-                iamFacade.isPlatformAdmin(profile.id()));
+                iamFacade.isPlatformAdmin(profile.id()), profile.phoneNumber());
     }
 
     /**

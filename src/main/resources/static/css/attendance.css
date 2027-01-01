@@ -1,6 +1,13 @@
 /* Attendance roll (/attendance): composed from shared tokens and Bulma primitives; logical properties
    only (RTL app). One row per student: name at inline-start, the present/absent/late toggle group at
    inline-end, and an optional second line (excused + note) that appears only for absent/late. */
+#attNotTaken {
+  white-space: normal;
+  max-inline-size: 100%;
+  block-size: auto;
+  padding-block: var(--space-2);
+}
+
 .app-att-list {
   margin: 0;
   padding: 0;

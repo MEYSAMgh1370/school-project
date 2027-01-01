@@ -72,7 +72,7 @@ public final class NavCatalog {
                             List.of(ADMIN, TEACHER, STUDENT, PARENT), List.of(ADMIN)).withIcon("calendar"))),
             new Group("assessment", "آزمون و محتوا", List.of(
                     new Link("/curriculum", "سرفصل‌ها و بانک سؤال", "سرفصل‌های درسی و بانک سؤال",
-                            List.of(ADMIN, TEACHER), List.of()).withPermissions("CURRICULUM_VIEW").withIcon("class"),
+                            List.of(ADMIN, TEACHER), List.of(ADMIN)).withPermissions("CURRICULUM_VIEW").withIcon("class"),
                     new Link("/exams", "آزمون‌ها", "ساخت و پیگیری آزمون‌ها",
                             List.of(ADMIN, TEACHER), List.of(ADMIN, TEACHER)).withPermissions("EXAM_VIEW").withIcon("exam").as(Tier.CARD),
                     new Link("/my-exams", "آزمون‌های من", "مشاهدهٔ آزمون‌ها و نتایج شما",
@@ -80,9 +80,9 @@ public final class NavCatalog {
                     new Link("/question-box", "باکس سؤالات", "مدیریت سؤال‌های چهارگزینه‌ای و تشریحی و تصاویر آن‌ها",
                             List.of(ADMIN, TEACHER), List.of(ADMIN, TEACHER)).withPermissions("QUESTION_BOX_MANAGE").withIcon("exam"),
                     new Link("/question-sheets", "برگه‌های سؤال", "ساخت و چاپ برگهٔ سؤال با سربرگ",
-                            List.of(ADMIN, TEACHER), List.of()).withPermissions("QUESTION_BOX_MANAGE").withIcon("exam"),
+                            List.of(ADMIN, TEACHER), List.of(ADMIN)).withPermissions("QUESTION_BOX_MANAGE").withIcon("exam"),
                     new Link("/study-plans", "برنامه‌های مطالعه", "مدیریت برنامه‌های مطالعه و بازه‌های مطالعهٔ دانش‌آموزان",
-                            List.of(ADMIN, TEACHER), List.of()).withPermissions("STUDYPLAN_VIEW").withIcon("calendar"),
+                            List.of(ADMIN, TEACHER), List.of(ADMIN)).withPermissions("STUDYPLAN_VIEW").withIcon("calendar"),
                     new Link("/my-study-plan", "برنامه‌ی مطالعه‌ی من", "برنامه و زمان‌بندی مطالعهٔ شما",
                             List.of(STUDENT), List.of(STUDENT)).withIcon("calendar"),
                     new Link("/surveys", "نظرسنجی‌ها", "شرکت در نظرسنجی‌های مدرسه",
@@ -97,7 +97,7 @@ public final class NavCatalog {
                             // نقشِ سفارشیِ فقط‌خواندنی (finance-view-all-permission.md)
                             .orPermissions("FINANCE_VIEW", "FINANCE_VIEW_ALL").withIcon("finance"),
                     new Link("/expenses", "هزینه‌ها", "ثبت و پیگیری هزینه‌ها",
-                            List.of(ADMIN, FINANCE), List.of(FINANCE)).withPermissions("EXPENSE_VIEW").withIcon("finance"),
+                            List.of(ADMIN, FINANCE), List.of(ADMIN, FINANCE)).withPermissions("EXPENSE_VIEW").withIcon("finance"),
                     new Link("/my-invoices", "فاکتورهای من", "شهریه و پرداخت‌های شما",
                             List.of(STUDENT, PARENT), List.of(STUDENT, PARENT)).withIcon("finance"),
                     // فقط‌خواندنی؛ API آن FINANCE_MANAGE می‌خواهد. بدون کارتِ «دسترسی سریع»
@@ -107,7 +107,7 @@ public final class NavCatalog {
                     new Link("/calendar", "تقویم مدرسه", "ثبت روزهای تعطیل مدرسه",
                             List.of(ADMIN), List.of(ADMIN)).withPermissions("CALENDAR_MANAGE").withIcon("calendar"),
                     new Link("/school-portal", "صفحهٔ عمومی مدرسه", "ویرایش و انتشار اطلاعات عمومی",
-                            List.of(ADMIN), List.of()).withPermissions("SCHOOL_PORTAL_MANAGE")
+                            List.of(ADMIN), List.of(ADMIN)).withPermissions("SCHOOL_PORTAL_MANAGE")
                             .withVisibility(Visibility.LISTED_ROLES).withIcon("class"),
                     // هر بخشِ صفحه را دارنده‌ی مجوزِ خودش می‌بیند (سال، اقساط، گیرندگان یادآوری، بات): «یکی از چهار مجوز»
                     new Link("/settings", "تنظیمات مدرسه", "سال تحصیلی، اقساط، یادآوری‌ها و ربات بله",
@@ -121,8 +121,7 @@ public final class NavCatalog {
                     new Link("/school-posts", "انتشار پیام‌های مدرسه", "انتشار اطلاعیه و استوری برای اعضای مدرسه",
                             List.of(ADMIN), List.of(ADMIN)).withPermissions("SCHOOL_POST_MANAGE").withIcon("share"),
                     new Link("/bale-bot", "ربات بلهٔ مدرسه", "ثبت، تغییر توکن و حذف ربات اختصاصی مدرسه",
-                            List.of(ADMIN), List.of()).withPermissions("BALE_BOT_MANAGE").withIcon("share"))),
-            new Group("services", "خدمات و پشتیبانی", List.of(
+                            List.of(ADMIN), List.of()).withPermissions("BALE_BOT_MANAGE").withIcon("share"),
                     new Link("/manage-counseling", "مدیریت جلسات مشاوره", "رزرو و تغییر زمان جلسات مشاوره",
                             List.of(ADMIN), List.of(ADMIN)).withPermissions("COUNSELING_SCHEDULE_MANAGE").withIcon("calendar"),
                     new Link("/my-counseling", "جلسات مشاورهٔ من", "مشاهدهٔ زمان و وضعیت جلسات مشاوره",
@@ -168,6 +167,17 @@ public final class NavCatalog {
         return List.copyOf(result);
     }
 
+    /** Display order only. Visibility continues to use each link's role and permissions. */
+    private static final List<String> DASHBOARD_ORDER = List.of("/grades", "/attendance", "/exams", "/homework", "/question-sheets",
+                "/curriculum", "/timetable", "/study-plans", "/manage-surveys", "/finance", "/expenses",
+                "/approval-queue", "/people", "/calendar", "/school-portal");
+    public static List<Link> orderedShortcuts() {
+        return shortcuts().stream().sorted(java.util.Comparator.comparingInt(link -> {
+            int index = DASHBOARD_ORDER.indexOf(link.href());
+            return index < 0 ? DASHBOARD_ORDER.size() : index;
+        })).toList();
+    }
+
     /** کارت‌های تمام‌عرض و نیم‌عرضِ پیشخوان: اول FEATURED، بعد CARD، هرکدام به ترتیبِ کاتالوگ. */
     public static List<Link> dailyShortcuts() {
         List<Link> result = new ArrayList<>();
@@ -194,14 +204,14 @@ public final class NavCatalog {
         Set<List<String>> permissionSets = new LinkedHashSet<>();
         shortcuts().forEach(link -> {
             roles.addAll(link.shortcutRoles());
-            permissionSets.addAll(link.permissionSets());
+            if (link.visibility() == Visibility.ROLE_OR_PERMISSION) permissionSets.addAll(link.permissionSets());
         });
         return anyOf(includes(roles, roleExpression), permissionSets, customRolePermissions(roleExpression,
                 permissionsExpression));
     }
 
     // نقشِ سفارشی = نقشی که در SYSTEM_ROLES نیست: نقش‌های سیستمی کارت‌هایشان را فقط از shortcutRoles می‌گیرند
-    // (مثلاً مدیر مدرسه Permissionِ EXPENSE_VIEW را دارد ولی کارتِ «هزینه‌ها» برای او نیست)
+    // نقش‌های سیستمی از فهرست صریح نقش‌های هر کارت استفاده می‌کنند.
     private static String customRolePermissions(String roleExpression, String permissionsExpression) {
         return "(!" + includes(SYSTEM_ROLES, roleExpression) + " ? " + permissionsExpression + " : [])";
     }
@@ -248,7 +258,7 @@ public final class NavCatalog {
             Set<List<String>> permissionSets = new LinkedHashSet<>();
             rowShortcuts().forEach(link -> {
                 roles.addAll(link.shortcutRoles());
-                permissionSets.addAll(link.permissionSets());
+                if (link.visibility() == Visibility.ROLE_OR_PERMISSION) permissionSets.addAll(link.permissionSets());
             });
             return anyOf(includes(roles, roleExpression), permissionSets,
                     customRolePermissions(roleExpression, permissionsExpression));
@@ -355,6 +365,35 @@ public final class NavCatalog {
                     ? selectedSchoolRole(roleExpression) : includes(roles, roleExpression);
         }
 
+        public String sidebarLabel() {
+            return switch (href) {
+                case "/people" -> "اعضا و کاربران";
+                case "/approval-queue" -> "صف تأیید و نظارت";
+                case "/classes" -> "کلاس‌های درسی";
+                case "/students" -> "دانش‌آموزان و اولیا";
+                case "/grades" -> "دفتر ثبت نمرات";
+                case "/attendance" -> "حضور و غیاب کلاسی";
+                case "/disciplinary-records" -> "موارد انضباطی";
+                case "/timetable" -> "برنامه هفتگی مدارس";
+                case "/curriculum" -> "بانک سؤالات و سرفصل‌ها";
+                case "/exams" -> "آزمون‌های آنلاین";
+                case "/study-plans" -> "برنامه‌ریزی مطالعاتی";
+                case "/manage-surveys" -> "نظرسنجی و ارزیابی";
+                case "/finance" -> "شهریه و اقساط";
+                case "/expenses" -> "هزینه‌های جاری مدرسه";
+                case "/school-portal" -> "پرتال عمومی مدرسه";
+                case "/promotion" -> "ارتقای پایه سالانه";
+                default -> label;
+            };
+        }
+
+        public String gridVisibleWhen(String roleExpression, String permissionsExpression) {
+            String condition = shortcutVisibleWhen(roleExpression, permissionsExpression);
+            // Keep the remaining administrator tools in the sidebar. Students replaces unavailable homework.
+            if (!shortcutRoles.contains(ADMIN) || DASHBOARD_ORDER.contains(href) || href.equals("/students")) return condition;
+            return roleExpression + " !== 'SCHOOL_ADMIN' && (" + condition + ")";
+        }
+
         public String shortcutVisibleWhen(String roleExpression) {
             return includes(shortcutRoles, roleExpression);
         }
@@ -364,6 +403,7 @@ public final class NavCatalog {
          * {@code permissions} را داشته باشد (همان قاعده‌ی سایدبار؛ نقش‌های سیستمی همچنان فقط بر اساس نقش).
          */
         public String shortcutVisibleWhen(String roleExpression, String permissionsExpression) {
+            if (visibility == Visibility.LISTED_ROLES) return shortcutVisibleWhen(roleExpression);
             return anyOf(includes(shortcutRoles, roleExpression), permissionSets(),
                     customRolePermissions(roleExpression, permissionsExpression));
         }
